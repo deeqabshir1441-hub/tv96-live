@@ -28,6 +28,25 @@
     display: none;
 }
 
+:is(.main-header, .main-footer) :is(a, button):focus-visible,
+.data-retry:focus-visible {
+    outline: 3px solid #10b981;
+    outline-offset: 3px;
+}
+
+body.light-mode :is(.main-header, .main-footer) :is(a, button):focus-visible,
+body.light-mode .data-retry:focus-visible {
+    outline-color: #047857;
+}
+
+.data-retry {
+    margin: 0.5rem 0;
+}
+
+.data-retry[hidden] {
+    display: none;
+}
+
 .nav-menu a:hover,
 .nav-menu a.active,
 .nav-menu > span.active {

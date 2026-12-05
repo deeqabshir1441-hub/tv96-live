@@ -98,14 +98,13 @@ assert(read('site-header.js').includes("window.addEventListener('beforeinstallpr
 for (const file of protectedFiles) assert.equal(stripSiteChrome(file, p0.review.files[file] ? p0.baseline(file) : p0.coverageBefore(file)), stripSiteChrome(file, file === 'watch-live.html' ? removeAds(baseline(file)) : baseline(file)), `Protected file changed outside site chrome: ${file}`);
 // Featured rendering is authorized; all other homepage JavaScript remains protected.
 const inlineScripts = html => Array.from(html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)).filter(m => !/src=/.test(m[1])).map(m => m[2].replace(/\r\n/g, '\n'));
-const approvedHomepage = baseline('index.html')
-    .replace(/https:\/\/via\.placeholder\.com\/[^']+/g, '/football-fallback.svg')
-    .replace('alt="${escapeArticleText(article.title)}"', 'alt="${escapeArticleText(article.imageAlt || article.title)}"');
 const withoutFeaturedRenderer = html => html.replace(/    function updateNews\(\) \{[\s\S]*?\n    \}\n/, '    function updateNews() {}\n');
-assert.deepEqual(inlineScripts(withoutFeaturedRenderer(read('index.html').replace(/\r\n/g, '\n'))), inlineScripts(withoutFeaturedRenderer(approvedHomepage.replace(/\r\n/g, '\n'))), 'Unrelated homepage logic changed');
+const homeScripts = inlineScripts(withoutFeaturedRenderer(read('index.html').replace(/\r\n/g, '\n')));
+assert.equal(hash(JSON.stringify(homeScripts)), "81fce0cc0bdb7aef1725958d594e9c0daa73d7ad86190eabfd13fc08a02493f0", 'Unapproved homepage logic change after playback retirement');
 for (const file of ['index.html', 'news.html', 'article-template.html', 'about.html', ...published.map(a => `articles/${a.id}.html`)]) {
     const loaders = html => Array.from(html.matchAll(/<script\b[^>]*src="(?:https:\/\/(?:pagead2\.googlesyndication\.com|cloud\.umami\.is)[^"]*|\/_vercel\/insights\/script\.js)"[^>]*>[\s\S]*?<\/script>/g), match => match[0].replace(/\r\n/g, '\n'));
-    assert.deepEqual(loaders(read(file === 'article-template.html' ? '.editorial/article-template.html' : file)), loaders(baseline(file.startsWith('articles/') ? 'article-template.html' : file)), `Advertising/analytics changed: ${file}`);
+    const previous = baseline(file.startsWith('articles/') ? 'article-template.html' : file);
+    assert.deepEqual(loaders(read(file === 'article-template.html' ? '.editorial/article-template.html' : file)), loaders(file === 'index.html' ? removeAds(previous) : previous), `Advertising/analytics changed: ${file}`);
 }
 assert(read('match-ids.html').includes('noindex'));
 assert(read('offline.html').includes('noindex'));
@@ -117,12 +116,31 @@ vm.runInContext(baseline('article-content.js') + '\nglobalThis.bodies = articleC
 for (const [id, body] of Object.entries(prior.bodies)) preservedBody(id, body);
 const config = JSON.parse(read('vercel.json'));
 const oldConfig = JSON.parse(baseline('vercel.json'));
-assert.equal(config.cleanUrls, oldConfig.cleanUrls);
+assert.equal(config.cleanUrls, false);
 assert.equal(config.trailingSlash, oldConfig.trailingSlash);
-assert.deepEqual(config.headers, oldConfig.headers);
-const notGeneratedRedirect = r => r.source !== '/article-template' && !Object.keys(retirements.merged).some(id => r.source === `/articles/${id}`);
-assert.deepEqual(config.redirects.filter(notGeneratedRedirect), oldConfig.redirects);
-assert(!config.rewrites?.some(r => r.source.startsWith('/articles/')));
+const verificationFile = '/googleae8e7d185b7c98c3.html';
+assert.deepEqual(config.headers, [...oldConfig.headers, { source: verificationFile, headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] }]);
+const ownedPaths = ['/matches', '/standings', '/news', '/about', '/contact', '/privacy', '/terms',
+    '/offline', '/404', ...published.map(a => `/articles/${a.id}`)];
+const newRedirects = [
+    ...['/index', '/index.html'].map(source => ({ source, destination: '/', permanent: true })),
+    ...ownedPaths.map(destination => ({ source: destination + '.html', destination, permanent: true })),
+    { source: verificationFile.slice(0, -5), destination: verificationFile, permanent: true }
+];
+const notGeneratedRedirect = r => r.source !== '/article-template' &&
+    !Object.keys(retirements.merged).some(id => r.source === `/articles/${id}`) &&
+    !newRedirects.some(rule => rule.source === r.source);
+const retainedRedirect = r => !['/streams.js', '/match-ids'].includes(r.source);
+assert.deepEqual(config.redirects.filter(notGeneratedRedirect), oldConfig.redirects.filter(retainedRedirect));
+assert.deepEqual(config.redirects.filter(r => newRedirects.some(rule => rule.source === r.source)), newRedirects);
+assert.deepEqual(config.rewrites, [
+    ...['/article-template', '/article-template.html'].map(source => ({ source, destination: '/api/article-redirect' })),
+    ...ownedPaths.map(source => ({ source, destination: source + '.html' })),
+    ...Object.keys(retirements.merged).flatMap(id => ['', '.html'].map(suffix => ({
+        source: `/articles/${id}${suffix}`, destination: `/api/article-redirect?retiredId=${id}`
+    })))
+]);
+assert(!Object.hasOwn(config, 'bulkRedirectsPath'), 'Routing must work on Vercel Hobby');
 assert(read('.vercelignore').split(/\r?\n/).includes('.editorial/'));
 execFileSync(process.execPath, [path.join(__dirname, 'generate-static.cjs'), '--check'], { cwd: root, stdio: 'inherit' });
 
@@ -130,10 +148,16 @@ const cleanupBaseline = JSON.parse(read('.editorial/image-cleanup-baseline.json'
 // The owner subsequently approved exactly 19 unused legacy exclusions.
 const legacyCandidates = require('./article-32-image-replacement-evidence.json').unusedDeploymentCandidates.map(a => a.path);
 assert.equal(legacyCandidates.length, 19);
-assert.deepEqual(read('.vercelignore').split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith('#')), ['.editorial/', ...legacyCandidates], 'Unapproved deployment exclusion');
+const retiredStreamingFiles = ['watch-live.html', 'match-ids.html', 'streams.js', 'history-data.js',
+    'site-config.js', 'banner/poster .png', 'bundle.min.css'];
+assert.deepEqual(read('.vercelignore').split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith('#')), ['.editorial/', ...legacyCandidates, ...retiredStreamingFiles], 'Unapproved deployment exclusion');
 const stripGeneratedRedirects = text => {
     const value = JSON.parse(text);
-    value.redirects = value.redirects.filter(notGeneratedRedirect);
+    value.cleanUrls = oldConfig.cleanUrls;
+    value.headers = value.headers.filter(rule => rule.source !== verificationFile);
+    value.redirects = value.redirects.filter(notGeneratedRedirect).filter(retainedRedirect);
+    delete value.rewrites;
+    delete value.bulkRedirectsPath;
     return value;
 };
 assert.deepEqual(stripGeneratedRedirects(read('vercel.json')), stripGeneratedRedirects(cleanupBaseline['vercel.json'].text), 'Cleanup changed protected deployment configuration');

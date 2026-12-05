@@ -21,7 +21,6 @@
     <link rel="stylesheet" href="/site-chrome.css?v=1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script defer src="/site-header.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9924964891667864" crossorigin="anonymous"></script>
     <script defer src="/_vercel/insights/script.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
 </head>
@@ -33,12 +32,12 @@
                 <img src="/logo/Logo.png" alt="TV96 Live Logo">
             </a>
             </div><button class="menu-icon" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="navMenu" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
-            <nav class="nav-menu" id="navMenu">
+            <nav class="nav-menu" id="navMenu" aria-label="Main navigation">
             <a href="/" class="nav-link">Home</a>
-            <a href="/matches" class="nav-link">Matches</a>
-            <a href="/news" class="nav-link">Latest News</a>
-            <a href="/about" class="nav-link">About Us</a>
-            <a href="/privacy" class="nav-link active">Privacy</a>
+            <a href="/matches" class="nav-link">Fixtures</a>
+            <a href="/standings" class="nav-link">Standings</a>
+            <a href="/news" class="nav-link">News</a>
+            <a href="/about" class="nav-link">About</a>
             </nav>
             <div class="header-right">
             <button id="installBtn" class="btn-primary header-install-btn" hidden>Install App</button>
@@ -109,7 +108,6 @@
                 <h2 id="football-data"><i class="fa-solid fa-futbol" aria-hidden="true"></i> Football Data and Media</h2>
                 <p>Fixtures, scores, results, and standings may be obtained from football-data.org through TV96 Live's server-side API routes and combined with public football information maintained by the site. Requests made by your browser to those TV96 Live API routes may be included in ordinary hosting logs.</p>
                 <p>Team and competition images may load directly from media.api-sports.io. When an external image is requested, that provider may receive standard connection information such as your IP address, browser details, referring page, and request time.</p>
-                <p>Pages offering match-related media use HLS.js delivered through jsDelivr and may connect directly to external media delivery hosts. Those hosts can receive normal request and device information and may apply their own storage or logging practices. Availability and providers may change over time.</p>
 
                 <h2 id="third-parties"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Third-Party Services</h2>
                 <p>In addition to the services described above, pages may request libraries or styling from cdnjs, jsDelivr, and Tailwind's content delivery network. Social links may lead to Facebook, TikTok, or YouTube. These providers operate independently and may process information under their own terms and privacy policies when your browser contacts them or you follow a link.</p>
@@ -152,7 +150,8 @@
      <h4>Quick Links</h4>
      <ul>
       <li><a href="/">Home</a></li>
-      <li><a href="/matches">Matches</a></li>
+      <li><a href="/matches">Fixtures</a></li>
+      <li><a href="/standings">Standings</a></li>
       <li><a href="/news">News</a></li>
       <li><a href="/about">About</a></li>
       <li><a href="/contact">Contact</a></li>

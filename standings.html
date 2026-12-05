@@ -21,9 +21,6 @@
     <link rel="stylesheet" href="site-chrome.css?v=1">
     <script defer src="site-header.js"></script>
 
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9924964891667864"
-            crossorigin="anonymous"></script>
-
     <style>
 
         /* ==========================================
@@ -476,12 +473,12 @@
                 <img src="/logo/Logo.png" alt="TV96 Live Logo">
             </a>
             </div><button class="menu-icon" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="navMenu" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
-            <nav class="nav-menu" id="navMenu">
+            <nav class="nav-menu" id="navMenu" aria-label="Main navigation">
             <a href="/" class="nav-link">Home</a>
-            <a href="/matches" class="nav-link">Matches</a>
-            <a href="/news" class="nav-link">Latest News</a>
-            <a href="/about" class="nav-link">About Us</a>
-            <a href="/privacy" class="nav-link">Privacy</a>
+            <a href="/matches" class="nav-link">Fixtures</a>
+            <a href="/standings" class="nav-link active" aria-current="page">Standings</a>
+            <a href="/news" class="nav-link">News</a>
+            <a href="/about" class="nav-link">About</a>
             </nav>
             <div class="header-right">
             <button id="installBtn" class="btn-primary header-install-btn" hidden>Install App</button>
@@ -544,6 +541,9 @@
 
 
         <!-- Source notice stays outside the horizontally scrolling table. -->
+        <p id="standings-update-status" role="status" aria-atomic="true">Loading standings…</p>
+        <button id="retry-standings" type="button" class="btn-primary data-retry" hidden>Retry standings</button>
+        <p><a id="official-standings" href="https://www.uefa.com/nationalassociations/">Find official competition information</a></p>
         <div role="status" aria-live="polite" aria-atomic="true">
             <div id="standingsSourceNotice" class="standings-source" hidden>
                 <strong id="standingsSourceLabel"></strong>
@@ -635,7 +635,8 @@
      <h4>Quick Links</h4>
      <ul>
       <li><a href="/">Home</a></li>
-      <li><a href="/matches">Matches</a></li>
+      <li><a href="/matches">Fixtures</a></li>
+      <li><a href="/standings">Standings</a></li>
       <li><a href="/news">News</a></li>
       <li><a href="/about">About</a></li>
       <li><a href="/contact">Contact</a></li>
@@ -658,7 +659,6 @@
   </footer>
 
 
-<script src="/site-config.js"></script>
 <script>
 
 
@@ -673,14 +673,25 @@ const leagueCodes = Object.freeze({
     "Bundesliga": "BL1",
     "Ligue 1": "FL1",
     "UEFA Champions League": "CL",
-    "Champions League": "CL",
-    "UEFA Europa League": "EL",
-    "Europa League": "EL",
-    "EL": "EL"
+    "Champions League": "CL"
 });
 
 const params = new URLSearchParams(window.location.search);
 const selectedLeague = params.get("league") || "Premier League";
+const leagueCode = Object.hasOwn(leagueCodes, selectedLeague) ? leagueCodes[selectedLeague] : null;
+const officialCompetitions = {
+    PL: "https://www.premierleague.com/en/tables",
+    PD: "https://www.laliga.com/en-GB",
+    SA: "https://en.legaseriea.it/serie-a/standings?lang=en",
+    BL1: "https://www.bundesliga.com/en/bundesliga/table",
+    FL1: "https://ligue1.com/",
+    CL: "https://www.uefa.com/uefachampionsleague/standings/"
+};
+const officialStandingsLink = document.getElementById("official-standings");
+if (leagueCode) {
+    officialStandingsLink.href = officialCompetitions[leagueCode];
+    officialStandingsLink.textContent = `Official competition information for ${selectedLeague}`;
+}
 
 function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>'"]/g, character => ({
@@ -814,6 +825,8 @@ function getPositionClass(leagueCode, position, totalTeams) {
 }
 
 let standingsRequestInFlight = false;
+let hasStandings = false;
+let standingsStale = false;
 
 async function loadStandings(showLoading = true) {
     if (standingsRequestInFlight) {
@@ -824,26 +837,35 @@ async function loadStandings(showLoading = true) {
     const leagueLogo = document.getElementById("leagueLogo");
     const seasonName = document.getElementById("seasonName");
     const tbody = document.getElementById("standingsBody");
-    const leagueCode = leagueCodes[selectedLeague];
-
-    leagueName.textContent = selectedLeague;
-    seasonName.textContent = "Current season";
-    leagueLogo.style.display = "none";
+    const updateStatus = document.getElementById("standings-update-status");
+    const retry = document.getElementById("retry-standings");
+    if (!hasStandings) {
+        leagueName.textContent = selectedLeague;
+        seasonName.textContent = "Current season";
+        leagueLogo.style.display = "none";
+    }
 
     if (!leagueCode) {
+        updateStatus.textContent = "Standings unavailable for this competition.";
         showTableMessage(tbody, `Automatic standings are not available for ${selectedLeague}. Choose a supported competition from the league links.`);
         return;
     }
 
-    if (showLoading) {
+    if (showLoading && !hasStandings) {
         showTableMessage(tbody, "Loading standings...");
     }
 
     standingsRequestInFlight = true;
+    retry.disabled = true;
+    updateStatus.textContent = standingsStale ? "Showing stale standings while refreshing…"
+        : hasStandings ? "Refreshing standings…" : "Loading standings…";
+    tbody.setAttribute("aria-busy", "true");
+    const signal = AbortSignal.timeout(12000);
 
     try {
-        const response = await fetch(`/api/standings?league=${encodeURIComponent(leagueCode)}`);
+        const response = await fetch(`/api/standings?league=${encodeURIComponent(leagueCode)}`, { signal });
         const payload = await response.json().catch(() => null);
+        signal.throwIfAborted();
 
         if (!response.ok) {
             const message = payload?.error || "Could not load standings right now.";
@@ -852,13 +874,23 @@ async function loadStandings(showLoading = true) {
             throw requestError;
         }
 
-        if (!payload || !Array.isArray(payload.standings) || payload.standings.length === 0) {
-            throw new Error("The provider returned no standings for this competition. Try another league or reload later.");
+        if (!Array.isArray(payload?.standings)) {
+            throw new Error("The provider response did not contain a standings table.");
+        }
+        if (payload.standings.length === 0) {
+            hasStandings = false;
+            standingsStale = false;
+            leagueLogo.style.display = "none";
+            updateStatus.textContent = "No standings returned.";
+            retry.hidden = false;
+            showTableMessage(tbody, "The provider returned no standings for this competition. Check the official table or retry.");
+            return;
         }
 
         leagueName.textContent = payload.competition?.name || selectedLeague;
         seasonName.textContent = formatSeason(payload.season);
 
+        leagueLogo.style.display = "none";
         if (payload.competition?.emblem) {
             leagueLogo.src = payload.competition.emblem;
             leagueLogo.alt = `${leagueName.textContent} logo`;
@@ -902,33 +934,39 @@ async function loadStandings(showLoading = true) {
             `;
         }).join("");
         displayStandingsSource(payload.standingsSource);
+        hasStandings = true;
+        standingsStale = false;
+        retry.hidden = true;
+        updateStatus.textContent = "Standings updated.";
     } catch (error) {
         console.error("[standings] Failed to load standings", {
             league: selectedLeague,
             status: error.status || null,
             message: error.message
         });
-        showTableMessage(tbody, `${error.message || "Could not load standings right now."} No positions can be confirmed from this response. Try another competition or reload later.`);
+        const failure = signal.aborted || error.name === "TimeoutError" || error.status === 504
+            ? "Standings request timed out."
+            : "Could not load standings.";
+        retry.hidden = false;
+        standingsStale = hasStandings;
+        updateStatus.textContent = hasStandings ? `${failure} Showing stale standings from the last successful update.` : failure;
+        if (!hasStandings) showTableMessage(tbody, `${failure} No positions can be confirmed. Check the official table or retry.`);
     } finally {
         standingsRequestInFlight = false;
+        retry.disabled = false;
+        tbody.setAttribute("aria-busy", "false");
     }
 }
 
 loadStandings();
-setInterval(() => loadStandings(false), 60000);
+document.getElementById("retry-standings").addEventListener("click", () => loadStandings());
+if (leagueCode) setInterval(() => loadStandings(false), 60000);
 
 </script>
 
 <script src="news-data.js"></script>
 <script src="matches-data.js"></script>
 <script>
-    const menuIcon = document.querySelector('.menu-icon');
-    const navMenu = document.querySelector('.nav-menu');
-
-    if (menuIcon && navMenu) {
-        menuIcon.addEventListener('click', () => navMenu.classList.toggle('active'));
-    }
-
     const trendingList = document.getElementById('trending-list');
     if (trendingList && typeof articles !== 'undefined') {
         trendingList.innerHTML = getPublishedArticles()
@@ -953,14 +991,7 @@ setInterval(() => loadStandings(false), 60000);
             .slice(0, 5);
 
         trendingMatchesList.innerHTML = upcomingMatches.length
-            ? upcomingMatches.map(match => {
-                const url = match.url
-                    ? match.url.replace(/^\/?watch-live\.html(?=\?|$)/, '/watch-live')
-                    : `/watch-live?id=${encodeURIComponent(match.id)}`;
-                const cardTag = window.TV96_CONFIG.STREAMING_ENABLED ? 'a' : 'div';
-                const destination = window.TV96_CONFIG.STREAMING_ENABLED ? `href="${url}"` : '';
-                return `<li><${cardTag} ${destination}><div class="trending-match-teams"><strong>${match.home} vs ${match.away}</strong></div><div class="trending-match-info"><span>${match.league}</span><span>${match.displayTime}</span></div></${cardTag}></li>`;
-            }).join('')
+            ? upcomingMatches.map(match => `<li><div><div class="trending-match-teams"><strong>${match.home} vs ${match.away}</strong></div><div class="trending-match-info"><span>${match.league}</span><span>${match.displayTime}</span></div></div></li>`).join('')
             : '<li style="color:var(--text-secondary); padding:10px;">No upcoming matches today.</li>';
     }
 

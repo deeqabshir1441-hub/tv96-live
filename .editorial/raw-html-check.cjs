@@ -64,18 +64,19 @@ const strip = text => text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').re
     const rawHome = (await get('/')).match(/<!-- BEGIN STATIC HOME -->([\s\S]*?)<!-- END STATIC HOME -->/)[1];
     assert.equal((rawHome.match(/class="home-story-link"/g) || []).length, 4);
     for (const a of model.getHomeArticles()) assert(rawHome.includes(`href="/articles/${a.id}"`));
-    const rawWatch = await get('/watch-live');
-    assert(rawWatch.includes('content="noindex, follow"'));
-    const visibleWatch = strip(rawWatch.replace(/<template\b[^>]*>[\s\S]*?<\/template>/g, ''));
-    assert(visibleWatch.includes('Live viewing is currently unavailable'));
-    assert(!/1080p|Loading match|Football Competitions History|Server 1/.test(visibleWatch));
+    for (const route of ['/watch-live','/watch-live.html?id=1&streaming=true','/watch-live1','/watch-live2','/watch-live3','/match/1','/match-ids','/match-ids.html','/streams.js','/history-data.js','/site-config.js','/bundle.min.css','/banner/poster%20.png']) {
+        const retired = await get(route, 404);
+        assert(!/adsbygoogle|<video\b|<iframe\b|\.m3u8\b/i.test(retired), route);
+    }
     const excluded = [...model.articles.filter(a => !a.isPublished && !retirements.merged[a.id]).map(a => `/articles/${a.id}`), ...retirements.removed.map(id => `/article-template?id=${id}`), '/articles/99999', '/article-template?id=5', '/article-template?id=99999', '/article-content.js', '/.editorial/REPORT.md', '/.editorial/season-drafts.md', '/.editorial/article-content.js', '/.editorial/news-data.js', '/.editorial/browser-results.json'];
     for (const route of excluded) await get(route, 404);
     for (const [id, destination] of Object.entries(retirements.merged)) {
-        for (const route of [`/articles/${id}`, `/articles/${id}.html`, `/article-template?id=${id}`, `/article-template.html?id=${id}`]) {
+        for (const route of [`/articles/${id}`, `/articles/${id}.html`, `/articles/${id}.html?id=99999&legacy=1`, `/article-template?id=${id}`, `/article-template.html?id=${id}`]) {
             const response = await fetch(origin + route, { redirect: 'manual' });
             assert.equal(response.status, 308, route);
             assert.equal(response.headers.get('location'), `/articles/${destination}`, route);
+            const canonical = await fetch(origin + response.headers.get('location'), { redirect: 'manual' });
+            assert.equal(canonical.status, 200, 'No redirect chain: ' + route);
         }
     }
     for (const id of retirements.removed) await get(`/articles/${id}.html`, 404);
@@ -83,6 +84,22 @@ const strip = text => text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').re
         const response = await fetch(`${origin}/article-template.html?id=${article.id}`, { redirect: 'manual' });
         assert.equal(response.status, 308); assert.equal(response.headers.get('location'), `/articles/${article.id}`);
     }
+    for (const [route, location] of [
+        ['/standings.html?league=La%20Liga', '/standings?league=La%20Liga'],
+        ['/news.html?category=Football%20Guides', '/news?category=Football%20Guides']
+    ]) {
+        const response = await fetch(origin + route, { redirect: 'manual' });
+        assert.equal(response.status, 308, route);
+        assert.equal(response.headers.get('location'), location);
+        await get(location);
+    }
+    await get('/article-template?id=8&id=25', 404);
+    const verification = await fetch(origin + '/googleae8e7d185b7c98c3.html', { redirect: 'manual' });
+    assert.equal(verification.status, 200);
+    assert.equal(await verification.text(), 'google-site-verification: googleae8e7d185b7c98c3.html');
+    assert.equal(verification.headers.get('x-robots-tag'), 'noindex');
+    assert.match(await get('/ads.txt'), /google\.com, pub-9924964891667864, DIRECT/);
+    assert.match(await get('/robots.txt'), /Sitemap: https:\/\/www\.tv96live\.org\/sitemap\.xml/);
     const publicContext = vm.createContext({});
     vm.runInContext(await get('/news-data.js') + '\nglobalThis.records = articles;', publicContext);
     assert.equal(publicContext.records.length, published.length); assert(publicContext.records.every(a => a.isPublished));
@@ -92,6 +109,6 @@ const strip = text => text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').re
     assert.deepEqual(urls.filter(u => !u.startsWith('/articles/')).sort(), ['/', '/matches', '/standings', '/news', '/about', '/contact', '/privacy', '/terms'].sort());
     for (const route of urls) await get(route);
     for (const route of ['/', '/about', '/contact', '/privacy', '/terms']) await links((await get(route)).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ''), route);
-    fs.writeFileSync(require('node:path').join(__dirname, 'raw-html-results.json'), JSON.stringify({ mode: 'Local HTTP; Vercel clean URLs and deployment exclusions modeled; no JavaScript execution', articles: results, newsIds, excluded: excluded.map(route => ({ route, status: 404 })), sitemap: urls }, null, 2) + '\n');
+    if (process.argv.includes('--write-report')) fs.writeFileSync(require('node:path').join(__dirname, 'raw-html-results.json'), JSON.stringify({ mode: 'Local HTTP; Vercel clean URLs and deployment exclusions modeled; no JavaScript execution', articles: results, newsIds, excluded: excluded.map(route => ({ route, status: 404 })), sitemap: urls }, null, 2) + '\n');
     console.log(`PASS: ${published.length} raw article responses, News links, unique metadata, schema, preserved bodies, related/internal links, local assets, ${urls.length} sitemap URLs, draft/unknown/internal HTTP 404 and legacy redirects.`);
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => { server.closeAllConnections(); server.close(); });

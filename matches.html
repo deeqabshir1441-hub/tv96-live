@@ -14,8 +14,6 @@
     <link rel="stylesheet" href="site-chrome.css?v=1">
     <script defer src="site-header.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9924964891667864"
-     crossorigin="anonymous"></script>
     <style>
         .matches-page {
             max-width: 980px;
@@ -69,12 +67,12 @@
                 <img src="/logo/Logo.png" alt="TV96 Live Logo">
             </a>
             </div><button class="menu-icon" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="navMenu" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
-            <nav class="nav-menu" id="navMenu">
+            <nav class="nav-menu" id="navMenu" aria-label="Main navigation">
             <a href="/" class="nav-link">Home</a>
-            <a href="/matches" class="nav-link active">Matches</a>
-            <a href="/news" class="nav-link">Latest News</a>
-            <a href="/about" class="nav-link">About Us</a>
-            <a href="/privacy" class="nav-link">Privacy</a>
+            <a href="/matches" class="nav-link active" aria-current="page">Fixtures</a>
+            <a href="/standings" class="nav-link">Standings</a>
+            <a href="/news" class="nav-link">News</a>
+            <a href="/about" class="nav-link">About</a>
             </nav>
             <div class="header-right">
             <button id="installBtn" class="btn-primary header-install-btn" hidden>Install App</button>
@@ -111,20 +109,21 @@
                     </div>
                     <div class="matches-heading-status">
                         <span id="live-count" hidden>0 Live</span>
-                        <span id="matches-updated" aria-live="polite">Updated now</span>
+                        <span id="matches-updated" aria-live="polite">Loading matches…</span>
                     </div>
                 </div>
                 <div class="tv96-banner">
                     <img src="tv96-banner.png" alt="TV96 Live">
                 </div>
-                <div class="nav-tabs" role="tablist" aria-label="Match day">
-                    <button class="nav-item tab-btn" type="button" data-day="shalay">Yesterday</button>
-                    <button class="nav-item tab-btn active" type="button" data-day="maanta">Today</button>
-                    <button class="nav-item tab-btn" type="button" data-day="berri">Tomorrow</button>
+                <div class="nav-tabs" role="group" aria-label="Match day">
+                    <button class="nav-item tab-btn" type="button" data-day="shalay" aria-pressed="false">Yesterday</button>
+                    <button class="nav-item tab-btn active" type="button" data-day="maanta" aria-pressed="true">Today</button>
+                    <button class="nav-item tab-btn" type="button" data-day="berri" aria-pressed="false">Tomorrow</button>
                 </div>
-                <div id="matches-container" aria-live="polite">
+                <div id="matches-container" aria-busy="true">
                     <div class="matches-empty"><i class="fa-solid fa-spinner fa-spin"></i>Loading matches...</div>
                 </div>
+                <button type="button" class="btn-primary data-retry" id="retry-matches" hidden>Retry fixtures</button><p>Official fixtures: <a href="https://www.premierleague.com/en/fixtures">Premier League</a> · <a href="https://www.uefa.com/uefachampionsleague/fixtures-results/">UEFA Champions League</a></p>
             </div>
         </section>
         <section class="data-context" aria-labelledby="coverage-heading">
@@ -145,7 +144,8 @@
      <h4>Quick Links</h4>
      <ul>
       <li><a href="/">Home</a></li>
-      <li><a href="/matches">Matches</a></li>
+      <li><a href="/matches">Fixtures</a></li>
+      <li><a href="/standings">Standings</a></li>
       <li><a href="/news">News</a></li>
       <li><a href="/about">About</a></li>
       <li><a href="/contact">Contact</a></li>
@@ -167,12 +167,6 @@
    </div>
   </footer>
 
-    <script src="/site-config.js"></script>
-    <script>
-        if (window.TV96_CONFIG.STREAMING_ENABLED) {
-            document.write('<script src="/streams.js"><\/script>');
-        }
-    </script>
     <script src="matches-data.js"></script>
     <script>
         function escapeHtml(value) {
@@ -185,7 +179,6 @@
             })[character]);
         }
 
-        let matchLoadFailed = false;
         function renderMatches(day) {
             const container = document.getElementById("matches-container");
             const matches = typeof matchesData !== "undefined" && Array.isArray(matchesData[day])
@@ -202,16 +195,7 @@
                 liveBadge.hidden = liveCount === 0;
             }
 
-            const updated = document.getElementById("matches-updated");
-            if (updated) {
-                updated.textContent = `Updated ${new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date())}`;
-            }
-
-            if (matchLoadFailed && !matches.length) {
-                container.innerHTML = '<div class="matches-empty">Match data could not be loaded. This does not mean there are no fixtures. Reload later or check the official competition schedule.</div>';
-                document.getElementById("matches-updated").textContent = "Update unavailable";
-                return;
-            }
+            if (renderMatchLoadState(container, matches)) return;
             if (!matches.length) {
                 container.innerHTML = '<div class="matches-empty"><i class="fa-regular fa-futbol"></i>No fixtures returned for this day within our coverage. Try Yesterday, Today or Tomorrow.</div>';
                 return;
@@ -236,20 +220,12 @@
             });
 
             container.innerHTML = sortedMatches.map(match => {
-                const streamingEnabled = window.TV96_CONFIG.STREAMING_ENABLED;
-                const matchUrl = match.url
-                    ? match.url.replace(/^\/?watch-live\.html(?=\?|$)/, '/watch-live')
-                    : `/watch-live?id=${encodeURIComponent(match.id)}`;
                 const homeLogo = match.homeLogo || "";
                 const awayLogo = match.awayLogo || "";
                 const leagueLogo = match.leagueLogo || "";
                 const homeCrest = homeLogo ? `<img src="${escapeHtml(homeLogo)}" alt="${escapeHtml(match.home)}" class="team-logo" loading="lazy">` : "";
                 const awayCrest = awayLogo ? `<img src="${escapeHtml(awayLogo)}" alt="${escapeHtml(match.away)}" class="team-logo" loading="lazy">` : "";
                 const competitionCrest = leagueLogo ? `<img src="${escapeHtml(leagueLogo)}" alt="" class="league-logo-img" style="width:18px;height:18px;margin-right:8px;border-radius:2px;background:white;padding:1px;">` : "";
-                const streamConfig = typeof streams !== "undefined" ? streams[String(match.id)] : null;
-                const hasStream = streamingEnabled && Boolean(streamConfig?.server1?.trim() || streamConfig?.server2?.trim());
-                const cardTag = streamingEnabled ? "a" : "div";
-                const destination = streamingEnabled ? `href="${escapeHtml(matchUrl)}"` : "";
                 const kickoff = new Date(`${match.matchDate}T${match.displayTime}:00+03:00`);
                 const minutesUntilKickoff = Math.ceil((kickoff.getTime() - Date.now()) / 60000);
                 let timingText = "Full time";
@@ -264,7 +240,7 @@
                 }
 
                 return `
-                    <${cardTag} ${destination} class="match-link-wrapper ${streamingEnabled ? "" : "streaming-disabled"}" data-is-live="${match.statusClass === "status-live"}">
+                    <div class="match-link-wrapper" data-is-live="${match.statusClass === "status-live"}">
                         <div class="match-card">
                             <div class="league-header">${competitionCrest}<span class="league-name">${escapeHtml(match.league)}</span></div>
                             <div class="match-row">
@@ -276,12 +252,10 @@
                                     <div class="time">${escapeHtml(match.displayTime)}</div>
                                     <div class="status ${escapeHtml(match.statusClass)}">${escapeHtml(match.status)}</div>
                                     <div class="match-timing">${escapeHtml(timingText)}</div>
-                                    ${streamingEnabled ? `<div class="stream-badge ${hasStream ? "is-available" : "is-pending"}">${hasStream ? "Stream available" : "Stream pending"}</div>` : ""}
                                 </div>
-                                ${streamingEnabled ? `<div class="play-overlay"><i data-lucide="play-circle"></i><div class="watch-text">${escapeHtml(match.overlayText || "Watch Live")}</div></div>` : ""}
                             </div>
                         </div>
-                    </${cardTag}>`;
+                    </div>`;
             }).join("");
 
             window.lucide?.createIcons();
@@ -289,8 +263,10 @@
 
         document.querySelectorAll(".tab-btn").forEach(button => {
             button.addEventListener("click", () => {
-                document.querySelectorAll(".tab-btn").forEach(tab => tab.classList.remove("active"));
-                button.classList.add("active");
+                document.querySelectorAll(".tab-btn").forEach(tab => {
+                    tab.classList.toggle("active", tab === button);
+                    tab.setAttribute("aria-pressed", String(tab === button));
+                });
                 renderMatches(button.dataset.day);
             });
         });
@@ -299,10 +275,11 @@
             return document.querySelector(".tab-btn.active")?.dataset.day || "maanta";
         }
 
+        for (const event of ["matchesDataLoading", "matchesDataUpdated", "matchesDataFailed"]) {
+            window.addEventListener(event, () => renderMatches(currentDay()));
+        }
+        document.getElementById("retry-matches").addEventListener("click", loadMatches);
         renderMatches(currentDay());
-        window.addEventListener("matchesDataUpdated", () => { matchLoadFailed = false; renderMatches(currentDay()); });
-        window.addEventListener("matchesDataFailed", () => { matchLoadFailed = true; renderMatches(currentDay()); });
-        window.matchesDataReady?.then(result => { matchLoadFailed = Boolean(result?.error); renderMatches(currentDay()); });
     </script>
 </body>
 </html>

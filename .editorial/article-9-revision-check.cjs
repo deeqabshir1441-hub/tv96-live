@@ -1,3 +1,4 @@
+const phases = require('./phase-1-6-preservation.cjs');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
@@ -16,7 +17,7 @@ for(const before of e.articlesBefore) {
         if(before.id===24&&['sources','updatedAt','wordCount'].includes(key)){require('./article-24-tiebreak-preservation.cjs').metadata(before);continue;}
         if(before.id===9&&['sources','updatedAt','wordCount'].includes(key))continue;
         if(before.id===21&&['sources','updatedAt','wordCount'].includes(key)){require('./article-21-preservation.cjs').metadata(before);continue;}
-        assert.deepEqual(after[key],before[key],`Original metadata ${before.id}.${key}`);
+        phases.metadataField(before, after, key);
     }
 }
 const a=current.find(a=>a.id===9),before=e.articlesBefore.find(a=>a.id===9);
@@ -27,13 +28,10 @@ assert.equal(a.sources.length,7);
 assert.deepEqual(a.sources[5],before.sources[0]);
 assert.equal(a.sources[6].url,before.sources[1].url);
 assert(a.sources[6].name.startsWith('Comparison reading only:'));
-for(const [id,h]of Object.entries(e.bodyHashesBefore))if(id!=='9')assert.equal(bodyHash(model.articleContent[id]),require('./article-21-preservation.cjs').body(id,h),`Unrelated body ${id}`);
-for(const [file,h]of Object.entries(e.publicFilesBefore))assert.equal(hash(fs.readFileSync(file)),require('./article-21-preservation.cjs').file(file,e.generatedFiles[file]?.after || h),`Public preservation ${file}`);
-for(const [file,approval]of Object.entries(e.sourceFiles))assert.equal(hash(fs.readFileSync(file)),require('./article-21-preservation.cjs').file(file,approval.after),`Authorized source ${file}`);
-const related='articles/14.html',html=fs.readFileSync(related,'utf8');
-const updated='<time datetime="2026-08-28T15:00:00+03:00">28 Aug 2026</time> · 4 min read';
-assert.equal(html.split(updated).length,2);
-assert.equal(hash(html.replace(updated,updated.replace('4 min read','3 min read'))),e.publicFilesBefore[related],'Only related Article 9 reading time changes');
+for(const [id,h]of Object.entries(e.bodyHashesBefore))if(id!=='9')assert.equal(bodyHash(model.articleContent[id]), id === '32' ? phases.article32BodyDigest(h) : require('./article-21-preservation.cjs').body(id,h), `Protected body ${id}`);
+for(const [file,h]of Object.entries(e.publicFilesBefore))phases.assertFile(file, require('./article-21-preservation.cjs').file(file,e.generatedFiles[file]?.after || h));
+for(const [file,approval]of Object.entries(e.sourceFiles))phases.assertFile(file, require('./article-21-preservation.cjs').file(file,approval.after));
+phases.assertReadingTime('articles/14.html', 9, 4);
 const generated=fs.readFileSync('articles/9.html','utf8');
 assert(generated.includes('"dateModified":"2026-10-12"'));
 assert(generated.includes('"datePublished":"2026-08-28T15:00:00+03:00"'));

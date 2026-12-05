@@ -43,7 +43,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (navMenu.classList.contains('active') && !navMenu.contains(event.target)) setMenuState(false);
     });
     document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') setMenuState(false);
+        if (event.key !== 'Escape' || menuToggle.getAttribute('aria-expanded') !== 'true') return;
+        const focusInsideMenu = navMenu.contains(document.activeElement);
+        setMenuState(false);
+        if (focusInsideMenu) menuToggle.focus();
     });
 });
 

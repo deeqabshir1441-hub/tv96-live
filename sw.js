@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daawo-hadda-v1';
+const CACHE_NAME = 'daawo-hadda-v2';
 const OFFLINE_URL = '/offline.html';
 const ASSETS = [
   '/',
@@ -13,6 +13,10 @@ self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.delete('daawo-hadda-v1'));
 });
 
 self.addEventListener('fetch', (e) => {

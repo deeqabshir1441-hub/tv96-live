@@ -1,4 +1,4 @@
-const ALLOWED_LEAGUES = new Set(["PL", "PD", "SA", "BL1", "FL1", "CL", "EL"]);
+const ALLOWED_LEAGUES = new Set(["PL", "PD", "SA", "BL1", "FL1", "CL"]);
 const CACHE_CONTROL = "public, max-age=0, s-maxage=60, stale-while-revalidate=120";
 
 function sendJson(res, status, body) {
@@ -110,10 +110,12 @@ export default async function handler(req, res) {
         });
     }
 
+    const signal = AbortSignal.timeout(10000);
     try {
         const response = await fetch(
             `https://api.football-data.org/v4/competitions/${league}/standings`,
             {
+                signal,
                 headers: {
                     "X-Auth-Token": process.env.FOOTBALL_DATA_TOKEN
                 }
@@ -124,6 +126,7 @@ export default async function handler(req, res) {
         try {
             data = await response.json();
         } catch (parseError) {
+            signal.throwIfAborted();
             console.error("[api/standings] Invalid JSON from football-data.org", {
                 league,
                 status: response.status,
@@ -176,12 +179,14 @@ export default async function handler(req, res) {
             const matchesResponse = await fetch(
                 `https://api.football-data.org/v4/competitions/${league}/matches?status=FINISHED`,
                 {
+                    signal,
                     headers: {
                         "X-Auth-Token": process.env.FOOTBALL_DATA_TOKEN
                     }
                 }
             );
             const matchesData = await matchesResponse.json().catch(() => null);
+            signal.throwIfAborted();
 
             if (matchesResponse.ok && Array.isArray(matchesData?.matches)) {
                 const calculated = calculateStandingsFromResults(
@@ -214,8 +219,10 @@ export default async function handler(req, res) {
             league,
             message: error.message
         });
-        return sendJson(res, 502, {
-            error: "Unable to reach football-data.org"
+        const timedOut = signal.aborted || error.name === "TimeoutError";
+        res.setHeader("Cache-Control", "no-store");
+        return sendJson(res, timedOut ? 504 : 502, {
+            error: timedOut ? "Standings provider request timed out" : "Unable to reach football-data.org"
         });
     }
 }

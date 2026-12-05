@@ -29,6 +29,7 @@ const response = () => ({ code: null, body: null, headers: {}, setHeader(key, va
         const all = Object.values(matchResponse.body.matchesData).flat();
         assert.equal(all.length, 1); assert.equal(all[0].id, '12345'); assert.equal(all[0].homeScore, 2); assert.equal(all[0].awayScore, 1);
         assert.equal(all[0].homeLogo, match.homeTeam.crest); assert.equal(all[0].status, 'Finished');
+        assert(!Object.hasOwn(all[0], 'url') && !Object.hasOwn(all[0], 'overlayText'), 'Fixtures must not advertise retired playback');
         const table = [
             { position: 1, team: match.homeTeam, playedGames: 1, won: 1, draw: 0, lost: 0, goalsFor: 2, goalsAgainst: 1, goalDifference: 1, points: 3, form: 'W' },
             { position: 2, team: match.awayTeam, playedGames: 1, won: 0, draw: 0, lost: 1, goalsFor: 1, goalsAgainst: 2, goalDifference: -1, points: 0, form: 'L' }
@@ -36,19 +37,28 @@ const response = () => ({ code: null, body: null, headers: {}, setHeader(key, va
         global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ competition: { name: 'Premier League' }, standings: [{ type: 'TOTAL', table }] }) });
         const tableResponse = response(); await standings({ method: 'GET', query: { league: 'PL' } }, tableResponse);
         assert.equal(tableResponse.code, 200); assert.equal(tableResponse.body.standings[0].points, 3); assert.equal(tableResponse.body.standings[0].goalDifference, 1); assert.equal(tableResponse.body.standingsSource, 'official');
-        let europaRequests = 0;
-        global.fetch = async input => {
-            assert.equal(new URL(input).pathname, '/v4/competitions/EL/standings');
-            europaRequests++;
-            return { ok: true, status: 200, json: async () => ({ competition: { name: 'UEFA Europa League' }, standings: [{ type: 'TOTAL', table }] }) };
-        };
-        const europaResponse = response(); await standings({ method: 'GET', query: { league: 'EL' } }, europaResponse);
-        assert.equal(europaRequests, 1); assert.equal(europaResponse.code, 200);
-        assert.equal(europaResponse.body.competition.name, 'UEFA Europa League');
-        assert.equal(europaResponse.body.standingsSource, 'official');
-        global.fetch = async () => ({ ok: false, status: 403, json: async () => ({ message: 'Subscription does not cover this competition' }) });
-        const deniedEuropa = response(); await standings({ method: 'GET', query: { league: 'EL' } }, deniedEuropa);
-        assert.equal(deniedEuropa.code, 403); assert(!deniedEuropa.body.standings);
+        for (const league of ['PL', 'PD', 'SA', 'BL1', 'FL1', 'CL']) {
+            const requests = [];
+            global.fetch = async input => {
+                requests.push(new URL(input).pathname);
+                return { ok: true, status: 200, json: async () => ({ standings: [{ type: 'TOTAL', table }] }) };
+            };
+            const result = response();
+            await standings({ method: 'GET', query: { league } }, result);
+            assert.deepEqual(requests, [`/v4/competitions/${league}/standings`]);
+            assert.equal(result.code, 200);
+            assert.equal(result.body.standings.length, 2);
+            assert.equal(result.body.standingsSource, 'official');
+        }
+        let unsupportedRequests = 0;
+        global.fetch = async () => { unsupportedRequests++; };
+        for (const league of ['EL', 'el', 'INVALID']) {
+            const result = response();
+            await standings({ method: 'GET', query: { league } }, result);
+            assert.equal(result.code, 400);
+            assert.deepEqual(result.body, { error: 'Unsupported league' });
+        }
+        assert.equal(unsupportedRequests, 0);
         global.fetch = async input => ({ ok: true, status: 200, json: async () => String(input).includes('/standings')
             ? { standings: [{ type: 'TOTAL', table: table.map(row => ({ ...row, playedGames: 0 })) }] }
             : { matches: [match] } });
@@ -75,6 +85,17 @@ const response = () => ({ code: null, body: null, headers: {}, setHeader(key, va
         assert.equal(adjusted.body.standingsSource,'official');
         assert.equal(adjusted.body.standings[0].points,1,'Provider points must not be recalculated');
         assert.deepEqual(adjusted.body.standings.map(row=>row.name),tableResponse.body.standings.map(row=>row.name),'Provider ordering preserved');
+        process.env.FOOTBALL_DATA_TOKEN = 'local-timeout-test-value';
+        global.fetch = async (_, { signal }) => {
+            assert(signal instanceof AbortSignal);
+            throw new DOMException('Simulated upstream deadline', 'TimeoutError');
+        };
+        for (const handler of [matches, standings]) {
+            const timedOut = response();
+            await handler({ method: 'GET', query: {} }, timedOut);
+            assert.equal(timedOut.code, 504);
+            assert.equal(timedOut.headers['Cache-Control'], 'no-store');
+        }
         console.log('PASS: existing API method/league guards, match IDs/scores/logos, official standings and calculated fallback using mocked upstream responses.');
     } finally {
         global.fetch = oldFetch;

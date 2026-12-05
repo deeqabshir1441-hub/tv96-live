@@ -565,8 +565,8 @@ const articles = [
     },
     {
         "id": 32,
-        "title": "JJ Gabriel, 15, Asks to Leave Manchester United as Club Fight to Keep Highly Rated Prospect",
-        "description": "Archived report first published 15 September 2026: BBC Sport reported that JJ Gabriel had requested cancellation of his Manchester United registration. This account describes the situation reported at that time.",
+        "title": "JJ Gabriel’s Manchester United exit request: What BBC Sport reported on 15 September 2026",
+        "description": "On 15 September 2026, BBC Sport reported that JJ Gabriel had asked to cancel his Manchester United registration. The archive explains what the Sabah matches and UEFA squad rules establish.",
         "category": "Manchester United / Archived Reports",
         "section": "Archived Reports",
         "relatedIds": [
@@ -577,22 +577,34 @@ const articles = [
         "articleType": "Archived report",
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-15T20:00:00+03:00",
-        "updatedAt": "2026-10-11",
+        "updatedAt": "2026-12-05",
         "image": "/images/articles/jj-gabriel.webp",
         "imageAlt": "JJ Gabriel in a Manchester United shirt with the club crest and stadium background",
         "imageCredit": "Image supplied by the TV96 Live publisher",
         "sources": [
             {
-                "name": "BBC Sport: JJ Gabriel asks to leave Manchester United",
+                "name": "BBC Sport: Rising star JJ Gabriel on brink of quitting Man Utd (15 September 2026)",
                 "url": "https://www.bbc.co.uk/sport/football/articles/c95y4dxr0v6do"
             },
             {
-                "name": "Manchester Evening News: JJ Gabriel and Ryan Giggs context",
+                "name": "Manchester Evening News: JJ Gabriel’s development and coaching context (12 September 2026)",
                 "url": "https://www.manchestereveningnews.co.uk/sport/football/football-news/man-utd-jj-gabriel-carrick-34607865"
+            },
+            {
+                "name": "Manchester United: Under-19 fixtures and 5–0 Sabah result (10 September 2026)",
+                "url": "https://www.manutd.com/en/matches/men-u19s/fixtures?competition=uefa-youth-league&month=2026-09"
+            },
+            {
+                "name": "Manchester United: senior match centre, United 4–0 Sabah (10 September 2026)",
+                "url": "https://www.manutd.com/en/matches/mens-team/manchester-united-v-sabah-fk-uefa-champions-league-20260910"
+            },
+            {
+                "name": "UEFA: 2026/27 Champions League regulations, Article 31 (player lists)",
+                "url": "https://documents.uefa.com/r/Regulations-of-the-UEFA-Champions-League-2026/27/Article-31-Player-lists-Online"
             }
         ],
         "isPublished": true,
-        "wordCount": 956
+        "wordCount": 424
     }
 ];
 

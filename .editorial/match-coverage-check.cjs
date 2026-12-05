@@ -42,7 +42,7 @@ const all = response => Object.values(response.body.matchesData).flat();
         assert.equal(match.home, fixtures[i].homeTeam.name); assert.equal(match.away, fixtures[i].awayTeam.name);
         assert.equal(match.homeLogo, '/home.png'); assert.equal(match.awayLogo, '/away.png');
         assert.equal(match.homeScore, 2); assert.equal(match.awayScore, 1);
-        assert.equal(match.url, `watch-live.html?id=${i+1}`); assert.equal(match.displayTime, '18:00');
+        assert(!Object.hasOwn(match, 'url') && !Object.hasOwn(match, 'overlayText')); assert.equal(match.displayTime, '18:00');
     });
     assert.equal(h.calls.length, 1);
     assert.equal(h.calls[0].url.pathname, '/v4/matches');
@@ -54,7 +54,7 @@ const all = response => Object.values(response.body.matchesData).flat();
     assert.equal(result.headers['Cache-Control'], 'public, max-age=0, s-maxage=60, stale-while-revalidate=120');
     await h.get(); assert.equal(h.calls.length, 1, 'Fresh cache should avoid upstream');
     h.advance(60001); await h.get(); assert.equal(h.calls.length, 2, 'Expired fresh cache should refresh');
-    console.log('PASS: all 12 codes/names, non-featured clubs, scores/logos/Watch URLs, one request, no duplicates, token isolation and fresh cache.');
+    console.log('PASS: all 12 codes/names, non-featured clubs, scores/logos and absence of playback URLs, one request, no duplicates, token isolation and fresh cache.');
 
     const dates = harness();
     dates.success([
@@ -78,7 +78,7 @@ const all = response => Object.values(response.body.matchesData).flat();
     const midnight = await dates.get(); assert.equal(midnight.body.dates.maanta, '2026-09-24'); assert.equal(dates.calls.length, 2);
     const overrides = harness(); overrides.context.test.matchOverrides['manual/id'] = { featured: true };
     overrides.success([fixture('UNSUPPORTED', 'manual/id'), fixture('UNSUPPORTED', 'hidden')]);
-    const manual = await overrides.get(); assert.equal(all(manual).length, 1); assert.equal(all(manual)[0].url,'watch-live.html?id=manual%2Fid');
+    const manual = await overrides.get(); assert.equal(all(manual).length, 1); assert.equal(all(manual)[0].id, 'manual/id'); assert(!Object.hasOwn(all(manual)[0], 'url'));
     console.log('PASS: EAT boundaries/rollover, overnight live grouping, kickoff ordering, invalid rows and explicit unsupported override.');
 
     for (const status of [403,429,500,503]) {
@@ -105,7 +105,7 @@ const all = response => Object.values(response.body.matchesData).flat();
     console.log('PASS: 403/429/5xx, stale fallback/expiry, error backoff/recovery, partial/empty responses, network/invalid JSON shape, coalescing and method/config guards.');
 
     // Exercise the actual frontend loader, including duplicate/manual merging.
-    const frontend = vm.createContext({ Intl, Date, console, setInterval(){}, CustomEvent: class {constructor(type,init){this.type=type;this.detail=init.detail}}, window:{dispatchEvent(){}}, fetch:async()=>({ok:true,json:async()=>({...result.body,matchesData:{...result.body.matchesData,maanta:[...result.body.matchesData.maanta,result.body.matchesData.maanta[0]]}})}) });
+    const frontend = vm.createContext({ Intl, Date, console, AbortSignal, DOMException, Event, setInterval(){}, CustomEvent: class {constructor(type,init){this.type=type;this.detail=init.detail}}, window:{dispatchEvent(){}}, fetch:async()=>({ok:true,json:async()=>({...result.body,matchesData:{...result.body.matchesData,maanta:[...result.body.matchesData.maanta,result.body.matchesData.maanta[0]]}})}) });
     vm.runInContext(read('matches-data.js')+'\nglobalThis.readMatches=()=>matchesData;',frontend);
     await frontend.window.matchesDataReady;
     assert.equal(Object.values(frontend.readMatches()).flat().length,12);

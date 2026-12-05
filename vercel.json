@@ -1,5 +1,5 @@
 {
-  "cleanUrls": true,
+  "cleanUrls": false,
   "trailingSlash": false,
   "headers": [
     {
@@ -10,266 +10,296 @@
           "value": "text/plain"
         }
       ]
+    },
+    {
+      "source": "/googleae8e7d185b7c98c3.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "redirects": [
-    {
-      "source": "/streams.js",
-      "destination": "/_streaming-disabled",
-      "permanent": false
-    },
-    {
-      "source": "/match-ids",
-      "destination": "/_streaming-disabled",
-      "permanent": false
-    },
     {
       "source": "/old-page",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "3"
-        }
-      ],
+      "source": "/index",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/matches.html",
+      "destination": "/matches",
+      "permanent": true
+    },
+    {
+      "source": "/standings.html",
+      "destination": "/standings",
+      "permanent": true
+    },
+    {
+      "source": "/news.html",
+      "destination": "/news",
+      "permanent": true
+    },
+    {
+      "source": "/about.html",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/terms.html",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/offline.html",
+      "destination": "/offline",
+      "permanent": true
+    },
+    {
+      "source": "/404.html",
+      "destination": "/404",
+      "permanent": true
+    },
+    {
+      "source": "/articles/3.html",
       "destination": "/articles/3",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "9"
-        }
-      ],
+      "source": "/articles/9.html",
       "destination": "/articles/9",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "10"
-        }
-      ],
+      "source": "/articles/10.html",
       "destination": "/articles/10",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "12"
-        }
-      ],
+      "source": "/articles/12.html",
       "destination": "/articles/12",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "13"
-        }
-      ],
+      "source": "/articles/13.html",
       "destination": "/articles/13",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "14"
-        }
-      ],
+      "source": "/articles/14.html",
       "destination": "/articles/14",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "15"
-        }
-      ],
+      "source": "/articles/15.html",
       "destination": "/articles/15",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "16"
-        }
-      ],
+      "source": "/articles/16.html",
       "destination": "/articles/16",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "17"
-        }
-      ],
+      "source": "/articles/17.html",
       "destination": "/articles/17",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "18"
-        }
-      ],
+      "source": "/articles/18.html",
       "destination": "/articles/18",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "19"
-        }
-      ],
+      "source": "/articles/19.html",
       "destination": "/articles/19",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "21"
-        }
-      ],
+      "source": "/articles/21.html",
       "destination": "/articles/21",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "22"
-        }
-      ],
+      "source": "/articles/22.html",
       "destination": "/articles/22",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "23"
-        }
-      ],
+      "source": "/articles/23.html",
       "destination": "/articles/23",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "24"
-        }
-      ],
+      "source": "/articles/24.html",
       "destination": "/articles/24",
       "permanent": true
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "32"
-        }
-      ],
+      "source": "/articles/32.html",
       "destination": "/articles/32",
       "permanent": true
     },
     {
-      "source": "/articles/8",
-      "destination": "/articles/10",
+      "source": "/googleae8e7d185b7c98c3",
+      "destination": "/googleae8e7d185b7c98c3.html",
       "permanent": true
-    },
+    }
+  ],
+  "rewrites": [
     {
       "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "8"
-        }
-      ],
-      "destination": "/articles/10",
-      "permanent": true
+      "destination": "/api/article-redirect"
+    },
+    {
+      "source": "/article-template.html",
+      "destination": "/api/article-redirect"
+    },
+    {
+      "source": "/matches",
+      "destination": "/matches.html"
+    },
+    {
+      "source": "/standings",
+      "destination": "/standings.html"
+    },
+    {
+      "source": "/news",
+      "destination": "/news.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/offline",
+      "destination": "/offline.html"
+    },
+    {
+      "source": "/404",
+      "destination": "/404.html"
+    },
+    {
+      "source": "/articles/3",
+      "destination": "/articles/3.html"
+    },
+    {
+      "source": "/articles/9",
+      "destination": "/articles/9.html"
+    },
+    {
+      "source": "/articles/10",
+      "destination": "/articles/10.html"
+    },
+    {
+      "source": "/articles/12",
+      "destination": "/articles/12.html"
+    },
+    {
+      "source": "/articles/13",
+      "destination": "/articles/13.html"
+    },
+    {
+      "source": "/articles/14",
+      "destination": "/articles/14.html"
+    },
+    {
+      "source": "/articles/15",
+      "destination": "/articles/15.html"
+    },
+    {
+      "source": "/articles/16",
+      "destination": "/articles/16.html"
+    },
+    {
+      "source": "/articles/17",
+      "destination": "/articles/17.html"
+    },
+    {
+      "source": "/articles/18",
+      "destination": "/articles/18.html"
+    },
+    {
+      "source": "/articles/19",
+      "destination": "/articles/19.html"
+    },
+    {
+      "source": "/articles/21",
+      "destination": "/articles/21.html"
+    },
+    {
+      "source": "/articles/22",
+      "destination": "/articles/22.html"
+    },
+    {
+      "source": "/articles/23",
+      "destination": "/articles/23.html"
+    },
+    {
+      "source": "/articles/24",
+      "destination": "/articles/24.html"
+    },
+    {
+      "source": "/articles/32",
+      "destination": "/articles/32.html"
+    },
+    {
+      "source": "/articles/8",
+      "destination": "/api/article-redirect?retiredId=8"
+    },
+    {
+      "source": "/articles/8.html",
+      "destination": "/api/article-redirect?retiredId=8"
     },
     {
       "source": "/articles/20",
-      "destination": "/articles/12",
-      "permanent": true
+      "destination": "/api/article-redirect?retiredId=20"
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "20"
-        }
-      ],
-      "destination": "/articles/12",
-      "permanent": true
+      "source": "/articles/20.html",
+      "destination": "/api/article-redirect?retiredId=20"
     },
     {
       "source": "/articles/25",
-      "destination": "/articles/14",
-      "permanent": true
+      "destination": "/api/article-redirect?retiredId=25"
     },
     {
-      "source": "/article-template",
-      "has": [
-        {
-          "type": "query",
-          "key": "id",
-          "value": "25"
-        }
-      ],
-      "destination": "/articles/14",
-      "permanent": true
+      "source": "/articles/25.html",
+      "destination": "/api/article-redirect?retiredId=25"
     }
   ]
 }

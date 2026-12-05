@@ -59,7 +59,7 @@ const server = http.createServer((req, res) => {
         const body = standingsResponseOverride === null ? JSON.stringify(payload) : typeof standingsResponseOverride === 'string' ? standingsResponseOverride : JSON.stringify(standingsResponseOverride);
         return setTimeout(() => res.end(body), standingsDelay);
     }
-    if (url.pathname.startsWith('/_')) { res.setHeader('Content-Type', 'text/javascript'); return res.end(''); }
+    if (url.pathname === '/_vercel/insights/script.js') { res.setHeader('Content-Type', 'text/javascript'); return res.end(''); }
     return require('./static-server.cjs')(req, res);
 });
 let chrome, socket;
@@ -185,7 +185,14 @@ let chrome, socket;
     await viewport(360);
     await navigate('/articles/32');
     assert.equal(await evaluate(`document.querySelectorAll('h1').length`), 1);
-    assert(await evaluate(`document.getElementById('articleBody').innerText.length > 3000`));
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('#articleBody h2')].map(h => h.textContent)`), [
+        'What BBC Sport reported on 15 September',
+        'What the match records confirm',
+        'TV96 Live analysis: three different decisions'
+    ]);
+    assert.match(await evaluate(`document.querySelector('h1').textContent`), /BBC Sport reported on 15 September 2026/);
+    assert.equal(await evaluate(`document.querySelector('link[rel="canonical"]').href`), 'https://www.tv96live.org/articles/32');
+    assert.equal(await evaluate(`document.querySelectorAll('#articleSourceNote a').length`), 5);
     assert(!await overflow(), 'No-JavaScript article overflow');
     await screenshot('article-no-js-mobile');
     await navigate('/articles/9');
@@ -286,7 +293,7 @@ let chrome, socket;
     await navigate('/');
     assert.equal(await evaluate(`document.querySelectorAll('#news-container article').length`), 4);
     await navigate('/watch-live');
-    assert(await evaluate(`document.body.innerText.includes('Live viewing is currently unavailable') && !document.querySelector('video') && !document.getElementById('historyContainer')`));
+    assert(await evaluate(`document.body.innerText.includes('Page not found') && !document.querySelector('video, iframe, script[src*="adsbygoogle"]')`));
     await send('Emulation.setScriptExecutionDisabled', { value: false });
     console.log(`PASS: article body and all ${published.length} News cards visible with JavaScript disabled at 360px.`);
 
@@ -418,22 +425,31 @@ let chrome, socket;
             if ([320,1440].includes(width)) await screenshot(`standings-source-${theme}-${width}`);
         }
     }
-    for (const payload of [{standings:[]}, {}, {standings:null}, '{invalid json']) {
+    standingsResponseOverride = { standings: [] };
+    await refreshStandings();
+    assert(await evaluate(`document.getElementById('standingsBody').innerText.includes('no standings') && document.getElementById('standingsSourceNotice').hidden`));
+    standingsResponseOverride = null;
+    await refreshStandings();
+    const staleStandings = `document.getElementById('standings-update-status').innerText.includes('Showing stale standings') && document.getElementById('standingsBody').innerText.includes('Arsenal') && !document.getElementById('standingsSourceNotice').hidden && !document.getElementById('retry-standings').hidden`;
+    for (const payload of [{}, {standings:null}, '{invalid json']) {
         standingsResponseOverride = payload;
         await refreshStandings();
-        assert(await evaluate(`document.getElementById('standingsBody').innerText.includes('No positions can be confirmed') && document.getElementById('standingsSourceNotice').hidden && !document.getElementById('standingsSourceLabel').textContent`));
+        assert(await evaluate(staleStandings));
         standingsResponseOverride = null;
         await refreshStandings();
     }
     await evaluate(`window.originalStandingsFetch = window.fetch; window.fetch = () => Promise.reject(new Error('Simulated network failure'));`);
     await refreshStandings();
-    assert(await evaluate(`document.getElementById('standingsSourceNotice').hidden && !document.getElementById('standingsSourceLabel').textContent && document.getElementById('standingsBody').innerText.includes('No positions can be confirmed')`));
+    assert(await evaluate(staleStandings));
     await evaluate(`window.fetch = window.originalStandingsFetch; delete window.originalStandingsFetch;`);
     await refreshStandings();
     apiMode = 'failure';
     await refreshStandings();
-    assert(await evaluate(`document.getElementById('standingsSourceNotice').hidden && !document.getElementById('standingsSourceLabel').textContent && document.getElementById('standingsBody').innerText.includes('No positions can be confirmed')`), 'HTTP failure clears previous provenance');
+    assert(await evaluate(staleStandings), 'HTTP failure retains labelled standings and provenance');
     apiMode = 'success';
+    await evaluate(`document.getElementById('retry-standings').click()`);
+    await pause(350);
+    assert(await evaluate(`document.getElementById('retry-standings').hidden && document.getElementById('standings-update-status').textContent === 'Standings updated.'`));
     standingsDelay = 700;
     await navigate('/standings');
     assert(await evaluate(`document.getElementById('standingsSourceNotice').hidden && document.getElementById('standingsBody').innerText.includes('Loading standings')`));
@@ -444,12 +460,54 @@ let chrome, socket;
     standingsSourceValue = 'official';
     await viewport(1440);
     console.log('PASS: standings provenance allowlist, exact copy, delayed refresh transitions, cleared error/empty/network states, unsupported/loading states, accessible text and mobile/theme layouts.');
-    const watchRequestStart = requests.length;
-    await navigate('/watch-live');
-    assert(await evaluate(`document.body.innerText.includes('Live viewing is currently unavailable') && !document.querySelector('video') && !document.getElementById('historyContainer') && document.querySelector('meta[name=robots]').content === 'noindex, follow'`));
-    assert(!requests.slice(watchRequestStart).some(url => /streams\.js|history-data\.js/.test(url)));
+    apiMode = 'delayed';
+    await navigate('/matches');
+    assert(await evaluate(`document.getElementById('matches-container').textContent.includes('Loading matches') && !document.getElementById('matches-container').textContent.includes('No fixtures')`));
+    await pause(1050);
+    assert(await evaluate(`document.querySelector('.match-card') !== null`));
+    apiMode = 'failure';
+    await evaluate(`loadMatches()`);
+    assert(await evaluate(`document.getElementById('matches-updated').textContent.includes('Showing stale scores') && document.querySelector('.match-card') !== null`));
+    apiMode = 'success';
+    await evaluate(`document.getElementById('retry-matches').click()`);
+    await pause(350);
+    assert(await evaluate(`document.getElementById('matches-updated').textContent.startsWith('Updated')`));
+    const fastTimeout = await send('Page.addScriptToEvaluateOnNewDocument', {
+        source: 'const realTimeout = AbortSignal.timeout.bind(AbortSignal); AbortSignal.timeout = () => realTimeout(200);'
+    });
+    apiMode = 'delayed';
+    standingsDelay = 900;
+    for (const [route, selector, retry] of [['/matches', '#matches-updated', '#retry-matches'],
+        ['/standings', '#standings-update-status', '#retry-standings']]) {
+        await navigate(route);
+        await pause(350);
+        assert(await evaluate(`document.querySelector('${selector}').textContent.includes('timed out') && !document.querySelector('${retry}').hidden && !document.querySelector('script[src*="adsbygoogle"]')`), route);
+        assert(await evaluate(`[...document.querySelectorAll('main a')].some(a => a.hostname === 'www.premierleague.com')`), route);
+    }
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: fastTimeout.identifier });
+    apiMode = 'success';
+    standingsDelay = 0;
+    for (const route of ['/watch-live', '/watch-live.html?id=123&streaming=true', '/match-ids',
+        '/match-ids.html', '/streams.js', '/history-data.js', '/site-config.js',
+        '/banner/poster%20.png', '/bundle.min.css', '/_streaming-disabled']) {
+        const response = await fetch(origin + route, { redirect: 'manual' });
+        assert.equal(response.status, 404, route);
+        const html = await response.text();
+        assert.match(html, /Page not found/, route);
+        assert.doesNotMatch(html, /adsbygoogle|<video\b|<iframe\b|\.m3u8\b/i, route);
+    }
+    const override = await send('Page.addScriptToEvaluateOnNewDocument', {
+        source: 'window.TV96_CONFIG = {STREAMING_ENABLED: true}; window.streams = {};'
+    });
+    const matchRequestStart = requests.length;
+    for (const route of ['/', '/matches', '/news', '/standings']) {
+        await navigate(route + '?id=editorial-test-1&streaming=true');
+        assert(await evaluate(`!document.querySelector('video, iframe, #matchModal, a[href*="/watch-live"], script[src*="/site-config.js"]')`), route);
+    }
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: override.identifier });
+    assert(!requests.slice(matchRequestStart).some(url => /streams\.js|history-data\.js|site-config\.js/.test(url)));
     for (const theme of ['dark', 'light']) {
-        for (const route of ['/matches', '/standings', '/watch-live']) {
+        for (const route of ['/matches', '/standings']) {
             await navigate(route);
             if (route === '/standings') await pause(1400);
             await evaluate(`document.body.classList.toggle('light-mode', ${theme === 'light'})`);
@@ -475,7 +533,8 @@ let chrome, socket;
         }
         await navigate('/standings');
         await pause(300);
-        assert(await evaluate(`document.getElementById('standingsBody').innerText.includes('No positions can be confirmed')`), `Standings ${mode} state`);
+        const standingsMessage = mode === 'empty' ? 'No standings returned.' : 'Could not load standings.';
+        assert.equal(await evaluate(`document.getElementById('standings-update-status').textContent`), standingsMessage, `Standings ${mode} state`);
         await navigate('/news');
         await pause(300);
         assert(await evaluate(`document.querySelector('.trending-matches-list').innerText.includes(${JSON.stringify(mode === 'empty' ? 'No upcoming fixtures returned' : 'Match data could not be loaded')})`), `News match sidebar ${mode} state`);
@@ -490,11 +549,11 @@ let chrome, socket;
     await evaluate(`document.getElementById('themeToggle').click()`);
     assert(await evaluate(`document.body.classList.contains('light-mode')`));
     assert(requests.some(url => url === '/api/matches')); assert(requests.some(url => url.startsWith('/api/standings')));
-    console.log('PASS: draft/retired exclusions and merge redirects, unknown/legacy routes, all News cards/filters, homepage cards, mobile navigation, theme toggle, mocked match/standings rendering and existing disabled Watch Live state.');
+    console.log('PASS: draft and streaming 404s, merge redirects, playback override resistance, News cards and filters, homepage cards, mobile navigation, themes and match/standings rendering.');
     await evaluate(`localStorage.setItem('theme', 'dark')`);
-    const chromeRoutes = ['/', '/news', '/matches', '/standings', '/privacy', '/terms', '/contact', '/articles/12', '/articles/14', '/articles/32', '/about', '/watch-live'];
+    const chromeRoutes = ['/', '/news', '/matches', '/standings', '/privacy', '/terms', '/contact', '/articles/12', '/articles/14', '/articles/32', '/about'];
     const chromeMetrics = {};
-    for (const width of [1440, 390, 360, 320]) {
+    for (const width of [1440, 768, 390, 360, 320]) {
         await viewport(width);
         for (const route of chromeRoutes) {
             await navigate(route);
@@ -540,14 +599,30 @@ let chrome, socket;
             assert(state.logoLoaded, `Broken logo: ${route}`);
             assert.equal(state.footerColumns, 3, `Wrong footer columns: ${route}`);
             assert(state.menuExists && state.themeExists, `Missing header controls: ${route}`);
+            assert.deepEqual(state.headerLinks, ['/', '/matches', '/standings', '/news', '/about']);
+            assert(['/contact', '/privacy', '/terms'].every(link => state.footerLinks.includes(link)));
+            const current = chromeRoutes.slice(0, 4).includes(route) || route === '/about'
+                ? [route, 'page'] : route.startsWith('/articles/') ? ['/news', 'location'] : null;
+            assert.deepEqual(await evaluate(`(() => { const a = document.querySelector('#navMenu [aria-current]'); return a ? [a.pathname, a.getAttribute('aria-current')] : null; })()`), current, route);
             if (route === '/') chromeMetrics[width] = state;
             else for (const key of ['headerWidth', 'headerHeight', 'headerBackground', 'logoHeight', 'navLeft', 'controlsLeft', 'footerWidth', 'footerLogoHeight', 'footerColumns', 'footerGrid', 'footerPadding', 'footerBackground', 'footerLinkMarker', 'headerLinks', 'footerLinks'])
                 assert.deepEqual(state[key], chromeMetrics[width][key], `Site chrome differs from Home: ${route} ${width}px ${key}`);
-            if (width <= 390) {
-                await evaluate(`document.getElementById('menuToggle').click()`);
+            if (width <= 768) {
+                await evaluate(`document.getElementById('menuToggle').focus()`);
+                await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+                await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
                 assert.equal(await evaluate(`document.getElementById('menuToggle').getAttribute('aria-expanded')`), 'true', `Mobile menu failed: ${route}`);
-                await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'}))`);
+                await evaluate(`document.querySelector('#navMenu a[href="/standings"]').focus()`);
+                assert(await evaluate(`document.activeElement.matches(':focus-visible') && getComputedStyle(document.activeElement).outlineStyle === 'solid'`), route);
+                await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+                await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
                 assert.equal(await evaluate(`document.getElementById('menuToggle').getAttribute('aria-expanded')`), 'false', `Mobile menu close failed: ${route}`);
+                assert.equal(await evaluate('document.activeElement.id'), 'menuToggle', route);
+            } else {
+                await evaluate(`document.querySelector('.main-header .logo a').focus()`);
+                await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+                await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+                assert(await evaluate(`document.activeElement.matches('#navMenu a:focus-visible') && getComputedStyle(document.activeElement).outlineStyle === 'solid'`), route);
             }
             if ([1440, 360].includes(width) && ['/', '/privacy', '/news', '/articles/32'].includes(route)) {
                 const name = route === '/' ? 'home' : route.replace(/\W+/g, '-').replace(/^-|-$/g, '');
@@ -569,7 +644,7 @@ let chrome, socket;
         else assert.deepEqual(state, lightChrome, `Light-mode site chrome differs: ${route}`);
         await evaluate(`document.getElementById('themeToggle').click()`);
     }
-    console.log('PASS: homepage-equivalent header/footer on 12 routes at 1440px, 390px, 360px and 320px; logos, menu, links and overflow checked.');
+    console.log(`PASS: shared navigation on ${chromeRoutes.length} routes at 1440px, 768px, 390px, 360px and 320px; focus, active links, logos and overflow checked.`);
     console.log('Screenshots: ' + temp);
     fs.writeFileSync(path.join(root, '.editorial', 'browser-results.json'), JSON.stringify({ checkedAt: new Date().toISOString(), mode: 'Local Chromium; mocked football responses and external scripts; no production requests', articles: results, article9HistoricalExample:{status:'pass',javascriptDisabled:true,exactParagraphs:true,sourceLinks:5,viewportWidths:[320,360,390,1440],themes:['dark','light']}, draftsAndRetiredExcluded: draftRecords.length, mergeRedirects: retirements.merged, newsFilters: filters, viewportWidths: [320,360,390,768,1440], screenshots: temp }, null, 2) + '\n');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {

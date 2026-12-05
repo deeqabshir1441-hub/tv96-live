@@ -19,3 +19,11 @@ banner/banner.jpg
 banner/banner1.jpg
 banner/hero.jpg
 banner/omar.jpg
+# Retired streaming files retained in the repository.
+watch-live.html
+match-ids.html
+streams.js
+history-data.js
+site-config.js
+banner/poster .png
+bundle.min.css

@@ -1,3 +1,4 @@
+const phases = require('./phase-1-6-preservation.cjs');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
@@ -18,7 +19,7 @@ for (const before of evidence.articlesBefore) {
         if (before.id===3 && ['updatedAt','sources','wordCount'].includes(key)) continue;
         if (before.id===9 && ['updatedAt','sources','wordCount'].includes(key)) continue;
         if (before.id===21 && ['updatedAt','sources','wordCount'].includes(key)) { require('./article-21-preservation.cjs').metadata(before); continue; }
-        assert.deepEqual(after[key],before[key],`Preserved metadata ${before.id}.${key}`);
+        phases.metadataField(before, after, key);
     }
 }
 const article = current.find(a=>a.id===3);
@@ -28,22 +29,19 @@ assert.equal(article.sources.length,4);
 assert.deepEqual(article.sources.slice(0,3).map(s=>s.url),[...evidence.insertion.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),'Metadata cites the same three external sources as the example');
 for(const [id,digest]of Object.entries(evidence.bodyHashesBefore)) if(id!=='3') {
     if(id==='9') assert.equal(article9.beforeBodyHash,digest,'Article 9 body approval chain');
-    assert.equal(bodyHash(model.articleContent[id]),require('./article-21-preservation.cjs').body(id,id==='9'?article9.afterBodyHash:digest),`Unrelated body ${id}`);
+    assert.equal(bodyHash(model.articleContent[id]), id === '32' ? phases.article32BodyDigest(digest) : require('./article-21-preservation.cjs').body(id,id==='9'?article9.afterBodyHash:digest), `Protected body ${id}`);
 }
 for(const [file,digest]of Object.entries(evidence.publicFilesBefore)) {
     const previous=evidence.generatedFiles[file]?.after || digest,approval=article9.generatedFiles[file];
     if(approval)assert.equal(approval.before,previous,`Article 9 public approval chain ${file}`);
-    assert.equal(hash(fs.readFileSync(file)),require('./article-21-preservation.cjs').file(file,approval?.after || previous),`Public preservation ${file}`);
+    phases.assertFile(file, require('./article-21-preservation.cjs').file(file,approval?.after || previous));
 }
 for(const [file,approval]of Object.entries(evidence.sourceFiles)) {
     const next=article9.sourceFiles[file];
     if(next)assert.equal(next.before,approval.after,`Article 9 source approval chain ${file}`);
-    assert.equal(hash(fs.readFileSync(file)),require('./article-21-preservation.cjs').file(file,next?.after || approval.after),`Approved source ${file}`);
+    phases.assertFile(file, require('./article-21-preservation.cjs').file(file,next?.after || approval.after));
 }
 for(const file of ['articles/13.html','articles/16.html']) {
-    const text=fs.readFileSync(file,'utf8');
-    const updated='<time datetime="2026-07-14T12:02:02+03:00">14 Jul 2026</time> · 4 min read';
-    assert.equal(text.split(updated).length,2);
-    assert.equal(hash(text.replace(updated,updated.replace('4 min read','3 min read'))),evidence.publicFilesBefore[file],`Only related Article 3 reading time changes: ${file}`);
+    phases.assertReadingTime(file, 3, 4);
 }
 console.log('PASS: exact Article 3 insertion/revision, all earlier paragraphs/correction and original metadata preserved; every unrelated body/API/image/Article 32 unchanged; related cards only update reading time.');

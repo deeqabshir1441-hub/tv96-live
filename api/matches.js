@@ -14,9 +14,7 @@ const competitionNames = Object.freeze({
 });
 const SUPPORTED_COMPETITIONS = new Set(Object.keys(competitionNames));
 
-// Mark a football-data.org match ID as featured to show it even when it does
-// not meet the automatic competition filter. Public stream sources belong in
-// streams.js, which is loaded only by the single watch-live page.
+// Mark a football-data.org match ID as featured to include it outside the usual competition coverage.
 const matchOverrides = {
     // "123456": { featured: true }
 };
@@ -130,8 +128,6 @@ function normalizeMatch(match, competitionCode) {
         competitionCode,
         status: apiStatus.status,
         statusClass: apiStatus.statusClass,
-        overlayText: "Watch Live",
-        url: `watch-live.html?id=${encodeURIComponent(match.id)}`,
         displayTime: formatNairobiTime(match.utcDate),
         matchDate,
         id: String(match.id),
@@ -160,20 +156,23 @@ async function loadUpstreamMatches(dates) {
         endpoint.searchParams.set("dateFrom", shiftDate(dates.yesterday, -1));
         endpoint.searchParams.set("dateTo", shiftDate(dates.tomorrow, 1));
         let failure = { status: 0, reason: "network_error" };
+        const signal = AbortSignal.timeout(10000);
         try {
             const response = await fetch(endpoint, {
                 headers: { "X-Auth-Token": token },
-                signal: AbortSignal.timeout(10000)
+                signal
             });
             const data = await response.json().catch(() => null);
+            signal.throwIfAborted();
             if (response.ok && Array.isArray(data?.matches)) {
                 const result = { key, token, matches: data.matches, fetchedAt: Date.now(), retryAt: Date.now() + FRESH_MS };
                 upstreamMatchCache = result;
                 return result;
             }
             failure = { status: response.status, reason: response.status === 429 ? "rate_limit" : "upstream_error" };
-        } catch {
+        } catch (error) {
             // Do not expose upstream response bodies, request headers or tokens.
+            if (signal.aborted || error.name === "TimeoutError") failure = { status: 504, reason: "timeout" };
         }
         const result = {
             key, token, matches: cached?.matches || null,
@@ -206,7 +205,10 @@ export default async function handler(req, res) {
     if (!result.matches || (stale && Date.now() - result.fetchedAt > STALE_MS)) {
         res.setHeader("Cache-Control", "no-store");
         res.setHeader("Retry-After", "60");
-        return sendJson(res, 502, { error: "Unable to load matches right now" });
+        const timedOut = result.failure?.status === 504;
+        return sendJson(res, timedOut ? 504 : 502, {
+            error: timedOut ? "Match provider request timed out" : "Unable to load matches right now"
+        });
     }
     const matchesData = { shalay: [], maanta: [], berri: [] };
     const dateKeys = { [dates.yesterday]: "shalay", [dates.today]: "maanta", [dates.tomorrow]: "berri" };

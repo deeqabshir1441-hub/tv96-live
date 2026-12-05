@@ -18,8 +18,6 @@ const featuredMatches = [
             league: 'Super Cup Final',
             status: 'Upcoming',
             statusClass: 'status-upcoming',
-            overlayText: 'Watch Live',
-            url: '/watch-live?id=supercup-2026-dortmund-bayern',
             displayTime: '21:30',
             matchDate: '2026-08-22',
             homeLogo: 'https://media.api-sports.io/football/teams/165.png',
@@ -49,17 +47,49 @@ function applyKickoffStatus(match) {
 }
 
 let matchesRequestInFlight = null;
+const matchLoad = { pending: true, updatedAt: null, receivedOn: '', stale: false, error: '' };
+const fixtureDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi', dateStyle: 'short' });
+
+function renderMatchLoadState(container, matches) {
+    const stale = matchLoad.stale && matches.length > 0;
+    const status = document.getElementById('matches-updated');
+    const retry = document.getElementById('retry-matches');
+    const timedOut = matchLoad.error === 'timeout';
+    const failure = timedOut ? 'Match data request timed out.' : 'Match data could not be loaded.';
+    const updated = matchLoad.updatedAt?.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+
+    status.textContent = stale
+        ? (matchLoad.error ? `Showing stale scores. ${failure}` : 'Showing stale scores. The provider has not returned a fresh update.')
+        : matchLoad.pending ? 'Loading matches…'
+        : matchLoad.error ? failure
+        : matchLoad.stale ? 'The provider has not returned a fresh update.'
+        : `Updated ${updated}`;
+    retry.hidden = !(matchLoad.error || matchLoad.stale);
+    retry.disabled = matchLoad.pending;
+    container.setAttribute('aria-busy', String(matchLoad.pending));
+
+    if (matches.length || (!matchLoad.pending && !matchLoad.error && !matchLoad.stale)) return false;
+    container.textContent = matchLoad.pending ? 'Loading matches…'
+        : matchLoad.error ? `${failure} Check official fixtures below or retry.`
+        : 'Fresh match data is unavailable. Check official fixtures below or retry.';
+    document.getElementById('live-count').hidden = true;
+    return true;
+}
 
 function loadMatches() {
     if (matchesRequestInFlight) {
         return matchesRequestInFlight;
     }
 
-    matchesRequestInFlight = fetch('/api/matches')
+    matchLoad.pending = true;
+    const signal = AbortSignal.timeout(12000);
+    matchesRequestInFlight = fetch('/api/matches', { signal })
     .then(async response => {
         const payload = await response.json().catch(() => null);
+        signal.throwIfAborted();
+        if (response.status === 504) throw new DOMException('Match provider request timed out', 'TimeoutError');
 
-        if (!response.ok || !payload?.matchesData) {
+        if (!response.ok || !Object.keys(matchesData).every(day => Array.isArray(payload?.matchesData?.[day]))) {
             throw new Error(
                 payload?.error || 'Unable to load matches right now.'
             );
@@ -93,6 +123,11 @@ function loadMatches() {
             matchesData[day].splice(0, matchesData[day].length, ...nextMatchesData[day]);
         });
 
+        matchLoad.pending = false;
+        matchLoad.receivedOn = fixtureDate.format();
+        matchLoad.stale = payload.stale === true;
+        matchLoad.error = '';
+        if (!matchLoad.stale) matchLoad.updatedAt = new Date();
         window.dispatchEvent(
             new CustomEvent('matchesDataUpdated', {
                 detail: payload
@@ -107,10 +142,19 @@ function loadMatches() {
             error
         );
 
+        matchLoad.pending = false;
+        if (matchLoad.receivedOn && matchLoad.receivedOn !== fixtureDate.format()) {
+            Object.values(matchesData).forEach(matches => matches.splice(0));
+            matchLoad.updatedAt = null;
+            matchLoad.stale = false;
+        }
+        matchLoad.stale = !!matchLoad.updatedAt || matchLoad.stale;
+        matchLoad.error = signal.aborted || error.name === 'TimeoutError' ? 'timeout' : 'failed';
         window.dispatchEvent(
             new CustomEvent('matchesDataFailed', {
                 detail: {
-                    message: error.message
+                    message: error.message,
+                    timedOut: matchLoad.error === 'timeout'
                 }
             })
         );
@@ -123,6 +167,7 @@ function loadMatches() {
     .finally(() => {
         matchesRequestInFlight = null;
     });
+    window.dispatchEvent(new Event('matchesDataLoading'));
 
     return matchesRequestInFlight;
 }

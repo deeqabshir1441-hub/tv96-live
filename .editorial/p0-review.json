@@ -157,7 +157,16 @@
       "32": {
         "reason": "Add owner-approved dated archive notice and revision note; preserve historical body, headline and publication date.",
         "before": "cceebdca3d39c1162e33ea8ac3c407a427a4a8ee9ab95c84e95ebc606bc1f8ba",
-        "after": "db92850513fd658a51de378ed008dfca53a1f2bed18aa22270f1d344dd67c082"
+        "after": "db92850513fd658a51de378ed008dfca53a1f2bed18aa22270f1d344dd67c082",
+        "revisions": [
+          {
+            "reason": "Correct September source attribution and add match-record and UEFA registration analysis",
+            "authorizedAt": "2026-12-05",
+            "authorization": "Publisher requested Phase 3 Article 32 editorial review",
+            "before": "db92850513fd658a51de378ed008dfca53a1f2bed18aa22270f1d344dd67c082",
+            "after": "0e8446a6b8cc053a986f84c9665ef7ee062d5ebfabf81a5d99c6bb19b2db6404"
+          }
+        ]
       }
     },
     "files": {

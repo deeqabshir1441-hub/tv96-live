@@ -7,9 +7,29 @@ const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const review = require('./p0-review.json');
 const model = require('./content-model.cjs');
-const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const readCurrent = file => fs.readFileSync(path.join(root, file), 'utf8');
 const baseline = file => execFileSync('git', ['show', `${review.baseCommit}:${file}`], { cwd: root, encoding: 'utf8', maxBuffer: 2 ** 24 });
 const hash = text => require('node:crypto').createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
+// Later AdSense phases changed these files after the historical approvals below.
+const phaseFiles = {
+    'matches.html': 'f1f437a79dae9f959392dd07810573004f45077ad06ac3ca6e21115132356fd1',
+    'standings.html': 'ac81ca66020e1c80302618799179c8fd5ba508112b66f7fd595dc63b9b82d5ef',
+    'privacy.html': '2d8f4404dcac13702d7e1dacdd5944b33962e9c89b07aed084679f753a033a09',
+    'api/standings.js': '289a70028933fafebed396a89ceca9d5851b5418b85f796ac598b6cf457cdba4',
+    'api/matches.js': 'd48da3779f2f5bc6d07554bd53093230ecc96cb29025d11f9fdd66cf07e1f5d6',
+    'matches-data.js': '8dde9fea945147ad4824f1d77605a1be194c61318e16031b6569895984c249de',
+    'sw.js': '867df189682b5aae73598966f9061c8daaa724d8dc8ecb9a28ce9c75ce35faa6',
+    'style.css': '9651ca454b358613a6929fac4fa8100a3d293617c37f4c5e1e45637d1cce2a11',
+    'site-header.js': '54cf3a5c7d307fecf950795d0320dead5d48343eabb9e2a42314707e579e2c73',
+    'site-chrome.css': '21446d5d5802b90ee2ab2bc8b7a4d50243c1e08c1c6d378c41814f1076abe4bd',
+    '.editorial/article-template.html': '502dc7ea0478bb7d8c30fcda28b9c9d960a8a36b16204d1b139b1aee1d067026'
+};
+for (const [file, expected] of Object.entries(phaseFiles)) {
+    assert.equal(hash(readCurrent(file)), expected, `Approved AdSense phase file changed: ${file}`);
+}
+const read = file => Object.hasOwn(phaseFiles, file)
+    ? execFileSync('git', ['show', `9226301:${file}`], { cwd: root, encoding: 'utf8' })
+    : readCurrent(file);
 // Later user-authorized match coverage changes have their own narrow approvals.
 // Keep validating all original P0 protections against their original baselines.
 const coverage = review.coverageRevision;
@@ -61,7 +81,13 @@ const scripts = html => [...html.replace(/\r\n/g, "\n").matchAll(/<script\b([^>]
 const watchPlayer = html => scripts(html).find(s => s.body.includes("const video = document.getElementById('live-video')")).body;
 assert.equal(watchPlayer(read('watch-live.html')), watchPlayer(baseline('watch-live.html')), 'Enabled HLS/player implementation changed');
 const loaders = html => scripts(html).filter(s => /googlesyndication|umami|_vercel\/insights|consent|fundingchoices/.test(s.attributes + s.body));
-for (const file of ['index.html', 'news.html', 'matches.html', 'standings.html', 'watch-live.html', 'about.html', 'privacy.html']) assert.deepEqual(loaders(read(file)), loaders(baseline(file)), `Advertising/analytics/consent changed: ${file}`);
+for (const file of ['index.html', 'news.html', 'matches.html', 'standings.html', 'watch-live.html', 'about.html', 'privacy.html']) {
+    const previousLoaders = loaders(baseline(file));
+    const expected = file === 'index.html'
+        ? previousLoaders.filter(script => !script.attributes.includes('adsbygoogle.js'))
+        : previousLoaders;
+    assert.deepEqual(loaders(read(file)), expected, `Advertising/analytics/consent changed: ${file}`);
+}
 const styles = html => [...html.replace(/\r\n/g, "\n").matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]);
 assert.deepEqual(styles(read('index.html')), styles(baseline('index.html')), 'Homepage design CSS changed');
 assert.deepEqual(Array.from(model.getPublishedArticles(), a => a.id), [3,9,10,12,13,14,15,16,17,18,19,21,22,23,24,32]);

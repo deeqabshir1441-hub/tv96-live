@@ -11,9 +11,9 @@ assert(headerMatch && footerMatch, 'Homepage site chrome missing');
 const header = headerMatch[0];
 const footer = footerMatch[0];
 const pages = [
-    ['news.html', '/news'], ['matches.html', '/matches'], ['standings.html', ''],
-    ['about.html', '/about'], ['contact.html', ''], ['privacy.html', '/privacy'],
-    ['terms.html', ''], ['watch-live.html', ''],
+    ['news.html', '/news'], ['matches.html', '/matches'], ['standings.html', '/standings'],
+    ['about.html', '/about'], ['contact.html', ''], ['privacy.html', ''],
+    ['terms.html', ''],
     ['.editorial/article-template.html', '/news']
 ];
 const check = process.argv.includes('--check');
@@ -23,9 +23,13 @@ for (const [file, active] of pages) {
     const currentHeader = html.match(/<header class="main-header">[\s\S]*?<\/header>/);
     const currentFooter = html.match(/<footer class="main-footer">[\s\S]*?<\/footer>/);
     assert(currentHeader && currentFooter, `Missing site chrome: ${file}`);
-    let expectedHeader = header.replace('<a href="/" class="nav-link active">', '<a href="/" class="nav-link">');
-    if (active) expectedHeader = expectedHeader.replace(`<a href="${active}" class="nav-link">`, `<a href="${active}" class="nav-link active">`);
-    assert(!active || expectedHeader.includes(`<a href="${active}" class="nav-link active">`), `Unknown active link: ${file}`);
+    let expectedHeader = header.replace('class="nav-link active" aria-current="page"', 'class="nav-link"');
+    if (active) {
+        const target = `<a href="${active}" class="nav-link">`;
+        const current = file === '.editorial/article-template.html' ? 'location' : 'page';
+        assert(expectedHeader.includes(target), `Unknown active link: ${file}`);
+        expectedHeader = expectedHeader.replace(target, `<a href="${active}" class="nav-link active" aria-current="${current}">`);
+    }
     const newline = html.includes('\r\n') ? '\r\n' : '\n';
     expectedHeader = normalize(expectedHeader).replace(/\n/g, newline);
     const expectedFooter = normalize(footer).replace(/\n/g, newline);

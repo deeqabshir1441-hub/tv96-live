@@ -27,10 +27,9 @@
 
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9924964891667864"
-     crossorigin="anonymous"></script>
     <script defer src="https://cloud.umami.is/script.js" data-website-id="6e581cd4-444c-49e5-bb5e-a8311afcff66"></script>
     <script defer src="/_vercel/insights/script.js"></script>
+    <script defer src="/site-header.js"></script>
     <link rel="icon" type="image/svg+xml" href="/football-fallback.svg">
 </head>
 <body class="home-page">
@@ -41,12 +40,12 @@
                 <img src="/logo/Logo.png" alt="TV96 Live Logo">
             </a>
             </div><button class="menu-icon" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="navMenu" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
-            <nav class="nav-menu" id="navMenu">
-            <a href="/" class="nav-link active">Home</a>
-            <a href="/matches" class="nav-link">Matches</a>
-            <a href="/news" class="nav-link">Latest News</a>
-            <a href="/about" class="nav-link">About Us</a>
-            <a href="/privacy" class="nav-link">Privacy</a>
+            <nav class="nav-menu" id="navMenu" aria-label="Main navigation">
+            <a href="/" class="nav-link active" aria-current="page">Home</a>
+            <a href="/matches" class="nav-link">Fixtures</a>
+            <a href="/standings" class="nav-link">Standings</a>
+            <a href="/news" class="nav-link">News</a>
+            <a href="/about" class="nav-link">About</a>
             </nav>
             <div class="header-right">
             <button id="installBtn" class="btn-primary header-install-btn" hidden>Install App</button>
@@ -70,7 +69,6 @@
     <a href="/standings?league=Ligue%201" class="league-chip" title="Ligue 1"><img src="https://media.api-sports.io/football/leagues/61.png" alt="Ligue 1"> Ligue 1</a>
     <a href="/standings?league=Bundesliga" class="league-chip" title="Bundesliga"><img src="https://media.api-sports.io/football/leagues/78.png" alt="Bundesliga"> Bundesliga</a>
     <a href="/standings?league=UEFA%20Champions%20League" class="league-chip" title="UEFA Champions League"><img src="https://media.api-sports.io/football/leagues/2.png" alt="UEFA CL"> UEFA Champions League</a>
-    <a href="/standings?league=Europa%20League" class="league-chip" title="Europa League"><img src="https://media.api-sports.io/football/leagues/3.png" alt="Europa League"> Europa League</a>
    </div>
   </section>
   <main>
@@ -89,9 +87,9 @@
                     </div>
                     <div class="home-story-info">
                         <span class="home-story-category">Manchester United / Archived Reports</span>
-                        <h3>JJ Gabriel, 15, Asks to Leave Manchester United as Club Fight to Keep Highly Rated Prospect</h3>
-                        <div class="home-story-meta"><time datetime="2026-09-15T20:00:00+03:00">15 Sept 2026</time><span>5 min read</span></div>
-                        <p>Archived report first published 15 September 2026: BBC Sport reported that JJ Gabriel had requested cancellation of his Manchester United registration. This account describes the situation reported at that time.</p><span class="home-story-read">Read full story <span aria-hidden="true">&rarr;</span></span>
+                        <h3>JJ Gabriel’s Manchester United exit request: What BBC Sport reported on 15 September 2026</h3>
+                        <div class="home-story-meta"><time datetime="2026-09-15T20:00:00+03:00">15 Sept 2026</time><span>2 min read</span></div>
+                        <p>On 15 September 2026, BBC Sport reported that JJ Gabriel had asked to cancel his Manchester United registration. The archive explains what the Sabah matches and UEFA squad rules establish.</p><span class="home-story-read">Read full story <span aria-hidden="true">&rarr;</span></span>
                     </div>
                 </a>
             </article><div class="home-news-list">
@@ -148,11 +146,12 @@
         <div class="tv96-banner">
             <img src="tv96-banner.png" alt="TV96 Live">
         </div>
-       <div class="nav-tabs"><button class="nav-item tab-btn" data-day="shalay">Yesterday</button> <button class="nav-item tab-btn active" data-day="maanta">Today</button> <button class="nav-item tab-btn" data-day="berri">Tomorrow</button>
+       <div class="nav-tabs" role="group" aria-label="Match day"><button class="nav-item tab-btn" data-day="shalay" aria-pressed="false">Yesterday</button> <button class="nav-item tab-btn active" data-day="maanta" aria-pressed="true">Today</button> <button class="nav-item tab-btn" data-day="berri" aria-pressed="false">Tomorrow</button>
        </div>
-       <div id="matches-container" aria-live="polite">
+       <div id="matches-container" aria-busy="true">
         <div class="matches-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
        </div>
+       <button type="button" class="btn-primary data-retry" id="retry-matches" hidden>Retry fixtures</button><p>Official fixtures: <a href="https://www.premierleague.com/en/fixtures">Premier League</a> · <a href="https://www.uefa.com/uefachampionsleague/fixtures-results/">UEFA Champions League</a></p>
       </div>
      </section>
     </div>
@@ -184,26 +183,6 @@
    </section>
   </main>
 
-  <div class="match-modal-overlay is-hidden" id="matchModal" aria-hidden="true">
-   <div class="match-modal-backdrop" data-modal-close></div>
-   <section class="match-modal" role="dialog" aria-modal="true" aria-labelledby="matchModalStatus">
-    <button class="match-modal-close" type="button" aria-label="Close match details" data-modal-close>&times;</button>
-    <div class="match-modal-date" id="matchModalDate"></div>
-    <div class="match-modal-teams">
-     <div class="match-modal-team">
-      <img id="matchModalHomeLogo" class="match-modal-logo" src="" alt="">
-      <strong id="matchModalHome"></strong>
-     </div>
-     <div class="match-modal-score">
-      <strong id="matchModalScore">0 - 0</strong>
-      <span id="matchModalStatus" class="match-modal-status"></span>
-     </div>
-     <div class="match-modal-team">
-       <strong id="matchModalAway"></strong>
-     </div>
-    </div>
-   </section>
-  </div>
 
   <footer class="main-footer">
    <div class="footer-container">
@@ -214,7 +193,8 @@
      <h4>Quick Links</h4>
      <ul>
       <li><a href="/">Home</a></li>
-      <li><a href="/matches">Matches</a></li>
+      <li><a href="/matches">Fixtures</a></li>
+      <li><a href="/standings">Standings</a></li>
       <li><a href="/news">News</a></li>
       <li><a href="/about">About</a></li>
       <li><a href="/contact">Contact</a></li>
@@ -236,85 +216,13 @@
    </div>
   </footer>
     <script src="news-data.js"></script>
-    <script src="/site-config.js"></script>
-    <script>
-        if (window.TV96_CONFIG.STREAMING_ENABLED) {
-            document.write('<script src="/streams.js"><\/script>');
-        }
-    </script>
     <script src="matches-data.js"></script>
  <script>
-    // ============================================================
-    // MOBILE MENU
-    // ============================================================
-    const menuToggle = document.getElementById('menuToggle');
-    const navMenu = document.getElementById('navMenu');
     function escapeHtml(value) {
         return String(value ?? '').replace(/[&<>'"]/g, character => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
         })[character]);
     }
-    function closeNavigation() {
-        navMenu.classList.remove('active');
-        menuToggle.setAttribute('aria-expanded', 'false');
-        menuToggle.setAttribute('aria-label', 'Open navigation menu');
-        menuToggle.querySelector('i')?.classList.replace('fa-xmark', 'fa-bars');
-    }
-    menuToggle.addEventListener('click', event => {
-        event.stopPropagation();
-        navMenu.classList.toggle('active');
-        const isOpen = navMenu.classList.contains('active');
-        menuToggle.setAttribute('aria-expanded', String(isOpen));
-        menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
-        const menuIcon = menuToggle.querySelector('i');
-        menuIcon?.classList.toggle('fa-bars', !isOpen);
-        menuIcon?.classList.toggle('fa-xmark', isOpen);
-    });
-    document.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', closeNavigation);
-    });
-    document.addEventListener('click', event => {
-        if (navMenu.classList.contains('active') && !navMenu.contains(event.target)) {
-            closeNavigation();
-        }
-    });
-    document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') closeNavigation();
-    });
-
-    // ============================================================
-    // THEME TOGGLE
-    // ============================================================
-    const themeToggle = document.getElementById('themeToggle');
-    const body = document.body;
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    if (savedTheme === 'light') { body.classList.add('light-mode'); updateThemeIcon(); }
-    themeToggle.addEventListener('click', () => {
-        body.classList.toggle('light-mode');
-        localStorage.setItem('theme', body.classList.contains('light-mode') ? 'light' : 'dark');
-        updateThemeIcon();
-    });
-    function updateThemeIcon() {
-        const icon = themeToggle.querySelector('[data-lucide]');
-        icon.setAttribute('data-lucide', body.classList.contains('light-mode') ? 'sun' : 'moon');
-        lucide.createIcons();
-    }
-
-    // ============================================================
-    // SCROLL SPY
-    // ============================================================
-    window.addEventListener('scroll', () => {
-        let current = '';
-        document.querySelectorAll('section[id], .section-block[id]').forEach(section => {
-            if (pageYOffset >= section.offsetTop - 150) current = section.getAttribute('id');
-        });
-        const sectionLinks = document.querySelectorAll('.nav-link[href^="#"]');
-        sectionLinks.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href').substring(1) === current) link.classList.add('active');
-        });
-    });
-
     // ============================================================
     // HARDCODED MATCH DATA
     // ============================================================
@@ -563,6 +471,8 @@
         const headingLabels = { shalay: "Yesterday's Matches", maanta: "Today's Matches", berri: "Tomorrow's Matches" };
         if (heading) heading.textContent = headingLabels[day] || "Today's Matches";
 
+        if (renderMatchLoadState(container, matches)) return;
+
         if (!matches.length) {
             const liveCountElement = document.getElementById('live-count');
             if (liveCountElement) liveCountElement.hidden = true;
@@ -633,14 +543,8 @@ if (totalMinutes < 0) {
         });
 
         container.innerHTML = sorted.map(match => {
-            const streamingEnabled = window.TV96_CONFIG.STREAMING_ENABLED;
-            const matchUrl   = match.url
-                ? match.url.replace(/^\/?watch-live\.html(?=\?|$)/, '/watch-live')
-                : `/watch-live?id=${encodeURIComponent(match.id)}`;
             const homeLogo   = match.homeLogo   || teamLogos[match.home]   || '/football-fallback.svg';
             const awayLogo   = match.awayLogo   || teamLogos[match.away]   || '/football-fallback.svg';
-            const streamConfig = typeof streams !== 'undefined' ? streams[String(match.id)] : null;
-            const hasStream = streamingEnabled && Boolean(streamConfig?.server1?.trim() || streamConfig?.server2?.trim());
             const leagueLogo = match.leagueLogo || leagueLogos[match.league] || '/football-fallback.svg';
             const kickoff = new Date(`${match.matchDate}T${match.displayTime}:00+03:00`);
             const minutesUntilKickoff = Math.ceil((kickoff.getTime() - now.getTime()) / 60000);
@@ -655,17 +559,8 @@ if (totalMinutes < 0) {
                         : match.matchDate;
             }
 
-            const cardTag = streamingEnabled ? 'a' : 'div';
-            const destination = streamingEnabled ? `href="${matchUrl}"` : '';
             return `
-            <${cardTag} ${destination} class="match-link-wrapper ${streamingEnabled ? '' : 'streaming-disabled'}" data-match-id="${match.id}"
-               data-is-live="${match.statusClass === 'status-live'}"
-               data-has-stream="${hasStream}"
-               data-home="${match.home}" data-away="${match.away}"
-               data-home-logo="${homeLogo}" data-away-logo="${awayLogo}"
-               data-home-score="${match.homeScore}" data-away-score="${match.awayScore}"
-               data-status="${match.status}" data-status-class="${match.statusClass}"
-               data-date="${match.matchDate || ''}" data-time="${match.displayTime || ''}">
+            <div class="match-link-wrapper" data-match-id="${match.id}" data-is-live="${match.statusClass === 'status-live'}">
                 <div class="match-card">
                     <div class="league-header">
                         <img src="${leagueLogo}" alt="${match.league}" class="league-logo-img"
@@ -689,83 +584,27 @@ if (totalMinutes < 0) {
                             <div class="time">${match.displayTime}</div>
                             <div class="status ${match.statusClass}">${match.status}</div>
                             <div class="match-timing">${timingText}</div>
-                            ${streamingEnabled ? `<div class="stream-badge ${hasStream ? 'is-available' : 'is-pending'}">${hasStream ? 'Stream available' : 'Stream pending'}</div>` : ''}
                         </div>
-                        ${streamingEnabled ? `<div class="play-overlay">
-                            <i data-lucide="play-circle"></i>
-                            <div class="watch-text">${hasStream ? 'Watch Live' : 'Stream pending'}</div>
-                        </div>` : ''}
+
                     </div>
                 </div>
-            </${cardTag}>`;
+            </div>`;
         }).join('');
         if (typeof lucide !== 'undefined') {
             lucide.createIcons();
         }
 
-        document.querySelectorAll('a.match-link-wrapper').forEach(link => {
-            link.addEventListener('click', event => {
-                if (link.dataset.isLive === 'true') return;
-                event.preventDefault();
-                openMatchModal(link.dataset);
-            });
-        });
     }
-
-    function formatMatchDate(date, time) {
-        const matchDate = new Date(`${date}T${time}:00`);
-        if (Number.isNaN(matchDate.getTime())) return time || 'Match details';
-
-        return matchDate.toLocaleString('en-US', {
-            month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true
-        });
-    }
-
-    function openMatchModal(match) {
-        const modal = document.getElementById('matchModal');
-        const homeLogo = document.getElementById('matchModalHomeLogo');
-        const awayLogo = document.getElementById('matchModalAwayLogo');
-        const status = document.getElementById('matchModalStatus');
-
-        document.getElementById('matchModalDate').textContent = formatMatchDate(match.date, match.time);
-        document.getElementById('matchModalHome').textContent = match.home;
-        document.getElementById('matchModalAway').textContent = match.away;
-        document.getElementById('matchModalScore').textContent = `${match.homeScore} - ${match.awayScore}`;
-
-        homeLogo.src = match.homeLogo;
-        homeLogo.alt = match.home;
-        awayLogo.src = match.awayLogo;
-        awayLogo.alt = match.away;
-        status.textContent = match.status;
-        status.className = `match-modal-status ${match.statusClass}`;
-
-        modal.classList.remove('is-hidden');
-        modal.setAttribute('aria-hidden', 'false');
-        document.body.classList.add('modal-open');
-    }
-
-    function closeMatchModal() {
-        const modal = document.getElementById('matchModal');
-        modal.classList.add('is-hidden');
-        modal.setAttribute('aria-hidden', 'true');
-        document.body.classList.remove('modal-open');
-    }
-
-    document.querySelectorAll('[data-modal-close]').forEach(button => {
-        button.addEventListener('click', closeMatchModal);
-    });
-
-    document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') closeMatchModal();
-    });
 
     // ============================================================
     // TAB SWITCHING
     // ============================================================
     document.querySelectorAll('.nav-item.tab-btn').forEach(button => {
         button.addEventListener('click', () => {
-            document.querySelectorAll('.nav-item.tab-btn').forEach(b => b.classList.remove('active'));
-            button.classList.add('active');
+            document.querySelectorAll('.nav-item.tab-btn').forEach(b => {
+                b.classList.toggle('active', b === button);
+                b.setAttribute('aria-pressed', String(b === button));
+            });
             renderMatches(button.getAttribute('data-day'));
         });
     });
@@ -809,35 +648,6 @@ if (totalMinutes < 0) {
     }
 
     // ============================================================
-    // CONVERT API MATCH FORMAT
-    // ============================================================
-    function convertMatch(item) {
-        const score      = item.score || "0 - 0";
-        const [hs, as_]  = score.split(" - ").map(Number);
-        const isLive     = item.status === "Live";
-        const isFinished = item.status === "Finished";
-        const kickoff    = new Date(item.kickoff);
-        const localTime  = String(kickoff.getHours()).padStart(2,'0') + ':' + String(kickoff.getMinutes()).padStart(2,'0');
-
-        return {
-            id:          item.id,
-            home:        item.home_name,
-            away:        item.away_name,
-            homeScore:   hs || 0,
-            awayScore:   as_ || 0,
-            league:      item.league,
-            displayTime: localTime,
-            status:      isLive ? 'LIVE 🔴' : isFinished ? 'Finished' : 'Upcoming',
-            statusClass: isLive ? 'status-live' : isFinished ? 'status-finished' : 'status-upcoming',
-            overlayText: 'Watch Live',
-            url:         '/watch-live',
-            homeLogo:    item.home_flag,
-            awayLogo:    item.away_flag,
-            leagueLogo:  leagueLogos[item.league] || ''
-        };
-    }
-
-    // ============================================================
     // EDITORIAL DISCOVERY - FOUR CURATED PUBLISHED GUIDES
     // ============================================================
 
@@ -856,66 +666,15 @@ if (totalMinutes < 0) {
     // ============================================================
     // START
     // ============================================================
-    function markMatchesUpdated() {
-        const updated = document.getElementById('matches-updated');
-        if (updated) {
-            updated.textContent = `Updated ${new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date())}`;
-        }
+    for (const event of ['matchesDataLoading', 'matchesDataUpdated', 'matchesDataFailed']) {
+        window.addEventListener(event, () => renderMatches(getCurrentDay()));
     }
-
-    function retryMatches() {
-        const container = document.getElementById('matches-container');
-        const updated = document.getElementById('matches-updated');
-        if (container) container.innerHTML = '<div class="matches-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>';
-        if (updated) updated.textContent = 'Updating scores...';
-        loadMatches();
-    }
-
-    window.addEventListener('matchesDataUpdated', () => {
-        renderMatches(getCurrentDay());
-        markMatchesUpdated();
-    });
-    window.addEventListener('matchesDataFailed', event => {
-        const container = document.getElementById('matches-container');
-        const updated = document.getElementById('matches-updated');
-        if (updated) updated.textContent = 'Update failed';
-        if (container) {
-            container.innerHTML = `<div class="matches-error-state"><i data-lucide="wifi-off"></i><strong>Unable to load matches</strong><span>${escapeHtml(event.detail?.message || 'Please check your connection and try again.')}</span><button type="button" id="retry-matches">Try Again</button></div>`;
-            document.getElementById('retry-matches')?.addEventListener('click', retryMatches);
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-    });
-    if (window.matchesDataReady) {
-        window.matchesDataReady.then(() => {
-            renderMatches(getCurrentDay());
-            markMatchesUpdated();
-        });
-    }
+    document.getElementById('retry-matches').addEventListener('click', loadMatches);
+    renderMatches(getCurrentDay());
     updateNews();
 
     // Refresh matches every minute to update live timers
     setInterval(() => renderMatches(getCurrentDay()), 60000);
-</script>
-
-<script>
-    // PWA Install
-    let deferredPrompt;
-    const installBtn = document.getElementById('installBtn');
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        if (installBtn) installBtn.hidden = false;
-    });
-    if (installBtn) {
-        installBtn.addEventListener('click', async () => {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                const { outcome } = await deferredPrompt.userChoice;
-                if (outcome === 'accepted') installBtn.hidden = true;
-                deferredPrompt = null;
-            }
-        });
-    }
 </script>
 
 <script>

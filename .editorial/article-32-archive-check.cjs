@@ -2,27 +2,42 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const model = require('./content-model.cjs');
+const phases = require('./phase-1-6-preservation.cjs');
 const review = require('./p0-review.json');
 const { previous } = require('./p0-check.cjs');
 const article = model.articles.find(a => a.id === 32);
 const original = previous.articles.find(a => a.id === 32);
-assert.equal(article.title, original.title, 'Historical headline must remain intact');
-assert.equal(article.publishedAt, original.publishedAt, 'Historical publication timestamp must remain intact');
+
+assert.equal(article.title, 'JJ Gabriel’s Manchester United exit request: What BBC Sport reported on 15 September 2026');
+assert.equal(article.publishedAt, original.publishedAt);
+assert.equal(article.updatedAt, '2026-12-05');
 assert.equal(article.articleType, 'Archived report');
 assert.equal(article.category, 'Manchester United / Archived Reports');
 assert.equal(article.section, 'Archived Reports');
-const body = model.articleContent[32].replace(/\r\n/g, '\n');
-const historical = body.slice(body.indexOf('<p><strong>BBC Sport reports'));
-assert.equal(crypto.createHash('sha256').update(historical).digest('hex'), review.followupRevision.bodies[32].before, 'Historical reporting must remain byte-identical');
-assert(body.startsWith('<p><em>Archived report — first published 15 September 2026.'));
-assert(body.includes('https://www.manutd.com/en/teams/under-18s-team/joseph-gabriel'));
-for (const file of ['index.html', 'news.html', 'articles/32.html']) {
-  const html = fs.readFileSync(require('node:path').join(__dirname, '..', file), 'utf8');
-  assert(html.includes('Manchester United / Archived Reports'), `Archive category missing: ${file}`);
-  assert(html.includes(article.title), `Historical title missing: ${file}`);
-  assert(html.includes('2026-09-15T20:00:00+03:00'), `Historical date missing: ${file}`);
+assert.equal(article.image, '/images/articles/jj-gabriel.png');
+const imageEvidence = require('./article-24-revision-evidence.json').article32Images;
+for (const [extension, digest] of Object.entries(imageEvidence)) {
+    assert.equal(crypto.createHash('sha256').update(fs.readFileSync(`images/articles/jj-gabriel.${extension}`)).digest('hex'), digest);
 }
-const page = fs.readFileSync(require('node:path').join(__dirname, '..', 'articles/32.html'), 'utf8');
-assert(page.includes('This page does not establish Gabriel&#39;s registration status today.') || page.includes("This page does not establish Gabriel's registration status today."));
+
+const body = model.articleContent[32].replace(/\r\n/g, '\n');
+const digest = crypto.createHash('sha256').update(body).digest('hex');
+assert.equal(digest, phases.article32BodyDigest(review.followupRevision.bodies[32].after));
+assert(body.startsWith('<p><em>Archive of the reporting on 15 September 2026'));
+assert(body.includes('no announcement of a completed release or move'));
+assert(body.includes('Editorial revision, 5 December 2026'));
+assert(body.includes('Article 31'));
+assert.equal(article.sources.length, 5);
+assert.deepEqual(Array.from(article.sources, source => new URL(source.url).hostname), [
+    'www.bbc.co.uk', 'www.manchestereveningnews.co.uk', 'www.manutd.com', 'www.manutd.com', 'documents.uefa.com'
+]);
+for (const file of ['index.html', 'news.html', 'articles/32.html']) {
+    const html = fs.readFileSync(file, 'utf8');
+    assert(html.includes(article.title), `Dated BBC attribution missing: ${file}`);
+    assert(html.includes(article.publishedAt), `Historical date missing: ${file}`);
+    assert(html.includes('/articles/32'), `Article destination missing: ${file}`);
+}
+const page = fs.readFileSync('articles/32.html', 'utf8');
+assert(page.includes('rel="canonical" href="https://www.tv96live.org/articles/32"'));
 assert(!page.includes('Breaking news'));
-console.log('PASS: approved Article 32 archive labels/notice, unchanged historical reporting/headline/publication date, generated Home/News/article presentation.');
+console.log('PASS: Article 32 approved revision, source attributions, canonical URL, original publication date, and unchanged image bytes.');

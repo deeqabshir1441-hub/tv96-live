@@ -1,3 +1,4 @@
+const phases = require('./phase-1-6-preservation.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
@@ -38,8 +39,8 @@ if(process.argv.includes('--snapshot')) {
   console.log(`PASS: ${sourceFiles.length} public static/generated/CSS/JS/data/SVG files scanned, 19 candidates have no full-path, basename or directory-fragment references; preservation snapshot saved.`);
 } else (async()=>{
   const baseline=JSON.parse(fs.readFileSync(evidenceFile,'utf8'));
-  assert.deepEqual(snapshot.article32,baseline.snapshot.article32,'Article 32 metadata changed');
-  assert.equal(snapshot.article32BodyHash,baseline.snapshot.article32BodyHash,'Article 32 body changed');
+  for (const key of new Set([...Object.keys(snapshot.article32), ...Object.keys(baseline.snapshot.article32)])) phases.metadataField(baseline.snapshot.article32, snapshot.article32, key);
+  assert.equal(snapshot.article32BodyHash, phases.article32BodyDigest(baseline.snapshot.article32BodyHash), 'Approved Article 32 body');
   const article24Revision = require('./article-24-revision-evidence.json');
   for(const [file,digest] of Object.entries(baseline.snapshot.protectedHashes)) if(file!=='.vercelignore') {
     const standingsRevision = require('./standings-source-revision.json');
@@ -49,17 +50,18 @@ if(process.argv.includes('--snapshot')) {
     if(article3Approval) assert.equal(article3Approval.before,approval?.after || digest,`Article 3 preserves prior approved public baseline: ${file}`);
     const article9Approval = require('./article-9-revision-evidence.json').generatedFiles[file];
     if(article9Approval)assert.equal(article9Approval.before,article3Approval?.after || approval?.after || digest,`Article 9 preserves prior approved public baseline: ${file}`);
-    assert.equal(hash(file),require('./article-21-preservation.cjs').file(file,article9Approval?.after || article3Approval?.after || approval?.after || digest),`Public file changed/deleted: ${file}`);
+    phases.assertFile(file, require('./article-21-preservation.cjs').file(file,article9Approval?.after || article3Approval?.after || approval?.after || digest));
   }
   for(const a of baseline.snapshot.candidates) assert.equal(hash(a.path),a.sha256,`Legacy original changed/deleted: ${a.path}`);
   const rules=fs.readFileSync(path.join(root,'.vercelignore'),'utf8').split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&!s.startsWith('#'));
-  assert.deepEqual(rules,['.editorial/',...candidates], 'Only the 19 exact approved legacy paths may be newly excluded');
+  const retired = ['watch-live.html','match-ids.html','streams.js','history-data.js','site-config.js','banner/poster .png','bundle.min.css'];
+  assert.deepEqual(rules,['.editorial/',...candidates,...retired], 'Only approved legacy and streaming paths may be excluded');
   const server=http.createServer(require('./static-server.cjs'));
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const origin=`http://127.0.0.1:${server.address().port}`, active=new Set();
   try {
-    for(const asset of candidates) assert.equal((await fetch(origin+'/'+asset.split('/').map(encodeURIComponent).join('/'))).status,404,`Excluded asset served: ${asset}`);
-    for(const file of sourceFiles.filter(f=>/\.(html|css|js|json)$/i.test(f))) {
+    for(const asset of [...candidates, ...retired]) assert.equal((await fetch(origin+'/'+asset.split('/').map(encodeURIComponent).join('/'))).status,404,`Excluded asset served: ${asset}`);
+    for(const file of sourceFiles.filter(f=>!retired.includes(f) && /\.(html|css|js|json)$/i.test(f))) {
       const text=fs.readFileSync(path.join(root,file),'utf8');
       for(const m of text.matchAll(/(?:src|poster)=["']([^"']+)["']|url\(\s*["']?([^)'"\s]+)["']?\s*\)/g)) {
         const value=m[1]||m[2]; if(/^(https?:|data:|#|\/\/)/.test(value)||value.includes('${')||! /\.(png|webp|jpe?g|svg|gif|ico|avif)(?:\?|$)/i.test(value))continue;
@@ -70,7 +72,7 @@ if(process.argv.includes('--snapshot')) {
     for(const icon of JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).icons) active.add(new URL(icon.src,origin+'/manifest.json').pathname);
     for(const route of active) assert.equal((await fetch(origin+route)).status,200,`Active local image/CSS resource broken: ${route}`);
     baseline.checkedAt=new Date().toISOString();baseline.result={status:'pass',publicFilesScanned:sourceFiles.length,unusedPaths:candidates,referenceHits:hits,localExcludedUrls404:19,activeLocalResourceUrls200:active.size,article32AndPublicFilesPreserved:true,all19OriginalsPreserved:true,limit:'Static/directory-fragment analysis plus current render regression; does not prove absence of historical external links or production cache copies. Local server models Vercel exclusions; no deployment.'};
-    fs.writeFileSync(evidenceFile,JSON.stringify(baseline,null,2)+'\n');
+    if (process.argv.includes('--write-report')) fs.writeFileSync(evidenceFile,JSON.stringify(baseline,null,2)+'\n');
     console.log(`PASS: 19 exclusions return local 404; ${active.size} active local resource URLs return 200; all public files, Article 32 metadata/body/images and 19 original files unchanged.`);
   } finally {await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

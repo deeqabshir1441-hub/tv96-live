@@ -650,178 +650,9 @@
             50% { opacity: 0.4; }
         }
 
-        .play-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(4px);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            z-index: 10;
-        }
 
-.match-link-wrapper[data-is-live="true"] .match-card:hover .play-overlay {
-    opacity: 1;
-}
 
-/* Match details modal for upcoming and finished fixtures */
-body.modal-open {
-    overflow: hidden;
-}
 
-.match-modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: grid;
-    place-items: center;
-    padding: 20px;
-}
-
-.match-modal-overlay.is-hidden {
-    display: none;
-}
-
-.match-modal-backdrop {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.58);
-    backdrop-filter: blur(2px);
-}
-
-.match-modal {
-    position: relative;
-    z-index: 1;
-    width: min(420px, 100%);
-    padding: 48px 22px 24px;
-    background: #fff;
-    color: #111827;
-    border-radius: 12px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-}
-
-.match-modal-close {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    width: 28px;
-    height: 28px;
-    border: 0;
-    border-radius: 50%;
-    background: #b91c1c;
-    color: #fff;
-    font-size: 20px;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.match-modal-date {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    padding: 6px 10px;
-    border-radius: 5px;
-    background: #e5e7eb;
-    font-size: 13px;
-    font-weight: 800;
-}
-
-.match-modal-teams {
-    display: grid;
-    grid-template-columns: minmax(76px, 1fr) auto minmax(76px, 1fr);
-    align-items: center;
-    gap: 12px;
-    text-align: center;
-}
-
-.match-modal-team {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-}
-
-.match-modal-team strong {
-    width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.match-modal-logo {
-    width: 62px;
-    height: 62px;
-    object-fit: contain;
-}
-
-.match-modal-score {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-}
-
-.match-modal-score > strong {
-    font-size: 23px;
-}
-
-.match-modal-status {
-    font-size: 13px;
-    font-weight: 900;
-}
-
-.match-modal-status.status-upcoming {
-    color: #a16207;
-}
-
-.match-modal-status.status-live {
-    color: #059669;
-}
-
-.match-modal-status.status-finished {
-    color: #b91c1c;
-}
-
-@media (max-width: 480px) {
-    .match-modal {
-        padding: 46px 14px 20px;
-    }
-
-    .match-modal-teams {
-        gap: 8px;
-    }
-
-    .match-modal-logo {
-        width: 52px;
-        height: 52px;
-    }
-}
-
-        .play-overlay i {
-            color: var(--primary-green);
-            font-size: 36px;
-            filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.4));
-        }
-
-        .watch-text {
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            color: white;
-            text-transform: uppercase;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 6px 16px;
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
 
         /* ===== SIDEBAR STYLES ===== */
         .sidebar {
@@ -2222,44 +2053,19 @@ body.modal-open {
     padding: 0 20px;
 }
 
-.video-section {
-    flex: 3; /* Video takes up 75% */
-}
+
 
 .content-sidebar {
     flex: 1; /* Ad takes up 25% */
     min-width: 300px;
 }
 
-/* --- 3. Professional Video Player --- */
-.video-player-container {
-    width: 100%;
-    background: #000;
-    border-radius: 20px;
-    overflow: hidden;
-    position: relative;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    aspect-ratio: 16 / 9;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
 
-#live-video {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: contain;
-}
+
+
 
 /* Overlay Labels */
-.player-controls-hint {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    display: flex;
-    gap: 12px;
-    z-index: 10;
-    pointer-events: none;
-}
+
 
 .live-label {
     background: var(--primary-red);
@@ -2289,41 +2095,13 @@ body.modal-open {
     100% { transform: scale(0.9); opacity: 0; }
 }
 
-.quality-label {
-    background: var(--glass);
-    backdrop-filter: blur(8px);
-    color: #ffd700;
-    padding: 5px 12px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    border: 1px solid rgba(255, 215, 0, 0.3);
-}
 
-/* --- 4. Match Info & Server Buttons --- */
-.match-info-card {
-    background: var(--surface-dark);
-    margin-top: 25px;
-    padding: 30px;
-    border-radius: 20px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border: 1px solid var(--border-light);
-}
 
-.match-title-area h1 {
-    font-size: 26px;
-    font-weight: 800;
-    margin-bottom: 5px;
-    color: var(--text-primary);
-}
 
-.match-title-area .vs {
-    color: var(--primary-green);
-    font-style: italic;
-}
+
+
+
+
 
 .league-tag {
     color: var(--text-secondary);
@@ -2331,41 +2109,18 @@ body.modal-open {
     font-weight: 500;
 }
 
-.server-label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    margin-bottom: 10px;
-}
+
 
 .btn-group {
     display: flex;
     gap: 10px;
 }
 
-.server-btn {
-    padding: 12px 20px;
-    border: 2px solid var(--border-light);
-    background: var(--surface-dark);
-    border-radius: 10px;
-    cursor: pointer;
-    font-weight: 700;
-    font-size: 14px;
-    transition: all 0.3s ease;
-    color: var(--text-primary);
-}
 
-.server-btn:hover {
-    border-color: var(--primary-green);
-    color: var(--primary-green);
-}
 
-.server-btn.active {
-    background: var(--primary-green);
-    color: #fff;
-    border-color: var(--primary-green);
-}
+
+
+
 
 /* --- 5. Professional Sticky Ad Space --- */
 .ad-container {
@@ -2449,26 +2204,10 @@ body.modal-open {
 }
 
 /* The base button style */
-.server-btn {
-    padding: 10px 20px;
-    border: 2px solid var(--border-light);
-    background: var(--surface-dark);
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 700;
-    transition: all 0.2s ease; /* Makes the transition smooth */
-    outline: none;
-    color: var(--text-primary);
-}
+
 
 /* What happens when the button is clicked/active */
-.server-btn.active {
-    background: var(--primary-green) !important; /* Dark professional background */
-    color: #ffffff !important;
-    border-color: var(--primary-green) !important; /* Green border for the active server */
-    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
-    transform: translateY(-1px); /* Slight lift */
-}
+
 
 
 .score-display {
@@ -2536,46 +2275,15 @@ body.modal-open {
     font-weight: 900;
 }
 
-.stream-disclaimer {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    margin-top: 15px;
-    padding: 14px 16px;
-    background: #fff3f3;
-    border: 1px solid #f5c2c7;
-    border-left: 4px solid #dc3545;
-    border-radius: 8px;
-    color: #6c1b1b;
-    font-size: 14px;
-    line-height: 1.6;
-    background: rgba(239, 68, 68, 0.1); /* --primary-red with alpha */
-    border: 1px solid rgba(239, 68, 68, 0.2);
-    border-left: 4px solid var(--primary-red);
-    color: var(--text-secondary);
-}
-
-.stream-disclaimer i {
-    color: #dc3545;
-    color: var(--primary-red);
-    font-size: 18px;
-    margin-top: 2px;
-    flex-shrink: 0;
-}
-
-.stream-disclaimer strong {
-    color: var(--text-primary);
-}
-
-body.light-mode .stream-disclaimer {
-    background: #fff2f2;
-    border: 1px solid #f5c2c7;
-    border-left: 4px solid #dc3545;
-    color: #6c1b1b;
-}
 
 
-/* Streaming Page Responsive Mobile Fit */
+
+
+
+
+
+
+/* Responsive content layout */
 @media (max-width: 992px) {
     .main-content-wrapper {
         flex-direction: column;
@@ -2588,16 +2296,9 @@ body.light-mode .stream-disclaimer {
         min-width: 100%;
     }
 
-    .video-player-container {
-        border-radius: 12px;
-    }
 
-    .match-info-card {
-        flex-direction: column;
-        gap: 25px;
-        padding: 25px 20px;
-        text-align: center;
-    }
+
+
 
     .btn-group {
         justify-content: center;
@@ -2898,9 +2599,7 @@ body.light-mode {
 .section-block,
 .fixtures-container,
 .sidebar-widget,
-.standings-card,
-.match-info-card,
-.video-player-container {
+.standings-card {
     border-color: var(--tv96-border-strong);
     box-shadow: var(--tv96-shadow-sm);
 }
@@ -2985,13 +2684,7 @@ body.light-mode {
     letter-spacing: 0.01em;
 }
 
-.play-overlay {
-    transition: opacity 0.2s ease, background-color 0.2s ease;
-}
 
-.match-card:hover .play-overlay {
-    background-color: rgba(16, 185, 129, 0.94);
-}
 
 .news-grid {
     gap: 20px;
@@ -3038,15 +2731,13 @@ body.light-mode {
 }
 
 .btn-read,
-.back-button,
-.server-btn {
+.back-button {
     box-shadow: 0 6px 14px rgba(16, 185, 129, 0.16);
     transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .btn-read:hover,
-.back-button:hover,
-.server-btn:hover {
+.back-button:hover {
     box-shadow: 0 10px 20px rgba(16, 185, 129, 0.24);
     transform: translateY(-2px);
 }
@@ -3068,15 +2759,9 @@ body.light-mode {
     transform: translateX(3px);
 }
 
-.video-player-container,
-.match-info-card {
-    border-radius: var(--tv96-radius-lg);
-    overflow: hidden;
-}
 
-.server-btn.active {
-    box-shadow: 0 7px 17px rgba(16, 185, 129, 0.3);
-}
+
+
 
 .main-footer {
     background: linear-gradient(135deg, #020617, #06212a);
@@ -3147,9 +2832,6 @@ body.light-mode .news-card {
         transform: scale(0.995);
     }
 
-    .match-link-wrapper .match-card:hover .play-overlay {
-        opacity: 0;
-    }
 
     body.light-mode .match-link-wrapper:not([data-is-live="true"]) .match-card:hover {
         border-color: rgba(0, 0, 0, 0.08);
@@ -3781,24 +3463,8 @@ body.light-mode.home-page .main-footer {
     white-space: nowrap;
 }
 
-.matches-list-page .stream-badge {
-    margin-top: 3px;
-    padding: 3px 6px;
-    border-radius: 999px;
-    font-size: 8px;
-    font-weight: 800;
-    white-space: nowrap;
-}
 
-.matches-list-page .stream-badge.is-available {
-    color: #6ee7b7;
-    background: rgba(16, 185, 129, 0.13);
-}
 
-.matches-list-page .stream-badge.is-pending {
-    color: #cbd5e1;
-    background: rgba(148, 163, 184, 0.12);
-}
 
 .matches-list-page .tv96-banner {
     position: relative;
@@ -3842,7 +3508,7 @@ body.light-mode.home-page .main-footer {
    INNER PAGES — HOMEPAGE VISUAL LANGUAGE
 ======================================== */
 
-:is(.news-page, .matches-list-page, .standings-page-body, .watch-page, .about-page, .privacy-page, .article-page) {
+:is(.news-page, .matches-list-page, .standings-page-body, .about-page, .privacy-page, .article-page) {
     background-image:
         radial-gradient(circle at 8% 7%, rgba(16, 185, 129, 0.09), transparent 24rem),
         radial-gradient(circle at 94% 34%, rgba(14, 165, 233, 0.055), transparent 28rem);
@@ -3853,8 +3519,6 @@ body.light-mode.home-page .main-footer {
 .matches-list-page .fixtures-container,
 .standings-page-body .standings-header,
 .standings-page-body .standings-card,
-.watch-page .match-info-card,
-.watch-page .sidebar-widget,
 .about-page .policy-content,
 .privacy-page .policy-content,
 .article-page .article-content {
@@ -3891,9 +3555,7 @@ body.light-mode.home-page .main-footer {
 }
 
 .matches-list-page .fixtures-container,
-.standings-page-body .standings-card,
-.watch-page .match-info-card,
-.watch-page .sidebar-widget {
+.standings-page-body .standings-card {
     background: linear-gradient(145deg, rgba(15, 30, 43, 0.98), rgba(8, 25, 36, 0.94));
 }
 
@@ -3920,10 +3582,7 @@ body.light-mode.home-page .main-footer {
     box-shadow: 0 14px 30px rgba(2, 6, 23, 0.2);
 }
 
-.watch-page .video-player-container {
-    border: 1px solid rgba(16, 185, 129, 0.28);
-    box-shadow: 0 18px 44px rgba(2, 6, 23, 0.35), 0 0 0 1px rgba(16, 185, 129, 0.05);
-}
+
 
 .about-page .policy-header,
 .privacy-page .policy-header {
@@ -3963,7 +3622,7 @@ body.light-mode.home-page .main-footer {
     background: rgba(16, 185, 129, 0.07);
 }
 
-body.light-mode:is(.news-page, .matches-list-page, .standings-page-body, .watch-page, .about-page, .privacy-page, .article-page) {
+body.light-mode:is(.news-page, .matches-list-page, .standings-page-body, .about-page, .privacy-page, .article-page) {
     background-image:
         radial-gradient(circle at 8% 7%, rgba(16, 185, 129, 0.09), transparent 24rem),
         radial-gradient(circle at 94% 34%, rgba(14, 165, 233, 0.045), transparent 28rem);
@@ -3973,8 +3632,7 @@ body.light-mode.news-page .news-grid-section,
 body.light-mode.matches-list-page .fixtures-container,
 body.light-mode.standings-page-body .standings-header,
 body.light-mode.standings-page-body .standings-card,
-body.light-mode.watch-page .match-info-card,
-body.light-mode.watch-page .sidebar-widget,
+
 body.light-mode.about-page .policy-content,
 body.light-mode.privacy-page .policy-content,
 body.light-mode.article-page .article-content {
@@ -3985,7 +3643,7 @@ body.light-mode.article-page .article-content {
 }
 
 @media (max-width: 768px) {
-    :is(.news-page, .matches-list-page, .standings-page-body, .watch-page, .about-page, .privacy-page, .article-page) {
+    :is(.news-page, .matches-list-page, .standings-page-body, .about-page, .privacy-page, .article-page) {
         background-attachment: scroll;
     }
 
@@ -4357,24 +4015,8 @@ body.light-mode.article-page .article-content {
     white-space: nowrap;
 }
 
-.home-page .stream-badge {
-    margin-top: 3px;
-    padding: 3px 6px;
-    border-radius: 999px;
-    font-size: 8px;
-    font-weight: 800;
-    white-space: nowrap;
-}
 
-.home-page .stream-badge.is-available {
-    color: #6ee7b7;
-    background: rgba(16, 185, 129, 0.13);
-}
 
-.home-page .stream-badge.is-pending {
-    color: #cbd5e1;
-    background: rgba(148, 163, 184, 0.12);
-}
 
 .home-page .matches-error-state {
     display: grid;
