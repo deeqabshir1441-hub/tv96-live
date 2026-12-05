@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tv96-live",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-08-06",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/api/*",
+      "/article-template",
+      "/article-template.html",
+      "/articles/8",
+      "/articles/8.html",
+      "/articles/20",
+      "/articles/20.html",
+      "/articles/25",
+      "/articles/25.html",
+      "/googleae8e7d185b7c98c3",
+      "/googleae8e7d185b7c98c3.html",
+      "/article-template/",
+      "/article-template.html/",
+      "/articles/8/",
+      "/articles/8.html/",
+      "/articles/20/",
+      "/articles/20.html/",
+      "/articles/25/",
+      "/articles/25.html/",
+      "/googleae8e7d185b7c98c3/",
+      "/googleae8e7d185b7c98c3.html/"
+    ]
+  },
+  "secrets": {
+    "required": [
+      "FOOTBALL_DATA_TOKEN"
+    ]
+  }
+}

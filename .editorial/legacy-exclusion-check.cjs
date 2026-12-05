@@ -12,7 +12,7 @@ assert.equal(candidates.length, 19);
 const hash = file => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex');
 function walk(dir) {
   return fs.readdirSync(dir, {withFileTypes:true}).flatMap(e => {
-    if (['.git','.editorial','.qodo','.vscode','node_modules'].includes(e.name)) return [];
+    if (['.git','.editorial','.qodo','.vscode','node_modules','.cloudflare'].includes(e.name)) return [];
     const file=path.join(dir,e.name); return e.isDirectory()?walk(file):[path.relative(root,file).replaceAll('\\','/')];
   });
 }

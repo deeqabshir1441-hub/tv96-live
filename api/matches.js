@@ -31,22 +31,22 @@ function sendJson(res, status, body) {
     return res.status(status).json(body);
 }
 
+const nairobiDateFormatter = new Intl.DateTimeFormat("en-GB", {
+    timeZone: NAIROBI_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+});
+
 function getNairobiParts(date) {
-    const parts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: NAIROBI_TIMEZONE,
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-    }).formatToParts(date);
-
-    return Object.fromEntries(
-        parts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value])
-    );
-}
-
-function formatNairobiDate(date) {
-    const parts = getNairobiParts(date);
-    return `${parts.year}-${parts.month}-${parts.day}`;
+    const parts = {};
+    for (const { type, value } of nairobiDateFormatter.formatToParts(date)) {
+        if (type !== "literal") parts[type] = value;
+    }
+    return parts;
 }
 
 function getNairobiDateRange() {
@@ -66,16 +66,7 @@ function getNairobiDateRange() {
     };
 }
 
-function formatNairobiTime(utcDate) {
-    return new Intl.DateTimeFormat("en-GB", {
-        timeZone: NAIROBI_TIMEZONE,
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
-    }).format(new Date(utcDate));
-}
-
-function statusDetails(apiStatus, utcDate, now = new Date()) {
+function statusDetails(apiStatus, kickoff, now) {
     if (["IN_PLAY", "PAUSED"].includes(apiStatus)) {
         return { status: "Live", statusClass: "status-live" };
     }
@@ -96,8 +87,7 @@ function statusDetails(apiStatus, utcDate, now = new Date()) {
     // status in place after kickoff. Use the kickoff time as a conservative
     // fallback, while still respecting explicit live/final/postponed statuses.
     if (["SCHEDULED", "TIMED"].includes(apiStatus)) {
-        const kickoff = new Date(utcDate);
-        const elapsedMinutes = Math.floor((now.getTime() - kickoff.getTime()) / 60000);
+        const elapsedMinutes = Math.floor((now - kickoff) / 60000);
 
         if (Number.isFinite(elapsedMinutes) && elapsedMinutes >= 0 && elapsedMinutes < 135) {
             return { status: "Live", statusClass: "status-live" };
@@ -111,13 +101,12 @@ function statusDetails(apiStatus, utcDate, now = new Date()) {
     return { status: "Upcoming", statusClass: "status-upcoming" };
 }
 
-function normalizeMatch(match, competitionCode) {
+function normalizeMatch(match, competitionCode, id, kickoff, local, now) {
     const homeTeam = match.homeTeam || {};
     const awayTeam = match.awayTeam || {};
     const homeScore = match.score?.fullTime?.home ?? match.score?.halfTime?.home ?? 0;
     const awayScore = match.score?.fullTime?.away ?? match.score?.halfTime?.away ?? 0;
-    const apiStatus = statusDetails(match.status, match.utcDate);
-    const matchDate = formatNairobiDate(new Date(match.utcDate));
+    const apiStatus = statusDetails(match.status, kickoff, now);
 
     return {
         home: homeTeam.shortName || homeTeam.name || "Home team",
@@ -128,9 +117,9 @@ function normalizeMatch(match, competitionCode) {
         competitionCode,
         status: apiStatus.status,
         statusClass: apiStatus.statusClass,
-        displayTime: formatNairobiTime(match.utcDate),
-        matchDate,
-        id: String(match.id),
+        displayTime: local.time,
+        matchDate: local.date,
+        id,
         homeLogo: homeTeam.crest || null,
         awayLogo: awayTeam.crest || null,
         leagueLogo: match.competition?.emblem || null,
@@ -141,13 +130,13 @@ function normalizeMatch(match, competitionCode) {
 // One all-competitions request uses the account's accessible coverage. Do not
 // request leagues individually: an inaccessible league must not block others.
 // v4 dateTo is exclusive and dates are UTC; fetch a superset of the EAT window.
-async function loadUpstreamMatches(dates) {
+async function loadUpstreamMatches(dates, token, workerFetch) {
     const key = dates.today;
-    const token = process.env.FOOTBALL_DATA_TOKEN;
-    const cached = upstreamMatchCache?.key === key && upstreamMatchCache.token === token
+    // Workers provide request-scoped fetch. Never share its pending I/O across requests.
+    const cached = !workerFetch && upstreamMatchCache?.key === key && upstreamMatchCache.token === token
         ? upstreamMatchCache : null;
     if (cached && Date.now() < cached.retryAt) return cached;
-    if (upstreamRequest?.key === key && upstreamRequest.token === token) return upstreamRequest.promise;
+    if (!workerFetch && upstreamRequest?.key === key && upstreamRequest.token === token) return upstreamRequest.promise;
 
     const request = { key, token };
     request.promise = (async () => {
@@ -158,7 +147,7 @@ async function loadUpstreamMatches(dates) {
         let failure = { status: 0, reason: "network_error" };
         const signal = AbortSignal.timeout(10000);
         try {
-            const response = await fetch(endpoint, {
+            const response = await (workerFetch || fetch)(endpoint, {
                 headers: { "X-Auth-Token": token },
                 signal
             });
@@ -166,7 +155,7 @@ async function loadUpstreamMatches(dates) {
             signal.throwIfAborted();
             if (response.ok && Array.isArray(data?.matches)) {
                 const result = { key, token, matches: data.matches, fetchedAt: Date.now(), retryAt: Date.now() + FRESH_MS };
-                upstreamMatchCache = result;
+                if (!workerFetch) upstreamMatchCache = result;
                 return result;
             }
             failure = { status: response.status, reason: response.status === 429 ? "rate_limit" : "upstream_error" };
@@ -179,9 +168,10 @@ async function loadUpstreamMatches(dates) {
             fetchedAt: cached?.fetchedAt || 0,
             retryAt: Date.now() + FRESH_MS, failure
         };
-        upstreamMatchCache = result;
+        if (!workerFetch) upstreamMatchCache = result;
         return result;
     })();
+    if (workerFetch) return request.promise;
     upstreamRequest = request;
     try {
         return await request.promise;
@@ -190,18 +180,22 @@ async function loadUpstreamMatches(dates) {
     }
 }
 
-export default async function handler(req, res) {
+export default async function handler(req, res, worker) {
+    const token = worker?.fetch ? worker.token : process.env.FOOTBALL_DATA_TOKEN;
     if (req.method !== "GET") {
         res.setHeader("Allow", "GET");
         return sendJson(res, 405, { error: "Method not allowed" });
     }
-    if (!process.env.FOOTBALL_DATA_TOKEN) {
+    if (!token) {
         res.setHeader("Cache-Control", "no-store");
         return sendJson(res, 500, { error: "Match data is not configured" });
     }
     const dates = getNairobiDateRange();
-    const result = await loadUpstreamMatches(dates);
+    const result = await loadUpstreamMatches(dates, token, worker?.fetch);
     const stale = Boolean(result.failure);
+    if (stale && worker?.onFailure) {
+        worker.onFailure([...SUPPORTED_COMPETITIONS].map(code => ({ code, ...result.failure, cached: true })));
+    }
     if (!result.matches || (stale && Date.now() - result.fetchedAt > STALE_MS)) {
         res.setHeader("Cache-Control", "no-store");
         res.setHeader("Retry-After", "60");
@@ -214,18 +208,35 @@ export default async function handler(req, res) {
     const dateKeys = { [dates.yesterday]: "shalay", [dates.today]: "maanta", [dates.tomorrow]: "berri" };
     const seen = new Set();
     const available = new Set();
+    const kickoffMinutes = new Map();
+    const now = Date.now();
     for (const raw of result.matches) {
-        if (raw?.id == null || !Number.isFinite(Date.parse(raw.utcDate))) continue;
+        if (raw?.id == null) continue;
+        const id = String(raw.id);
         const code = raw.competition?.code;
-        if (!SUPPORTED_COMPETITIONS.has(code) && !matchOverrides[String(raw.id)]?.featured) continue;
-        const match = normalizeMatch(raw, code);
-        if (!dateKeys[match.matchDate] || seen.has(match.id)) continue;
-        seen.add(match.id);
+        if (seen.has(id) || (!SUPPORTED_COMPETITIONS.has(code) && !matchOverrides[id]?.featured)) continue;
+        const kickoff = Date.parse(raw.utcDate);
+        if (!Number.isFinite(kickoff)) continue;
+        // Fixtures often share a kickoff. Date and HH:mm only depend on the minute.
+        const minuteKey = Math.floor(kickoff / 60000);
+        let local = kickoffMinutes.get(minuteKey);
+        if (!local) {
+            const { year, month, day, hour, minute } = getNairobiParts(kickoff);
+            local = { date: `${year}-${month}-${day}`, time: `${hour}:${minute}` };
+            kickoffMinutes.set(minuteKey, local);
+        }
+        const dateKey = dateKeys[local.date];
+        if (!dateKey) continue;
+        const match = normalizeMatch(raw, code, id, kickoff, local, now);
+        seen.add(id);
         available.add(code);
-        const day = match.status === "Live" ? "maanta" : dateKeys[match.matchDate];
+        const day = match.status === "Live" ? "maanta" : dateKey;
         matchesData[day].push(match);
     }
-    Object.values(matchesData).forEach(matches => matches.sort((a, b) => a.displayTime.localeCompare(b.displayTime)));
+    // HH:mm is zero-padded ASCII. Binary order matches its chronological order.
+    for (const day of Object.values(matchesData)) {
+        day.sort((a, b) => a.displayTime < b.displayTime ? -1 : Number(a.displayTime > b.displayTime));
+    }
     res.setHeader("Cache-Control", stale ? "no-store" : CACHE_CONTROL);
     return sendJson(res, 200, {
         matchesData,
