@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "cloudflare-workers-migration": false
+    }
+  },
   "cleanUrls": false,
   "trailingSlash": false,
   "headers": [
