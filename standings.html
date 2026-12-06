@@ -542,6 +542,7 @@
 
         <!-- Source notice stays outside the horizontally scrolling table. -->
         <p id="standings-update-status" role="status" aria-atomic="true">Loading standings…</p>
+        <p>Football data provided by the Football-Data.org API</p>
         <button id="retry-standings" type="button" class="btn-primary data-retry" hidden>Retry standings</button>
         <p><a id="official-standings" href="https://www.uefa.com/nationalassociations/">Find official competition information</a></p>
         <div role="status" aria-live="polite" aria-atomic="true">
@@ -827,11 +828,26 @@ function getPositionClass(leagueCode, position, totalTeams) {
 let standingsRequestInFlight = false;
 let hasStandings = false;
 let standingsStale = false;
+let standingsPollTimer;
+let standingsDue = 0;
+let standingsRetryAt = 0;
+
+function scheduleStandings() {
+    clearTimeout(standingsPollTimer);
+    if (!leagueCode || document.hidden || standingsRequestInFlight) return;
+    const delay = Math.min(2147483647, Math.max(0, standingsDue - Date.now()));
+    standingsPollTimer = setTimeout(() => loadStandings(false), delay);
+}
 
 async function loadStandings(showLoading = true) {
     if (standingsRequestInFlight) {
         return;
     }
+    if (leagueCode && (document.hidden || Date.now() < standingsRetryAt)) {
+        scheduleStandings();
+        return;
+    }
+    clearTimeout(standingsPollTimer);
 
     const leagueName = document.getElementById("leagueName");
     const leagueLogo = document.getElementById("leagueLogo");
@@ -866,6 +882,8 @@ async function loadStandings(showLoading = true) {
         const response = await fetch(`/api/standings?league=${encodeURIComponent(leagueCode)}`, { signal });
         const payload = await response.json().catch(() => null);
         signal.throwIfAborted();
+        const retryAfter = Number(response.headers.get("retry-after"));
+        standingsRetryAt = Math.max(Number(payload?.retryAt) || 0, Date.now() + (retryAfter || 0) * 1000);
 
         if (!response.ok) {
             const message = payload?.error || "Could not load standings right now.";
@@ -879,9 +897,9 @@ async function loadStandings(showLoading = true) {
         }
         if (payload.standings.length === 0) {
             hasStandings = false;
-            standingsStale = false;
+            standingsStale = payload.stale === true;
             leagueLogo.style.display = "none";
-            updateStatus.textContent = "No standings returned.";
+            updateStatus.textContent = standingsStale ? "The last update contained no standings. Fresh data is unavailable." : "No standings returned.";
             retry.hidden = false;
             showTableMessage(tbody, "The provider returned no standings for this competition. Check the official table or retry.");
             return;
@@ -935,9 +953,12 @@ async function loadStandings(showLoading = true) {
         }).join("");
         displayStandingsSource(payload.standingsSource);
         hasStandings = true;
-        standingsStale = false;
-        retry.hidden = true;
-        updateStatus.textContent = "Standings updated.";
+        standingsStale = payload.stale === true;
+        retry.hidden = !standingsStale;
+        const updated = Number.isFinite(payload.updatedAt) ? new Date(payload.updatedAt).toLocaleTimeString() : "";
+        updateStatus.textContent = standingsStale
+            ? `Showing stale standings${updated ? ` from ${updated}` : ""}. Fresh data is unavailable.`
+            : "Standings updated.";
     } catch (error) {
         console.error("[standings] Failed to load standings", {
             league: selectedLeague,
@@ -946,6 +967,7 @@ async function loadStandings(showLoading = true) {
         });
         const failure = signal.aborted || error.name === "TimeoutError" || error.status === 504
             ? "Standings request timed out."
+            : error.status === 429 ? "Football data refresh is temporarily rate limited."
             : "Could not load standings.";
         retry.hidden = false;
         standingsStale = hasStandings;
@@ -955,17 +977,19 @@ async function loadStandings(showLoading = true) {
         standingsRequestInFlight = false;
         retry.disabled = false;
         tbody.setAttribute("aria-busy", "false");
+        const now = Date.now();
+        standingsDue = standingsRetryAt > now ? standingsRetryAt : now + 300000;
+        scheduleStandings();
     }
 }
 
 loadStandings();
 document.getElementById("retry-standings").addEventListener("click", () => loadStandings());
-if (leagueCode) setInterval(() => loadStandings(false), 60000);
+document.addEventListener("visibilitychange", scheduleStandings);
 
 </script>
 
 <script src="news-data.js"></script>
-<script src="matches-data.js"></script>
 <script>
     const trendingList = document.getElementById('trending-list');
     if (trendingList && typeof articles !== 'undefined') {

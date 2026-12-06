@@ -4,7 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { createFetchMock } from 'miniflare';
 import { createWorker } from './worker.mjs';
-import { makeRuntime, read, secret } from './local-runtime.mjs';
+import { makeRuntime, mockProviderBinding, read, secret } from './local-runtime.mjs';
 
 const origin = 'https://www.tv96live.org';
 const leagueCodes = ['PL', 'PD', 'SA', 'BL1', 'FL1', 'CL'];
@@ -111,7 +111,7 @@ test('cache hits, stale match fallback, timeouts, and errors have the expected p
     let calls = 0;
     let mode = 'ok';
     const memory = new Map();
-    const worker = createWorker({
+    const platform = {
         now: () => now,
         cache: { match: async key => {
             const item = memory.get(key);
@@ -126,8 +126,10 @@ test('cache hits, stale match fallback, timeouts, and errors have the expected p
             if (mode === 'rate') return Response.json({ message: secret }, { status: 429 });
             return Response.json(mockFixtures);
         }
-    });
-    const get = (route, bindings = { FOOTBALL_DATA_TOKEN: secret }) => worker.fetch(new Request(origin + route), bindings, { waitUntil() {} });
+    };
+    const worker = createWorker(platform);
+    const coordinator = mockProviderBinding(platform);
+    const get = (route, bindings = { FOOTBALL_DATA_TOKEN: secret, PROVIDER_COORDINATOR: coordinator }) => worker.fetch(new Request(origin + route), bindings, { waitUntil() {} });
     assert.equal((await get('/api/matches')).status, 200);
     const fresh = await get('/api/matches?tracking=1');
     assert.equal(fresh.status, 200);
@@ -140,7 +142,8 @@ test('cache hits, stale match fallback, timeouts, and errors have the expected p
     assert.equal(stale.headers.get('cache-control'), 'no-store');
     const staleData = await stale.json();
     assert.equal(staleData.stale, true);
-    assert.equal(staleData.unavailableCompetitions[0].status, 429);
+    assert.equal(stale.headers.get('retry-after'), '30');
+    assert.equal(staleData.updatedAt, now - 61_000);
     assert.equal(staleData.matchesData.maanta[0].id, '2');
     assert.equal((await (await get('/api/matches')).json()).stale, true);
     assert.equal(calls, 2, 'Backoff avoids a second provider failure request');
@@ -151,6 +154,8 @@ test('cache hits, stale match fallback, timeouts, and errors have the expected p
     assert.equal(timeout.headers.get('cache-control'), 'no-store');
     assert.equal((await get('/api/standings?league=PL')).status, 504);
     assert.equal((await get('/api/matches', {})).status, 500);
+    now += 60_000;
+    assert.equal((await get('/api/matches', { FOOTBALL_DATA_TOKEN: secret })).status, 503);
 });
 
 test('production service-worker script migrates the previous cache and retains its offline fallback', async () => {
@@ -192,13 +197,14 @@ test('calculated standings retain chronological form for unordered and tied kick
         homeTeam: { id: 1 }, awayTeam: { id: 2 },
         score: { fullTime: { home, away } }
     }));
-    const worker = createWorker({
+    const platform = {
         now: Date.now,
         cache: { match: async () => undefined, put: async () => {} },
         fetch: async url => Response.json(String(url).endsWith('/standings') ? table : { matches: results })
-    });
+    };
+    const worker = createWorker(platform);
     const response = await worker.fetch(new Request(origin + '/api/standings?league=PL'),
-        { FOOTBALL_DATA_TOKEN: secret }, { waitUntil() {} });
+        { FOOTBALL_DATA_TOKEN: secret, PROVIDER_COORDINATOR: mockProviderBinding(platform) }, { waitUntil() {} });
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.equal(body.standingsSource, 'calculated-from-finished-matches');

@@ -361,6 +361,8 @@
                     <ul class="trending-matches-list">
                         <!-- Today's matches will be dynamically inserted here -->
                     </ul>
+                    <p id="news-fixtures-status" role="status" hidden></p>
+                    <p>Football data provided by the Football-Data.org API</p>
 
                 </div>
             </aside>
@@ -550,6 +552,12 @@
 
                 const trendingMatchesList = document.querySelector(".trending-matches-list");
                 if (!trendingMatchesList) return;
+                const status = document.getElementById('news-fixtures-status');
+                status.hidden = !matchLoad.stale && matchLoad.error !== 'quota';
+                status.textContent = [
+                    matchLoad.stale ? 'Showing stale fixtures from the last successful update.' : '',
+                    matchLoad.error === 'quota' ? 'Football data refresh is temporarily rate limited.' : ''
+                ].filter(Boolean).join(' ');
 
                 if (trendingMatchesState !== 'ready') {
                     const message = trendingMatchesState === 'failed'
@@ -590,7 +598,7 @@
                 displayTrendingMatches();
             });
             window.addEventListener('matchesDataFailed', () => {
-                trendingMatchesState = 'failed';
+                trendingMatchesState = matchLoad.stale ? 'ready' : 'failed';
                 displayTrendingMatches();
             });
             window.matchesDataReady?.then(result => {

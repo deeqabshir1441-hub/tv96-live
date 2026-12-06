@@ -24,10 +24,57 @@ and public Preview URLs and declares no production routes or custom domains.
 
 Static articles and legal pages stay on the assets path. The Worker handles
 football APIs, legacy article lookups and the exact Google verification URL.
-The fixture cache is keyed by the Nairobi day and standings by competition,
-scoped to the serving Cloudflare location. Provider response errors are never
-cached in browsers. Fixture refresh failure can serve explicitly marked stale
-data from a recent successful result.
+Football responses use an edge cache in front of the SQLite-backed
+`FootballProvider` Durable Object. The Worker uses one fixed object name
+within each environment's namespace. The staging and production Wrangler
+configurations each declare a local binding and a `new_sqlite_classes`
+migration. Neither binding points to a different script. Keep the staging
+authentication gate and production asset bypass when updating these files.
+
+The coordinator stores one fixture snapshot for the Nairobi date window,
+one standings snapshot per supported league, and one calculated results
+snapshot per league when the season is known. It shares refreshes for the
+same key and records each outbound attempt in SQLite before fetching, with
+a maximum of eight attempts in a rolling minute. The budget includes
+failed requests and the secondary standings results call. One slot is
+held for fixtures when a secondary call would otherwise fill the budget.
+The provider's published Free plan allows ten calls per minute. The cap
+only covers callers using this object. Confirm the account's quota scope
+and domain authorization before running Cloudflare alongside Vercel,
+staging, or other clients. Use mocks for local runs and avoid sharing a
+real production quota with staging.
+
+Fixture snapshots are fresh for 60 seconds and usable as same-day stale
+data for up to three minutes. Standings snapshots are fresh for five
+minutes and usable as stale for up to 30 minutes, subject to season
+checks. A result for a known season can back the calculated table for 15
+minutes. A missing table or a failed fallback cannot create a fresh
+calculated table. Provider 429 responses establish a shared cooldown
+using both forms of `Retry-After` and exponential backoff. Stale and error
+responses use `no-store` in browsers and include retry timing when
+applicable. Keep production asset bypass enabled. Cache hits on API
+routes still count as Worker requests. Monitor Durable Object requests,
+storage operations, provider 429s, and both execution paths separately.
+
+The browser polls visible fixture views once a minute during live or
+near-kickoff periods and every three minutes in quiet periods. Standings
+polls once every five minutes and makes no fixtures requests. Hidden
+tabs pause their timers and resume with at most one due request. The
+provider attribution is visible on Home, Fixtures, Standings, and the
+News fixtures widget.
+
+### Rollback
+
+Keep the original Vercel configuration and the previous known-good
+Cloudflare version available until rollout is verified. If coordination
+fails after an approved launch, use the prepared hosting rollback or a
+coordinator-compatible Cloudflare version that serves bounded snapshots
+or returns maintenance responses. Avoid simultaneously restoring direct
+Cloudflare polling and Vercel polling on one quota. Preserve the applied
+SQLite migration and storage. A configuration that predates the migration
+should not be redeployed to remove or rename the class. Check routing,
+staging isolation, cache response labels, and provider call volume after
+any rollback.
 
 Before release, verify real provider authorization for all six standings
 competitions, Worker CPU and request usage at the intended traffic level,

@@ -33,6 +33,19 @@ const coverageFixtures = [fixture, ...[
 const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     requests.push(url.pathname + url.search);
+    if (url.pathname === '/api/matches' && apiMode === 'stale') {
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({
+            dates: { maanta: '2099-01-01' }, stale: true, updatedAt: Date.now() - 90000,
+            matchesData: { shalay: [], maanta: [{
+                ...fixture, matchDate: '2099-01-01', status: 'Upcoming', home: 'Cached Home', away: 'Cached Away'
+            }], berri: [] }
+        }));
+    }
+    if (url.pathname.startsWith('/api/') && apiMode === 'quota') {
+        res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': '90' });
+        return res.end(JSON.stringify({ error: 'Football data refresh is temporarily rate limited' }));
+    }
     if (url.pathname.startsWith('/api/') && apiMode === 'failure') {
         res.writeHead(503, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'Provider temporarily unavailable.' }));
@@ -646,7 +659,67 @@ let chrome, socket;
     }
     console.log(`PASS: shared navigation on ${chromeRoutes.length} routes at 1440px, 768px, 390px, 360px and 320px; focus, active links, logos and overflow checked.`);
     console.log('Screenshots: ' + temp);
-    fs.writeFileSync(path.join(root, '.editorial', 'browser-results.json'), JSON.stringify({ checkedAt: new Date().toISOString(), mode: 'Local Chromium; mocked football responses and external scripts; no production requests', articles: results, article9HistoricalExample:{status:'pass',javascriptDisabled:true,exactParagraphs:true,sourceLinks:5,viewportWidths:[320,360,390,1440],themes:['dark','light']}, draftsAndRetiredExcluded: draftRecords.length, mergeRedirects: retirements.merged, newsFilters: filters, viewportWidths: [320,360,390,768,1440], screenshots: temp }, null, 2) + '\n');
+    for (const route of ['/', '/matches', '/news', '/standings?league=Premier%20League']) {
+        const fixtures = !route.startsWith('/standings');
+        const endpoint = fixtures ? '/api/matches' : '/api/standings?league=PL';
+        const before = requests.length;
+        await navigate(route);
+        await pause(250);
+        assert(await evaluate(`[...document.querySelectorAll("p")].some(p => p.innerText === "Football data provided by the Football-Data.org API" && p.getClientRects().length)`), route);
+        const deadline = await evaluate(fixtures ? 'matchDue - Date.now()' : 'standingsDue - Date.now()');
+        const expected = fixtures ? await evaluate('matchPollingDelay()') : 300000;
+        assert(Math.abs(deadline - expected) < 5000, route + ' polling interval');
+        if (fixtures) assert(Math.abs(expected - Math.min(180000, await evaluate(
+            'Date.parse(fixtureDate.format() + "T00:00:00+03:00") + 86400000 - Date.now()'
+        ))) < 1000, route + ' quiet cadence');
+        if (fixtures) {
+            assert.equal(await evaluate(`(() => {
+                matchesData.maanta.push({status: "Live"});
+                const delay = matchPollingDelay();
+                matchesData.maanta.pop();
+                return delay;
+            })()`), 60000);
+            assert.equal(await evaluate(`(() => {
+                const kickoff = new Date(Date.now() + 600000 + 10800000).toISOString();
+                matchesData.maanta.push({status: "Upcoming", matchDate: kickoff.slice(0,10), displayTime: kickoff.slice(11,16)});
+                const delay = matchPollingDelay();
+                matchesData.maanta.pop();
+                return delay;
+            })()`), 60000);
+        }
+        assert.deepEqual(requests.slice(before).filter(path => path.startsWith('/api/')), [endpoint]);
+        await evaluate(`Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+            ${fixtures ? 'matchDue' : 'standingsDue'} = Date.now() - 1; document.dispatchEvent(new Event('visibilitychange'))`);
+        await pause(200);
+        assert.deepEqual(requests.slice(before).filter(path => path.startsWith('/api/')), [endpoint]);
+        apiMode = 'quota';
+        await evaluate(`Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+            for (let i = 0; i < 5; i++) document.dispatchEvent(new Event('visibilitychange'))`);
+        await pause(350);
+        await evaluate(`document.querySelector('${fixtures ? '#retry-matches' : '#retry-standings'}')?.click();
+            document.dispatchEvent(new Event('visibilitychange'))`);
+        await pause(200);
+        assert.deepEqual(requests.slice(before).filter(path => path.startsWith('/api/')), [endpoint, endpoint]);
+        const status = route === '/news' ? '#news-fixtures-status' : fixtures ? '#matches-updated' : '#standings-update-status';
+        assert(await evaluate(`document.querySelector('${status}').innerText.includes('rate limited')`), route);
+        apiMode = 'success';
+    }
+    apiMode = 'stale';
+    await navigate('/news');
+    await evaluate('window.matchesDataReady');
+    const newsFixtures = '.trending-matches-list';
+    const newsStatus = '#news-fixtures-status';
+    assert(await evaluate(`document.querySelector('${newsFixtures}').innerText.includes('Cached Home vs Cached Away') &&
+        document.querySelector('${newsStatus}').innerText.includes('Showing stale fixtures') && !document.querySelector('${newsStatus}').hidden`));
+    apiMode = 'failure';
+    await evaluate('loadMatches()');
+    assert(await evaluate(`document.querySelector('${newsFixtures}').innerText.includes('Cached Home vs Cached Away') && !document.querySelector('${newsStatus}').hidden`));
+    apiMode = 'success';
+    await evaluate('loadMatches()');
+    assert(await evaluate(`!document.querySelector('${newsFixtures}').innerText.includes('Cached Home') && document.querySelector('${newsStatus}').hidden`));
+    console.log('PASS: News labels a stale API response, retains cached fixtures after a failed refresh, and clears the notice on recovery.');
+    console.log('PASS: visible attribution, live/near-kickoff and quiet cadence, standings-only polling, tab visibility, and cooldown across manual retry.');
+    if (!process.argv.includes('--no-write-report')) fs.writeFileSync(path.join(root, '.editorial', 'browser-results.json'), JSON.stringify({ checkedAt: new Date().toISOString(), mode: 'Local Chromium; mocked football responses and external scripts; no production requests', articles: results, article9HistoricalExample:{status:'pass',javascriptDisabled:true,exactParagraphs:true,sourceLinks:5,viewportWidths:[320,360,390,1440],themes:['dark','light']}, draftsAndRetiredExcluded: draftRecords.length, mergeRedirects: retirements.merged, newsFilters: filters, viewportWidths: [320,360,390,768,1440], screenshots: temp }, null, 2) + '\n');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
     if (socket) socket.close();
     if (chrome) chrome.kill();

@@ -12,12 +12,12 @@ const baseline = file => execFileSync('git', ['show', `${review.baseCommit}:${fi
 const hash = text => require('node:crypto').createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
 // Later AdSense phases changed these files after the historical approvals below.
 const phaseFiles = {
-    'matches.html': 'f1f437a79dae9f959392dd07810573004f45077ad06ac3ca6e21115132356fd1',
-    'standings.html': 'ac81ca66020e1c80302618799179c8fd5ba508112b66f7fd595dc63b9b82d5ef',
+    'matches.html': '6de97ef4f292585ba19bb27a37cabee50f5b83594b949af322e1c4d0e1b6ef9e',
+    'standings.html': '2e4e7214101def926a5dea457be642b881790cd51dc621500523f4c19748cd1d',
     'privacy.html': '2d8f4404dcac13702d7e1dacdd5944b33962e9c89b07aed084679f753a033a09',
-    'api/standings.js': 'df386921b0a83237ab5e88b03953876b92ffe84da46031a3e3edcb0d9c24b06f',
-    'api/matches.js': 'a632f72ca84046580cd02207a5147015803b1edb23a88effef1e9c053a886af7',
-    'matches-data.js': '8dde9fea945147ad4824f1d77605a1be194c61318e16031b6569895984c249de',
+    'api/standings.js': '1feec16033f6afb69ccdb3d76151abc6309e521e19f6ad9e385eee5c3edec1fc',
+    'api/matches.js': 'b845a92f2d0a4a350cd0558162abdd10cfe1bbe3d59a3c722b97e43ebba8c612',
+    'matches-data.js': 'a3eba4ed67b59164235faf614f10f9733bd39ae3d0758d418bb18d0d311d3e0e',
     'sw.js': '867df189682b5aae73598966f9061c8daaa724d8dc8ecb9a28ce9c75ce35faa6',
     'style.css': '9651ca454b358613a6929fac4fa8100a3d293617c37f4c5e1e45637d1cce2a11',
     'site-header.js': '54cf3a5c7d307fecf950795d0320dead5d48343eabb9e2a42314707e579e2c73',

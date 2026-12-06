@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { Session } from 'node:inspector/promises';
 import { createWorker } from './worker.mjs';
 import { createFetchMock } from 'miniflare';
-import { makeRuntime, secret } from './local-runtime.mjs';
+import { makeRuntime, mockProviderBinding, secret } from './local-runtime.mjs';
 
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date());
 const fixtures = Array.from({ length: 250 }, (_, i) => ({
@@ -41,7 +41,7 @@ async function profileHandlers() {
         [/\/standings$/, JSON.stringify(table(0))],
         [/\/matches\?status=FINISHED$/, JSON.stringify({ matches: [...season].reverse() })]
     ];
-    const worker = createWorker({
+    const platform = {
         now: Date.now,
         cache: { match: async () => undefined, put: async () => {} },
         fetch: async url => {
@@ -49,7 +49,8 @@ async function profileHandlers() {
             assert(body, 'Unexpected profiling upstream request');
             return new Response(body);
         }
-    });
+    };
+    const worker = createWorker(platform);
     const profileSession = new Session();
     profileSession.connect();
     try {
@@ -58,7 +59,7 @@ async function profileHandlers() {
         for (const route of ['/api/matches', '/api/standings?league=SA']) {
             const send = async () => {
                 const response = await worker.fetch(new Request('https://profile.tv96.test' + route),
-                    { FOOTBALL_DATA_TOKEN: secret }, { waitUntil() {} });
+                    { FOOTBALL_DATA_TOKEN: secret, PROVIDER_COORDINATOR: mockProviderBinding(platform) }, { waitUntil() {} });
                 assert.equal(response.status, 200);
                 await response.arrayBuffer();
             };
@@ -110,11 +111,11 @@ function cpuMs() {
     return row[2].split(':').reduce((total, part) => 60 * total + Number(part), 0) * 1000;
 }
 for (const [label, route, cold, size] of [
-        ['fixtures 74, cold cache', '/api/matches', true, 74],
-        ['fixtures 250, cold cache', '/api/matches', true, 250],
+        ['fixtures 74, cold edge', '/api/matches', true, 74],
+        ['fixtures 250, cold edge', '/api/matches', true, 250],
         ['fixtures 250, warm cache', '/api/matches', false, 250],
-        ['official standings 20 teams, cold cache', '/api/standings?league=PL', true],
-        ['calculated standings 380 results, cold cache', '/api/standings?league=SA', true]
+        ['official standings 20 teams, cold edge', '/api/standings?league=PL', true],
+        ['calculated standings 380 results, cold edge', '/api/standings?league=SA', true]
     ]) {
     windowsWorkersBefore = process.platform === 'win32' ? listWindowsWorkers() : null;
     workerPid = undefined;
@@ -130,6 +131,9 @@ for (const [label, route, cold, size] of [
             else if (route.includes('SA')) assert.equal(body.standingsSource, 'calculated-from-finished-matches');
             else assert.equal(body.standingsSource, 'official');
         };
+        const first = performance.now();
+        await send(-26);
+        const firstElapsed = performance.now() - first;
         for (let i = 0; i < 25; i++) await send(-i - 1);
         const before = cpuMs();
         const started = performance.now();
@@ -137,6 +141,6 @@ for (const [label, route, cold, size] of [
         for (let i = 0; i < count; i++) await send(i);
         const elapsed = performance.now() - started;
         const used = cpuMs() - before;
-        console.log(`${label}: ${count} requests, ${(used / count).toFixed(2)} ms mean workerd process CPU, ${(elapsed / count).toFixed(2)} ms mean local wall time`);
+        console.log(`${label}: ${firstElapsed.toFixed(2)} ms first response wall time (cold coordinator), ${count} warm-coordinator requests, ${(used / count).toFixed(2)} ms mean workerd process CPU, ${(elapsed / count).toFixed(2)} ms mean local wall time`);
     } finally { await runtime.dispose(); }
 }

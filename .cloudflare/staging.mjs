@@ -1,4 +1,5 @@
 import worker from './worker.mjs';
+export { FootballProvider } from './worker.mjs';
 
 const securityHeaders = {
     'x-robots-tag': 'noindex, nofollow, noarchive',

@@ -4,7 +4,7 @@
   "scripts": {
     "build:assets": "node build-assets.cjs",
     "dev": "npm run build:assets && wrangler dev --local --config wrangler.jsonc",
-    "test": "npm run build:assets && npm run build:staging && node --test worker.test.mjs staging.test.mjs",
+    "test": "npm run build:assets && npm run build:staging && node --test worker.test.mjs staging.test.mjs provider-coordinator.test.mjs",
     "benchmark": "npm run build:assets && node benchmark.mjs",
     "build:staging": "node build-assets.cjs --staging",
     "dev:staging": "npm run build:staging && wrangler dev --local --ip 127.0.0.1 --config wrangler.staging.jsonc"

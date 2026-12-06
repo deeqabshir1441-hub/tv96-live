@@ -13,6 +13,10 @@
     "not_found_handling": "404-page",
     "run_worker_first": true
   },
+  "durable_objects": {
+    "bindings": [{ "name": "PROVIDER_COORDINATOR", "class_name": "FootballProvider" }]
+  },
+  "migrations": [{ "tag": "provider-v1", "new_sqlite_classes": ["FootballProvider"] }],
   "secrets": {
     "required": [
       "FOOTBALL_DATA_TOKEN",

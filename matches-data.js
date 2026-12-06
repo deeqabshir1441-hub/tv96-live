@@ -47,19 +47,42 @@ function applyKickoffStatus(match) {
 }
 
 let matchesRequestInFlight = null;
+let matchPollTimer;
+let matchDue = 0;
+let matchRetryAt = 0;
 const matchLoad = { pending: true, updatedAt: null, receivedOn: '', stale: false, error: '' };
 const fixtureDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi', dateStyle: 'short' });
+
+function matchPollingDelay() {
+    if (!matchLoad.updatedAt || matchLoad.stale) return 60000;
+    const now = Date.now();
+    const upcoming = Object.values(matchesData).flat().filter(match => match.status === 'Upcoming');
+    const kickoffs = upcoming.map(match => Date.parse(`${match.matchDate}T${match.displayTime}:00+03:00`));
+    if (Object.values(matchesData).some(group => group.some(match => match.status === 'Live')) ||
+        kickoffs.some(time => !Number.isFinite(time) || time - now <= 15 * 60000)) return 60000;
+    // Do not sleep through the start of the near-kickoff window or a date rollover.
+    const midnight = Date.parse(`${fixtureDate.format()}T00:00:00+03:00`) + 86400000;
+    return Math.min(180000, midnight - now, ...kickoffs.map(time => time - now - 15 * 60000));
+}
+
+function scheduleMatches() {
+    clearTimeout(matchPollTimer);
+    if (document.hidden || matchesRequestInFlight) return;
+    matchPollTimer = setTimeout(loadMatches, Math.min(2147483647, Math.max(0, matchDue - Date.now())));
+}
 
 function renderMatchLoadState(container, matches) {
     const stale = matchLoad.stale && matches.length > 0;
     const status = document.getElementById('matches-updated');
     const retry = document.getElementById('retry-matches');
     const timedOut = matchLoad.error === 'timeout';
-    const failure = timedOut ? 'Match data request timed out.' : 'Match data could not be loaded.';
+    const failure = timedOut ? 'Match data request timed out.'
+        : matchLoad.error === 'quota' ? 'Football data refresh is temporarily rate limited.'
+        : 'Match data could not be loaded.';
     const updated = matchLoad.updatedAt?.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 
     status.textContent = stale
-        ? (matchLoad.error ? `Showing stale scores. ${failure}` : 'Showing stale scores. The provider has not returned a fresh update.')
+        ? `Showing stale scores${updated ? ` from ${updated}` : ''}. ${matchLoad.error ? failure : 'The provider has not returned a fresh update.'}`
         : matchLoad.pending ? 'Loading matches…'
         : matchLoad.error ? failure
         : matchLoad.stale ? 'The provider has not returned a fresh update.'
@@ -80,6 +103,11 @@ function loadMatches() {
     if (matchesRequestInFlight) {
         return matchesRequestInFlight;
     }
+    if (document.hidden || Date.now() < matchRetryAt) {
+        scheduleMatches();
+        return;
+    }
+    clearTimeout(matchPollTimer);
 
     matchLoad.pending = true;
     const signal = AbortSignal.timeout(12000);
@@ -87,7 +115,10 @@ function loadMatches() {
     .then(async response => {
         const payload = await response.json().catch(() => null);
         signal.throwIfAborted();
+        const retry = Number(response.headers.get('retry-after'));
+        matchRetryAt = Math.max(Number(payload?.retryAt) || 0, Date.now() + (retry || 0) * 1000);
         if (response.status === 504) throw new DOMException('Match provider request timed out', 'TimeoutError');
+        if (response.status === 429) throw Object.assign(new Error('Football data refresh is rate limited.'), { status: 429 });
 
         if (!response.ok || !Object.keys(matchesData).every(day => Array.isArray(payload?.matchesData?.[day]))) {
             throw new Error(
@@ -127,7 +158,8 @@ function loadMatches() {
         matchLoad.receivedOn = fixtureDate.format();
         matchLoad.stale = payload.stale === true;
         matchLoad.error = '';
-        if (!matchLoad.stale) matchLoad.updatedAt = new Date();
+        if (Number.isFinite(payload.updatedAt)) matchLoad.updatedAt = new Date(payload.updatedAt);
+        else if (!matchLoad.stale) matchLoad.updatedAt = new Date();
         window.dispatchEvent(
             new CustomEvent('matchesDataUpdated', {
                 detail: payload
@@ -149,7 +181,8 @@ function loadMatches() {
             matchLoad.stale = false;
         }
         matchLoad.stale = !!matchLoad.updatedAt || matchLoad.stale;
-        matchLoad.error = signal.aborted || error.name === 'TimeoutError' ? 'timeout' : 'failed';
+        matchLoad.error = signal.aborted || error.name === 'TimeoutError' ? 'timeout'
+            : error.status === 429 ? 'quota' : 'failed';
         window.dispatchEvent(
             new CustomEvent('matchesDataFailed', {
                 detail: {
@@ -166,6 +199,9 @@ function loadMatches() {
     })
     .finally(() => {
         matchesRequestInFlight = null;
+        const now = Date.now();
+        matchDue = matchRetryAt > now ? matchRetryAt : now + matchPollingDelay();
+        scheduleMatches();
     });
     window.dispatchEvent(new Event('matchesDataLoading'));
 
@@ -173,6 +209,4 @@ function loadMatches() {
 }
 
 window.matchesDataReady = loadMatches();
-
-// Fetch fresh scores and statuses instead of only repainting old data.
-setInterval(loadMatches, 60000);
+document.addEventListener('visibilitychange', scheduleMatches);

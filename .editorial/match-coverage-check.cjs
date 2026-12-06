@@ -105,7 +105,7 @@ const all = response => Object.values(response.body.matchesData).flat();
     console.log('PASS: 403/429/5xx, stale fallback/expiry, error backoff/recovery, partial/empty responses, network/invalid JSON shape, coalescing and method/config guards.');
 
     // Exercise the actual frontend loader, including duplicate/manual merging.
-    const frontend = vm.createContext({ Intl, Date, console, AbortSignal, DOMException, Event, setInterval(){}, CustomEvent: class {constructor(type,init){this.type=type;this.detail=init.detail}}, window:{dispatchEvent(){}}, fetch:async()=>({ok:true,json:async()=>({...result.body,matchesData:{...result.body.matchesData,maanta:[...result.body.matchesData.maanta,result.body.matchesData.maanta[0]]}})}) });
+    const frontend = vm.createContext({ Intl, Date, console, AbortSignal, DOMException, Event, setTimeout(){}, clearTimeout(){}, document:{hidden:false,addEventListener(){}}, CustomEvent: class {constructor(type,init){this.type=type;this.detail=init.detail}}, window:{dispatchEvent(){}}, fetch:async()=>({ok:true,headers:{get:()=>null},json:async()=>({...result.body,matchesData:{...result.body.matchesData,maanta:[...result.body.matchesData.maanta,result.body.matchesData.maanta[0]]}})}) });
     vm.runInContext(read('matches-data.js')+'\nglobalThis.readMatches=()=>matchesData;',frontend);
     await frontend.window.matchesDataReady;
     assert.equal(Object.values(frontend.readMatches()).flat().length,12);

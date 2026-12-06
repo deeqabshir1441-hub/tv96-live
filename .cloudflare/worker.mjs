@@ -2,12 +2,9 @@ import matches from '../api/matches.js';
 import standings from '../api/standings.js';
 import articleRedirect from '../api/article-redirect.js';
 
-const leagues = new Set(['PL', 'PD', 'SA', 'BL1', 'FL1', 'CL']);
-const nairobiDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' });
+import { ProviderCoordinator, fixtureDay, supportedLeague, unavailable, withStale } from './provider-coordinator.mjs';
+
 const verificationFile = '/googleae8e7d185b7c98c3.html';
-const FRESH_MS = 60_000;
-const MATCH_STALE_MS = 180_000;
-const encoder = new TextEncoder();
 
 function queryValue(url, key) {
     const values = url.searchParams.getAll(key);
@@ -28,74 +25,122 @@ async function invoke(handler, method, query, runtime) {
     };
     await handler({ method, query }, response, runtime);
     if (!headers.has('cache-control') && status >= 400) headers.set('cache-control', 'no-store');
-    if (method !== 'HEAD' && json !== undefined) body = encoder.encode(JSON.stringify(json));
-    return { body: method === 'HEAD' ? null : body, headers, status, json };
+    return { body, headers, status, json, method };
 }
 
-const asResponse = ({ body, headers, status }) => new Response(body, { headers, status });
+function asResponse({ body, headers, status, json, method }) {
+    const payload = method === 'HEAD' ? null : json === undefined ? body : JSON.stringify(json);
+    return new Response(payload, { headers, status });
+}
+
+function publicData(result, now) {
+    const headers = { 'cache-control': result.freshUntil > now ? 'public, max-age=0' : 'no-store' };
+    if (result.retryAt > now) headers['retry-after'] = String(Math.ceil((result.retryAt - now) / 1000));
+    return Response.json(result.data, { status: result.status, headers });
+}
 
 async function serveData(request, url, env, ctx, platform) {
     const isMatches = url.pathname === '/api/matches';
     const league = queryValue(url, 'league');
     const handler = isMatches ? matches : standings;
-    let unavailable = [];
-    const run = () => invoke(handler, request.method, { league }, {
-        token: env.FOOTBALL_DATA_TOKEN,
-        fetch: platform.fetch,
-        onFailure: failures => { unavailable = failures; }
-    });
-    const normalizedLeague = typeof league === 'string' ? league.toUpperCase() : 'PL';
+    const normalized = typeof league === 'string' ? league.toUpperCase() : 'PL';
     if (request.method !== 'GET' || !env.FOOTBALL_DATA_TOKEN ||
-        (!isMatches && (!leagues.has(normalizedLeague) || Array.isArray(league)))) return asResponse(await run());
-
-    const key = new URL(url.pathname, url.origin);
-    key.searchParams.set('tv96-cache-v1', isMatches ? nairobiDate.format(new Date(platform.now())) : normalizedLeague);
-    const cache = platform.cache;
-    const cacheKey = key.href;
-    const stored = await cache.match(cacheKey).catch(() => undefined);
-    const age = stored ? platform.now() - Number(stored.headers.get('x-tv96-cached-at')) : Infinity;
-    if (age >= 0 && age < FRESH_MS) {
-        const headers = new Headers(stored.headers);
-        headers.delete('x-tv96-cached-at');
-        headers.set('cache-control', 'public, max-age=0');
-        return new Response(stored.body, { status: 200, headers });
+        (!isMatches && (!supportedLeague(normalized) || Array.isArray(league)))) {
+        // This adapter only handles local validation here. It must never make an upstream call.
+        return asResponse(await invoke(handler, request.method, { league }, { fetch: () => {
+            throw new Error('Provider coordinator is required');
+        } }));
     }
 
-    // Throttle repeated upstream failures at this edge without caching an error
-    // response in browsers or replacing a last-known-good fixture result.
-    const retryKey = new URL(key);
-    retryKey.searchParams.set('backoff', '1');
-    const deferred = isMatches ? await cache.match(retryKey.href).catch(() => undefined) : undefined;
-    const recentFailure = deferred ? await deferred.json() : null;
-    if (recentFailure) unavailable = recentFailure.unavailable;
-    const result = recentFailure ? null : await run();
-    const status = recentFailure?.status ?? result.status;
-    if (result && status === 200) {
-        const headers = new Headers(result.headers);
-        headers.set('cache-control', `public, max-age=${(isMatches ? MATCH_STALE_MS : FRESH_MS) / 1000}`);
-        headers.set('x-tv96-cached-at', String(platform.now()));
-        // Encode the normalized JSON once for both outputs, avoiding stream teeing.
-        ctx.waitUntil(cache.put(cacheKey, new Response(result.body, { status, headers })).catch(() => {}));
-        return asResponse(result);
+    const resource = isMatches ? 'matches' : normalized;
+    const started = platform.now();
+    const day = isMatches ? fixtureDay(started) : '';
+    const cacheKey = new URL(url.pathname, url.origin);
+    cacheKey.searchParams.set('tv96-cache-v2', day || resource);
+    const entry = await platform.cache.match(cacheKey.href).catch(() => undefined);
+    const now = platform.now();
+    if (!day || day === fixtureDay(now)) {
+        if (entry && Number(entry.headers.get('x-tv96-fresh-until')) > now) {
+            return new Response(entry.body, { headers: {
+                'content-type': 'application/json', 'cache-control': 'public, max-age=0'
+            } });
+        }
+        const retryKey = cacheKey.href + '&backoff=1';
+        const deferred = await platform.cache.match(retryKey).catch(() => undefined);
+        const cooldown = await deferred?.json().catch(() => undefined);
+        const checked = platform.now();
+        if (cooldown?.retryAt > checked && (!cooldown.staleUntil || cooldown.staleUntil > checked) &&
+            (!day || day === fixtureDay(checked))) {
+            return publicData(cooldown, checked);
+        }
     }
-    if (isMatches && result && status >= 500) {
-        const record = { status, body: result.json, unavailable };
-        ctx.waitUntil(cache.put(retryKey.href, Response.json(record, {
-            headers: { 'cache-control': 'public, max-age=60' }
-        })).catch(() => {}));
+
+    let record;
+    try {
+        const coordinator = env.PROVIDER_COORDINATOR.getByName('football-data');
+        const response = await coordinator.fetch('https://provider.internal/' + resource);
+        if (!response.ok) throw new Error('Provider coordinator unavailable');
+        record = await response.json();
+    } catch {
+        const completed = platform.now();
+        const failure = unavailable(503, completed + 30_000);
+        const snapshot = entry && (!day || day === fixtureDay(completed)) ? {
+            staleUntil: Number(entry.headers.get('x-tv96-stale-until')),
+            data: await entry.json().catch(() => undefined)
+        } : undefined;
+        if (snapshot && !snapshot.data) return publicData(failure, completed);
+        return publicData(withStale(snapshot, failure, completed), completed);
     }
-    if (isMatches && stored && age >= 0 && age <= MATCH_STALE_MS && status >= 500) {
-        const data = await stored.json();
-        return Response.json({
-            ...data,
-            stale: true,
-            availableCompetitions: [],
-            unavailableCompetitions: unavailable
-        }, { headers: { 'cache-control': 'no-store' } });
+
+    const completed = platform.now();
+    if (day && record.data.dates?.maanta && fixtureDay(completed) !== record.data.dates.maanta) {
+        return publicData(unavailable(503, completed + 1000), completed);
     }
-    return recentFailure
-        ? Response.json(recentFailure.body, { status, headers: { 'cache-control': 'no-store', 'retry-after': '60' } })
-        : asResponse(result);
+    if (day && day !== fixtureDay(completed)) {
+        // A refresh can start on the next Nairobi day while the edge key still uses the old day.
+        return publicData(record, completed);
+    }
+    const response = publicData(record, completed);
+    if (record.freshUntil > completed) {
+        const cached = new Response(response.clone().body, { headers: {
+            'content-type': 'application/json',
+            'x-tv96-fresh-until': String(record.freshUntil),
+            'x-tv96-stale-until': String(record.staleUntil),
+            'cache-control': 'public, max-age=' + Math.ceil((record.staleUntil - completed) / 1000)
+        } });
+        ctx.waitUntil(platform.cache.put(cacheKey.href, cached).catch(() => {}));
+    } else if (record.retryAt > completed + 1000) {
+        const seconds = Math.min(15, Math.floor((record.retryAt - completed) / 1000));
+        ctx.waitUntil(platform.cache.put(cacheKey.href + '&backoff=1', Response.json(record, { headers: {
+            'cache-control': 'public, max-age=' + seconds
+        } })).catch(() => {}));
+    }
+    return response;
+}
+
+export function createProvider(storage, token, platform) {
+    return new ProviderCoordinator(storage, {
+        ...platform,
+        load: (key, runtime) => invoke(key === 'matches' ? matches : standings, 'GET', { league: key }, {
+            ...runtime, token
+        })
+    });
+}
+
+export class FootballProvider {
+    constructor(ctx, env) {
+        this.coordinator = createProvider(ctx.storage, env.FOOTBALL_DATA_TOKEN, {
+            now: Date.now, random: Math.random, fetch: (...args) => fetch(...args)
+        });
+    }
+
+    async fetch(request) {
+        const key = new URL(request.url).pathname.slice(1);
+        if (request.method !== 'GET' || (key !== 'matches' && !supportedLeague(key))) {
+            return new Response(null, { status: 404 });
+        }
+        return Response.json(await this.coordinator.get(key));
+    }
 }
 
 export function createWorker(platform) {
@@ -128,6 +173,5 @@ export function createWorker(platform) {
 
 export default createWorker({
     get cache() { return caches.default; },
-    fetch: (...args) => fetch(...args),
     now: () => Date.now()
 });

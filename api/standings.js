@@ -23,6 +23,7 @@ function calculateStandingsFromResults(table, matches) {
     }]));
 
     const completedMatches = [];
+    let completedMatchCount = 0;
     let previous = -Infinity;
     let needsSort = false;
     for (const match of matches) {
@@ -37,13 +38,15 @@ function calculateStandingsFromResults(table, matches) {
     for (const { match } of completedMatches) {
         const home = teams.get(String(match.homeTeam?.id));
         const away = teams.get(String(match.awayTeam?.id));
-        const homeGoals = Number(match.score?.fullTime?.home);
-        const awayGoals = Number(match.score?.fullTime?.away);
+        const homeGoals = match.score?.fullTime?.home;
+        const awayGoals = match.score?.fullTime?.away;
 
-        if (!home || !away || !Number.isFinite(homeGoals) || !Number.isFinite(awayGoals)) {
+        if (!home || !away || !Number.isInteger(homeGoals) || !Number.isInteger(awayGoals) ||
+            homeGoals < 0 || awayGoals < 0) {
             continue;
         }
 
+        completedMatchCount += 1;
         home.played += 1;
         away.played += 1;
         home.goalsFor += homeGoals;
@@ -89,7 +92,7 @@ function calculateStandingsFromResults(table, matches) {
 
     return {
         standings,
-        completedMatchCount: completedMatches.length
+        completedMatchCount
     };
 }
 
@@ -105,7 +108,7 @@ export default async function handler(req, res, worker) {
         ? req.query.league.toUpperCase()
         : "PL";
 
-    if (!ALLOWED_LEAGUES.has(league)) {
+    if (Array.isArray(req.query.league) || !ALLOWED_LEAGUES.has(league)) {
         return sendJson(res, 400, { error: "Unsupported league" });
     }
 
@@ -116,7 +119,7 @@ export default async function handler(req, res, worker) {
         });
     }
 
-    const signal = AbortSignal.timeout(10000);
+    const signal = AbortSignal.timeout(worker?.fallback ? 8000 : 10000);
     try {
         const response = await outbound(
             `https://api.football-data.org/v4/competitions/${league}/standings`,
@@ -127,17 +130,6 @@ export default async function handler(req, res, worker) {
                 }
             }
         );
-
-        let data = null;
-        try {
-            data = await response.json();
-        } catch (parseError) {
-            signal.throwIfAborted();
-            console.error("[api/standings] Invalid JSON from football-data.org", {
-                league,
-                status: response.status
-            });
-        }
 
         if (!response.ok) {
             console.error("[api/standings] Football-data API request failed", {
@@ -150,9 +142,12 @@ export default async function handler(req, res, worker) {
             });
         }
 
+        const data = await response.json().catch(() => null);
+        signal.throwIfAborted();
         const totalStanding = data?.standings?.find(
             (standing) => standing.type === "TOTAL"
         );
+        worker?.observeSeason?.(data?.season?.startDate);
 
         if (!Array.isArray(totalStanding?.table)) {
             console.error("[api/standings] TOTAL standings table is missing", { league });
@@ -163,31 +158,35 @@ export default async function handler(req, res, worker) {
 
         let standings;
         let standingsSource = "official";
-        const officialTableIsEmpty = totalStanding.table.every((entry) => entry.playedGames === 0);
+        const officialTableHasNoGames = totalStanding.table.length > 0 &&
+            totalStanding.table.every((entry) => entry.playedGames === 0);
 
-        if (officialTableIsEmpty) {
-            const matchesResponse = await outbound(
-                `https://api.football-data.org/v4/competitions/${league}/matches?status=FINISHED`,
-                {
+        if (officialTableHasNoGames) {
+            const season = data.season?.startDate?.match(/^\d{4}-\d{2}-\d{2}$/)?.[0];
+            const loadCalculated = async () => {
+                const endpoint = `https://api.football-data.org/v4/competitions/${league}/matches?status=FINISHED` +
+                    (worker?.fallback && season ? `&season=${season.slice(0, 4)}` : "");
+                const matchesResponse = await outbound(endpoint, {
                     signal,
                     headers: {
                         "X-Auth-Token": token
                     }
+                });
+                const matchesData = matchesResponse.ok ? await matchesResponse.json().catch(() => null) : null;
+                signal.throwIfAborted();
+                if (matchesResponse.ok && Array.isArray(matchesData?.matches)) {
+                    return calculateStandingsFromResults(totalStanding.table, matchesData.matches);
                 }
-            );
-            const matchesData = await matchesResponse.json().catch(() => null);
-            signal.throwIfAborted();
-
-            if (matchesResponse.ok && Array.isArray(matchesData?.matches)) {
-                const calculated = calculateStandingsFromResults(
-                    totalStanding.table,
-                    matchesData.matches
-                );
-
-                if (calculated.completedMatchCount > 0) {
-                    standings = calculated.standings;
-                    standingsSource = "calculated-from-finished-matches";
-                }
+                if (worker?.fallback) throw new Error("Unable to calculate standings from results");
+                return null;
+            };
+            // A missing season cannot identify a reusable calculated table.
+            const calculated = worker?.fallback && season
+                ? await worker.fallback(season, loadCalculated)
+                : await loadCalculated();
+            if (calculated?.completedMatchCount > 0) {
+                standings = calculated.standings;
+                standingsSource = "calculated-from-finished-matches";
             }
         }
 

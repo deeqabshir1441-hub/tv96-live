@@ -49,8 +49,8 @@ function getNairobiParts(date) {
     return parts;
 }
 
-function getNairobiDateRange() {
-    const todayParts = getNairobiParts(new Date());
+function getNairobiDateRange(now) {
+    const todayParts = getNairobiParts(now);
     const today = new Date(Date.UTC(
         Number(todayParts.year),
         Number(todayParts.month) - 1,
@@ -151,7 +151,7 @@ async function loadUpstreamMatches(dates, token, workerFetch) {
                 headers: { "X-Auth-Token": token },
                 signal
             });
-            const data = await response.json().catch(() => null);
+            const data = response.ok ? await response.json().catch(() => null) : null;
             signal.throwIfAborted();
             if (response.ok && Array.isArray(data?.matches)) {
                 const result = { key, token, matches: data.matches, fetchedAt: Date.now(), retryAt: Date.now() + FRESH_MS };
@@ -190,7 +190,8 @@ export default async function handler(req, res, worker) {
         res.setHeader("Cache-Control", "no-store");
         return sendJson(res, 500, { error: "Match data is not configured" });
     }
-    const dates = getNairobiDateRange();
+    const now = worker?.now?.() ?? Date.now();
+    const dates = getNairobiDateRange(now);
     const result = await loadUpstreamMatches(dates, token, worker?.fetch);
     const stale = Boolean(result.failure);
     if (stale && worker?.onFailure) {
@@ -209,7 +210,6 @@ export default async function handler(req, res, worker) {
     const seen = new Set();
     const available = new Set();
     const kickoffMinutes = new Map();
-    const now = Date.now();
     for (const raw of result.matches) {
         if (raw?.id == null) continue;
         const id = String(raw.id);
