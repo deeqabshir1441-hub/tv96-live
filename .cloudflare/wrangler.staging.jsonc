@@ -15,7 +15,8 @@
   },
   "secrets": {
     "required": [
-      "FOOTBALL_DATA_TOKEN"
+      "FOOTBALL_DATA_TOKEN",
+      "STAGING_BASIC_VERIFIER"
     ]
   },
   "keep_vars": true

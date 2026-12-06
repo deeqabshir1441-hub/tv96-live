@@ -1,4 +1,3 @@
-import { createRemoteJWKSet, jwtVerify } from 'jose';
 import worker from './worker.mjs';
 
 const securityHeaders = {
@@ -15,44 +14,58 @@ const securityHeaders = {
     ].join('; ')
 };
 
-let keyCache;
-function remoteKeys(issuer) {
-    if (keyCache?.issuer !== issuer) {
-        keyCache = { issuer, resolve: createRemoteJWKSet(new URL('/cdn-cgi/access/certs', issuer), {
-            timeoutDuration: 3000
-        }) };
+const challenge = 'Basic realm="TV96 Live staging"';
+const encoder = new TextEncoder();
+
+function reject(request, status, message, extra = {}) {
+    return new Response(request.method === 'HEAD' ? null : message, {
+        status, headers: { ...securityHeaders, ...extra }
+    });
+}
+
+function readCredential(header) {
+    // The accepted payload is exactly tv96-staging: followed by 64 hex digits.
+    // Bound decoding work and reject duplicate and non-canonical header values.
+    const encoded = /^Basic ([A-Za-z0-9+/]{103}=)$/i.exec(header ?? '')?.[1];
+    if (!encoded) return null;
+    try {
+        const credential = atob(encoded);
+        return /^tv96-staging:[a-f0-9]{64}$/.test(credential) && btoa(credential) === encoded
+            ? credential : null;
+    } catch {
+        return null;
     }
-    return keyCache.resolve;
 }
 
-export function createStagingWorker({ keySet = remoteKeys, application = worker } = {}) {
-    return {
-        async fetch(request, env, ctx) {
-            const issuer = env.ACCESS_ISSUER;
-            const audience = env.ACCESS_AUD;
-            const assertion = request.headers.get('Cf-Access-Jwt-Assertion');
-            // Static Assets routes do not reliably forward ctx.access. Verify the
-            // signed assertion instead of accepting a header as proof of identity.
-            if (!assertion || !audience || !/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer ?? '')) {
-                return new Response('Access required', { status: 403, headers: securityHeaders });
-            }
-            try {
-                await jwtVerify(assertion, keySet(issuer), {
-                    issuer, audience, algorithms: ['RS256'], requiredClaims: ['iss', 'aud', 'exp', 'sub']
-                });
-            } catch {
-                return new Response('Access required', { status: 403, headers: securityHeaders });
-            }
-            try {
-                const response = await application.fetch(request, env, ctx);
-                const headers = new Headers(response.headers);
-                for (const [name, value] of Object.entries(securityHeaders)) headers.set(name, value);
-                return new Response(response.body, { status: response.status, headers });
-            } catch {
-                return new Response('Staging request failed', { status: 502, headers: securityHeaders });
-            }
+export default {
+    async fetch(request, env, ctx) {
+        if (new URL(request.url).protocol !== 'https:') {
+            return reject(request, 403, 'HTTPS required');
         }
-    };
-}
 
-export default createStagingWorker();
+        const verifier = env.STAGING_BASIC_VERIFIER;
+        if (typeof verifier !== 'string' || !/^[a-f0-9]{64}$/.test(verifier)) {
+            return reject(request, 503, 'Staging unavailable');
+        }
+
+        const credential = readCredential(request.headers.get('Authorization'));
+        if (!credential) return reject(request, 401, 'Authentication required', { 'www-authenticate': challenge });
+
+        try {
+            const expected = Uint8Array.from(verifier.match(/../g), pair => parseInt(pair, 16));
+            const actual = await crypto.subtle.digest('SHA-256', encoder.encode(credential));
+            if (!crypto.subtle.timingSafeEqual(actual, expected)) {
+                return reject(request, 401, 'Authentication required', { 'www-authenticate': challenge });
+            }
+
+            const upstreamHeaders = new Headers(request.headers);
+            upstreamHeaders.delete('Authorization');
+            const response = await worker.fetch(new Request(request, { headers: upstreamHeaders }), env, ctx);
+            const headers = new Headers(response.headers);
+            for (const [name, value] of Object.entries(securityHeaders)) headers.set(name, value);
+            return new Response(request.method === 'HEAD' ? null : response.body, { status: response.status, headers });
+        } catch {
+            return reject(request, 502, 'Staging request failed');
+        }
+    }
+};

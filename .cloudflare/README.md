@@ -44,38 +44,69 @@ HTML. It also applies a CSP that blocks advertising scripts, frames and
 connections, serves a crawl-denying robots.txt, and adds noindex and private
 no-store headers on every response returned by the Worker.
 
-Both hosted URL switches are off and no custom routes are declared. When
-authorized, provision the separate staging Worker with its URLs off.
-In **Workers & Pages > tv96-live-staging > Access**, require sign-in for
-the whole Worker and allow only named testers. Avoid bypass or everyone
-policies. Under **Zero Trust > Access controls > Applications**, open the
-staging application and copy its Application Audience (AUD) from
-**Additional settings**. On the staging Worker in **Settings > Variables
-and Secrets**, set:
+The staging Worker checks HTTP Basic credentials on every HTTPS request,
+including static assets, before it calls the site handler. An insecure
+request is denied without an authentication challenge. An absent or invalid
+verifier leaves staging unavailable. The auth header is removed before
+dispatch to the site. Use the username `tv96-staging` and a unique password
+of 64 lowercase hexadecimal characters generated with a password manager's
+random generator. Use a password manager to store and share it with the
+authorized testers. Basic authentication prompts in the browser and does
+not provide a reliable app-level logout. Rotate the password and verifier
+to revoke it.
 
-- `ACCESS_ISSUER` as a text variable with the HTTPS team issuer,
-  such as `https://your-team.cloudflareaccess.com`, without a trailing slash.
-- `ACCESS_AUD` as a text variable with the staging application's AUD.
-- `FOOTBALL_DATA_TOKEN` with type **Secret**. Paste the real value only into
-  the Cloudflare secret editor. Save it to the staging Worker with external
-  URLs still off. Cloudflare's ordinary secret update can create and deploy
-  a new Worker version, so carry out this step only after deployment approval.
+Both hosted URL switches are off and no custom routes are declared.
+Do not run the provisioning steps until separately authorized. For a new
+account with no Workers, provision the separate `tv96-live-staging` Worker
+with a placeholder containing no site data or secrets. Disable its
+workers.dev and Version URLs before uploading TV96 Live. Use the Workers
+Free plan.
 
-For an authorized version-only secret update, use the pinned CLI from the
-repository root and paste the value at its interactive prompt:
+For an authorized secret update on the existing staging Worker, run the
+following in PowerShell from the repository root. It uses masked prompts
+and pipes both bindings to Wrangler without printing them, putting them
+in command arguments, or writing them to files. Run it without shell
+tracing or CLI debug logging. The password itself stays in the password
+manager. Only the SHA-256 verifier of the exact username/password
+pair is uploaded for authentication.
 
 ```powershell
-node .cloudflare/node_modules/wrangler/bin/wrangler.js versions secret put FOOTBALL_DATA_TOKEN --config .cloudflare/wrangler.staging.jsonc
+& {
+    $tv96Password = Read-Host 'Staging password (64 lowercase hex characters)' -AsSecureString
+    $tv96Token = Read-Host 'Football data token for staging' -AsSecureString
+    $tv96Sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $tv96PasswordText = [Net.NetworkCredential]::new('', $tv96Password).Password
+        if ($tv96PasswordText -cnotmatch '^[a-f0-9]{64}$') {
+            throw 'Expected 64 lowercase hexadecimal characters'
+        }
+        $tv96TokenText = [Net.NetworkCredential]::new('', $tv96Token).Password
+        if ([string]::IsNullOrWhiteSpace($tv96TokenText)) { throw 'Football data token is required' }
+        $tv96Bytes = [Text.Encoding]::UTF8.GetBytes('tv96-staging:' + $tv96PasswordText)
+        $tv96Digest = $tv96Sha.ComputeHash($tv96Bytes)
+        @{
+            STAGING_BASIC_VERIFIER = [BitConverter]::ToString($tv96Digest).Replace('-', '').ToLowerInvariant()
+            FOOTBALL_DATA_TOKEN = $tv96TokenText
+        } | ConvertTo-Json -Compress |
+            node .cloudflare/node_modules/wrangler/bin/wrangler.js versions secret bulk --config .cloudflare/wrangler.staging.jsonc
+        if ($LASTEXITCODE) { throw 'Staging secret upload failed' }
+    } finally {
+        if ($tv96Bytes) { [Array]::Clear($tv96Bytes, 0, $tv96Bytes.Length) }
+        $tv96Sha.Dispose()
+        $tv96Password.Dispose()
+        $tv96Token.Dispose()
+    }
+}
 ```
 
-Confirm the staging Worker name in Wrangler before entering the token.
-The version-only command creates a version without activating it. Keep the
-token out of CLI arguments, terminal history, `vars`, files, and logs.
-Enable only the approved staging hostname after Access and the Worker JWT
-gate are ready. Check denial from a signed-out browser for HTML, assets and
-APIs before sharing the staging URL. Verify signed-in noindex headers,
-absence of ad traffic, and live credentials. Keep the production Worker,
-nameservers, and Vercel settings out of this operation.
+The version-only command creates a Worker version without activating it.
+Confirm the target is `tv96-live-staging`. Keep both hosted URLs off while
+uploading and verifying the final staging version has both required
+bindings, the staged assets, and the Basic gate. After separate hostname
+authorization, enable only the staging workers.dev URL with Version URLs
+still off. Test from a fresh browser session before sharing the address.
+Local HTTP loopback stays locked. Use the mock HTTPS workerd suite to test
+authorized application behavior locally.
 
 To profile the shared application code with Node/V8 sampling, run
 `node .cloudflare/benchmark.mjs --profile`. The standard benchmark remains
