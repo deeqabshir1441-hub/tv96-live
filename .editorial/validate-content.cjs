@@ -8,6 +8,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const { articles, articleContent, getPublishedArticles, getRelatedArticles, getFeaturedArticles } = require('./content-model.cjs');
 const published = getPublishedArticles();
 const p0 = require('./p0-check.cjs');
+const { withoutApprovedVercelGit } = require('./phase-1-6-preservation.cjs');
 const retirements = require('./article-retirements.cjs');
 const ids = new Set(articles.map(article => article.id));
 assert.equal(ids.size, articles.length, 'Duplicate article IDs');
@@ -114,7 +115,7 @@ console.log(`PASS: ${published.length} published bodies, ${articles.length - pub
 const prior = vm.createContext({});
 vm.runInContext(baseline('article-content.js') + '\nglobalThis.bodies = articleContent;', prior);
 for (const [id, body] of Object.entries(prior.bodies)) preservedBody(id, body);
-const config = JSON.parse(read('vercel.json'));
+const config = withoutApprovedVercelGit(JSON.parse(read('vercel.json')));
 const oldConfig = JSON.parse(baseline('vercel.json'));
 assert.equal(config.cleanUrls, false);
 assert.equal(config.trailingSlash, oldConfig.trailingSlash);
@@ -151,8 +152,8 @@ assert.equal(legacyCandidates.length, 19);
 const retiredStreamingFiles = ['watch-live.html', 'match-ids.html', 'streams.js', 'history-data.js',
     'site-config.js', 'banner/poster .png', 'bundle.min.css'];
 assert.deepEqual(read('.vercelignore').split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith('#')), ['.editorial/', ...legacyCandidates, ...retiredStreamingFiles], 'Unapproved deployment exclusion');
-const stripGeneratedRedirects = text => {
-    const value = JSON.parse(text);
+const stripGeneratedRedirects = configToCompare => {
+    const value = structuredClone(configToCompare);
     value.cleanUrls = oldConfig.cleanUrls;
     value.headers = value.headers.filter(rule => rule.source !== verificationFile);
     value.redirects = value.redirects.filter(notGeneratedRedirect).filter(retainedRedirect);
@@ -160,7 +161,7 @@ const stripGeneratedRedirects = text => {
     delete value.bulkRedirectsPath;
     return value;
 };
-assert.deepEqual(stripGeneratedRedirects(read('vercel.json')), stripGeneratedRedirects(cleanupBaseline['vercel.json'].text), 'Cleanup changed protected deployment configuration');
+assert.deepEqual(stripGeneratedRedirects(config), stripGeneratedRedirects(JSON.parse(cleanupBaseline['vercel.json'].text)), 'Cleanup changed protected deployment configuration');
 for (const file of ['watch-live.html', 'offline.html']) {
     assert.equal(stripSiteChrome(file, p0.review.files[file] ? p0.baseline(file) : read(file)), stripSiteChrome(file, removeAds(cleanupBaseline[file].text)));
     assert(!/pagead2\.googlesyndication|adsbygoogle/.test(read(file)));

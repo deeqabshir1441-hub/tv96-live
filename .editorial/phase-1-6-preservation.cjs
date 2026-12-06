@@ -6,9 +6,22 @@ const review = require('./p0-review.json');
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
 const normalize = text => text.replace(/\r\n/g, '\n');
 
+function withoutApprovedVercelGit(config) {
+    const { git, ...historicalConfig } = config;
+    assert.deepEqual(git, { deploymentEnabled: { 'cloudflare-workers-migration': false } },
+        'Only the approved Vercel deployment exclusion may change');
+    return historicalConfig;
+}
+
 function approvedFile(file) {
     if (!Object.hasOwn(evidence.files, file)) return false;
-    assert.equal(hash(normalize(fs.readFileSync(file, 'utf8'))), evidence.files[file], `Approved Phase 1–6 file: ${file}`);
+    const current = normalize(fs.readFileSync(file, 'utf8'));
+    // Check the new exception independently. The remaining configuration must
+    // still match the pinned Phase 1-6 artifact.
+    const comparable = file === 'vercel.json'
+        ? JSON.stringify(withoutApprovedVercelGit(JSON.parse(current)), null, 2) + '\n'
+        : current;
+    assert.equal(hash(comparable), evidence.files[file], `Approved Phase 1–6 file: ${file}`);
     return true;
 }
 
@@ -47,4 +60,4 @@ function article32BodyDigest(historicalDigest) {
     return approved.after;
 }
 
-module.exports = { assertFile, relatedCard, assertReadingTime, metadataField, article32BodyDigest };
+module.exports = { withoutApprovedVercelGit, assertFile, relatedCard, assertReadingTime, metadataField, article32BodyDigest };
