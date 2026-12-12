@@ -1,0 +1,11 @@
+{
+  "name": "tv96-live-maintenance-probe",
+  "main": "maintenance-probe.mjs",
+  "compatibility_date": "2026-08-06",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  "observability": { "enabled": false, "logs": { "enabled": false }, "traces": { "enabled": false } },
+  "services": [{ "binding": "PRODUCTION", "service": "tv96-live-production" }],
+  "secrets": { "required": ["PROBE_BASIC_VERIFIER"] }
+}

@@ -38,8 +38,9 @@ export function makeRuntime(outbound, bindings = { FOOTBALL_DATA_TOKEN: secret }
         modules: [
             { type: 'ESModule', path: path.join(folder, config.main) },
             { type: 'ESModule', path: path.join(folder, 'provider-coordinator.mjs') },
-            ...(config.main === 'staging.mjs' ? [{ type: 'ESModule', path: path.join(folder, 'worker.mjs') }] : []),
-            ...['matches', 'standings', 'article-redirect'].map(name => ({ type: 'ESModule', path: path.join(root, 'api', name + '.js') }))
+            ...(config.main !== 'worker.mjs' ? [{ type: 'ESModule', path: path.join(folder, 'worker.mjs') }] : []),
+            { type: 'ESModule', path: path.join(root, 'api', 'article-redirect.js') },
+            ...fs.readdirSync(path.join(folder, 'providers')).map(name => ({ type: 'ESModule', path: path.join(folder, 'providers', name) }))
         ],
         modulesRoot: root,
         bindings,

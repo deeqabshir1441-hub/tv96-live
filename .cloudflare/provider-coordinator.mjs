@@ -4,7 +4,7 @@ export const fixtureDay = now => nairobi.format(now);
 export const supportedLeague = league => leagues.has(league);
 
 const MINUTE = 60_000;
-const LIMIT = 8;
+const DAY = 86_400_000;
 const FALLBACK_TTL = 15 * MINUTE;
 const MAX_SNAPSHOT_BYTES = 512 * 1024;
 const encoder = new TextEncoder();
@@ -41,19 +41,25 @@ export function unavailable(status, retryAt) {
 }
 
 export class ProviderCoordinator {
-    constructor(storage, { now, random, fetch, load }) {
+    constructor(storage, { now, random, fetch, load, snapshotVersion, minuteBudget, dailyBudget, objectName }) {
         this.storage = storage;
         this.kv = storage.kv;
         this.now = now;
         this.random = random;
         this.outbound = fetch;
         this.load = load;
+        this.snapshotVersion = snapshotVersion;
+        this.minuteBudget = minuteBudget;
+        this.dailyBudget = dailyBudget;
+        // Keep the existing default Football-Data.org attempt journal across upgrades.
+        this.quotaPrefix = objectName === 'football-data' ? '' : 'quota:' + objectName + ':';
         this.pending = new Map();
     }
 
     get(key) {
         const day = key === 'matches' ? fixtureDay(this.now()) : undefined;
-        const record = this.kv.get(key);
+        const storageKey = this.snapshotVersion + '/' + key;
+        const record = this.kv.get(storageKey);
         const current = record?.day === day ? record : undefined;
         const now = this.now();
         if (current?.snapshot?.freshUntil > now) return current.snapshot;
@@ -61,7 +67,7 @@ export class ProviderCoordinator {
         const pendingKey = day ?? key;
         const pending = this.pending.get(pendingKey);
         if (pending) return pending;
-        if (current?.failure?.retryAt > now) return withStale(current.snapshot, current.failure, now);
+        if (current?.failure?.retryAt > now) return withStale(current.snapshot?.staleUntil > now ? current.snapshot : current.partial, current.failure, now);
 
         const promise = this.refresh(key, day, current).finally(() => this.pending.delete(pendingKey));
         this.pending.set(pendingKey, promise);
@@ -71,24 +77,35 @@ export class ProviderCoordinator {
     reserve({ fallback, fixtures }) {
         return this.storage.transactionSync(() => {
             const now = this.now();
-            const global = this.kv.get('quota-cooldown');
+            const global = this.kv.get(this.quotaPrefix + 'quota-cooldown');
             if (global?.retryAt > now) return unavailable(global.status, global.retryAt);
 
-            const starts = (this.kv.get('attempts') ?? []).filter(start => start > now - MINUTE);
-            // Leave a slot for fixtures when a secondary standings call would fill the budget.
-            const limit = fallback && !starts.includes(this.kv.get('last-fixture'))
-                ? LIMIT - 1 : LIMIT;
+            const attemptsKey = this.quotaPrefix + 'attempts';
+            const fixtureKey = this.quotaPrefix + 'last-fixture';
+            const dailyKey = this.quotaPrefix + 'daily-attempts';
+            const starts = (this.kv.get(attemptsKey) ?? []).filter(start => start > now - MINUTE);
+            const day = Math.floor(now / DAY);
+            const daily = this.kv.get(dailyKey);
+            const count = daily?.day === day ? daily.count : 0;
+            if (this.dailyBudget !== undefined && count >= this.dailyBudget) {
+                return unavailable(429, (day + 1) * DAY);
+            }
+            // Reserve room for fixtures when possible without starving a one-call budget.
+            const limit = fallback && !starts.includes(this.kv.get(fixtureKey))
+                ? Math.max(1, this.minuteBudget - 1) : this.minuteBudget;
             if (starts.length >= limit) return unavailable(429, starts[starts.length - limit] + MINUTE);
             starts.push(now);
             starts.sort((a, b) => a - b);
-            this.kv.put('attempts', starts);
-            if (fixtures) this.kv.put('last-fixture', now);
+            this.kv.put(attemptsKey, starts);
+            // Preserve the UTC daily journal even during releases with no configured daily cap.
+            this.kv.put(dailyKey, { day, count: count + 1 });
+            if (fixtures) this.kv.put(fixtureKey, now);
             return null;
         });
     }
 
     async calculated(key, season, load) {
-        const cacheKey = 'fallback:' + key;
+        const cacheKey = this.snapshotVersion + '/fallback:' + key;
         const saved = this.kv.get(cacheKey);
         if (saved?.season === season && saved.expires > this.now()) return saved.result;
         const result = await load();
@@ -102,9 +119,9 @@ export class ProviderCoordinator {
         let failure;
         let settings;
         let observedSeason;
-        const fetch = async (url, init) => {
+        const fetch = async (url, init, purpose) => {
             init.signal?.throwIfAborted();
-            const fallback = new URL(url).searchParams.has('status');
+            const fallback = purpose === 'fallback';
             const denied = this.reserve({ fallback, fixtures: key === 'matches' });
             if (denied) {
                 failure = denied;
@@ -115,14 +132,14 @@ export class ProviderCoordinator {
             const response = await this.outbound(url, { ...init, redirect: 'manual' });
             if (response.status === 429 || response.status === 401 || response.status === 403) {
                 const now = this.now();
-                const previous = this.kv.get('quota-cooldown');
+                const previous = this.kv.get(this.quotaPrefix + 'quota-cooldown');
                 settings = backoff(previous, now, this.random);
                 const rateLimited = response.status === 429;
                 settings.retryAt = Math.max(previous?.retryAt ?? 0, settings.retryAt,
                     now + retryAfter(response.headers.get('retry-after'), now),
                     rateLimited ? 0 : now + 300_000);
                 settings.status = rateLimited ? 429 : 503;
-                this.kv.put('quota-cooldown', settings);
+                this.kv.put(this.quotaPrefix + 'quota-cooldown', settings);
                 failure = unavailable(settings.status, settings.retryAt);
             }
             return response;
@@ -139,22 +156,29 @@ export class ProviderCoordinator {
         const previous = observedSeason && previousSeason !== observedSeason ? undefined : current?.snapshot;
         // Requests that cross midnight cannot write the prior window over today's record.
         if (day && day !== fixtureDay(now)) return unavailable(503, now + 1000);
-        if (!failure && result.status === 200 &&
-            encoder.encode(JSON.stringify(result.json)).byteLength <= MAX_SNAPSHOT_BYTES) {
+        const usable = !failure && result.status === 200 &&
+            encoder.encode(JSON.stringify(result.json)).byteLength <= MAX_SNAPSHOT_BYTES;
+        if (usable && !result.degraded) {
             const freshUntil = now + (day ? MINUTE : 5 * MINUTE);
             const seasonEnd = Date.parse(result.json.season?.endDate + 'T23:59:59Z');
             const staleUntil = Math.max(freshUntil, Math.min(now + (day ? 3 : 30) * MINUTE,
                 seasonEnd >= now ? seasonEnd : Infinity));
             const snapshot = { status: 200, freshUntil, staleUntil, data: { ...result.json, updatedAt: now } };
-            this.kv.put(key, { day, snapshot });
+            this.kv.put(this.snapshotVersion + '/' + key, { day, snapshot });
             // Reset the escalation after a successful attempt beyond the prior pause.
-            const global = this.kv.get('quota-cooldown');
-            if (global && global.retryAt <= now) this.kv.delete('quota-cooldown');
+            const global = this.kv.get(this.quotaPrefix + 'quota-cooldown');
+            if (global && global.retryAt <= now) this.kv.delete(this.quotaPrefix + 'quota-cooldown');
             return snapshot;
         }
         settings ??= backoff(current?.failure, now, this.random);
         failure ??= unavailable(result.status === 504 ? 504 : 502, settings.retryAt);
-        this.kv.put(key, { day, snapshot: previous, failure: { ...failure, failures: settings.failures } });
-        return withStale(previous, failure, now);
+        // A mixed feed can still display validated fixtures. It must never seed a fresh cache.
+        const partial = usable && result.degraded && Object.values(result.json.matchesData).some(items => items.length)
+            ? { staleUntil: failure.retryAt, data: { ...result.json, updatedAt: now } }
+            : undefined;
+        this.kv.put(this.snapshotVersion + '/' + key, {
+            day, snapshot: previous, partial, failure: { ...failure, failures: settings.failures }
+        });
+        return withStale(previous?.staleUntil > now ? previous : partial, failure, now);
     }
 }

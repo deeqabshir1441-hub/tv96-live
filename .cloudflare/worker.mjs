@@ -1,5 +1,5 @@
-import matches from '../api/matches.js';
-import standings from '../api/standings.js';
+import { loadResource } from './providers/service.mjs';
+import { providerSettings } from './providers/settings.mjs';
 import articleRedirect from '../api/article-redirect.js';
 
 import { ProviderCoordinator, fixtureDay, supportedLeague, unavailable, withStale } from './provider-coordinator.mjs';
@@ -42,21 +42,25 @@ function publicData(result, now) {
 async function serveData(request, url, env, ctx, platform) {
     const isMatches = url.pathname === '/api/matches';
     const league = queryValue(url, 'league');
-    const handler = isMatches ? matches : standings;
     const normalized = typeof league === 'string' ? league.toUpperCase() : 'PL';
-    if (request.method !== 'GET' || !env.FOOTBALL_DATA_TOKEN ||
-        (!isMatches && (!supportedLeague(normalized) || Array.isArray(league)))) {
-        // This adapter only handles local validation here. It must never make an upstream call.
-        return asResponse(await invoke(handler, request.method, { league }, { fetch: () => {
-            throw new Error('Provider coordinator is required');
-        } }));
+    if (request.method !== 'GET') {
+        return new Response(request.method === 'HEAD' ? null : JSON.stringify({ error: 'Method not allowed' }),
+            { status: 405, headers: { allow: 'GET', 'content-type': 'application/json', 'cache-control': 'no-store' } });
+    }
+    if (!isMatches && (!supportedLeague(normalized) || Array.isArray(league))) {
+        return Response.json({ error: 'Unsupported league' }, { status: 400, headers: { 'cache-control': 'no-store' } });
+    }
+    const settings = providerSettings(env, platform.allowMock === true);
+    if (!settings) {
+        return Response.json({ error: 'Football data is not configured' },
+            { status: 500, headers: { 'cache-control': 'no-store' } });
     }
 
     const resource = isMatches ? 'matches' : normalized;
     const started = platform.now();
     const day = isMatches ? fixtureDay(started) : '';
     const cacheKey = new URL(url.pathname, url.origin);
-    cacheKey.searchParams.set('tv96-cache-v2', day || resource);
+    cacheKey.searchParams.set('tv96-cache-v3', settings.snapshotVersion + ':' + (day || resource));
     const entry = await platform.cache.match(cacheKey.href).catch(() => undefined);
     const now = platform.now();
     if (!day || day === fixtureDay(now)) {
@@ -77,7 +81,7 @@ async function serveData(request, url, env, ctx, platform) {
 
     let record;
     try {
-        const coordinator = env.PROVIDER_COORDINATOR.getByName('football-data');
+        const coordinator = env.PROVIDER_COORDINATOR.getByName(settings.objectName);
         const response = await coordinator.fetch('https://provider.internal/' + resource);
         if (!response.ok) throw new Error('Provider coordinator unavailable');
         record = await response.json();
@@ -118,20 +122,31 @@ async function serveData(request, url, env, ctx, platform) {
     return response;
 }
 
-export function createProvider(storage, token, platform) {
+export function createProvider(storage, token, platform, settings = providerSettings({ FOOTBALL_DATA_TOKEN: token })) {
     return new ProviderCoordinator(storage, {
-        ...platform,
-        load: (key, runtime) => invoke(key === 'matches' ? matches : standings, 'GET', { league: key }, {
-            ...runtime, token
-        })
+        ...platform, ...settings,
+        load: (key, runtime) => loadResource(settings.adapter, key, runtime)
     });
+}
+
+function isMaintenance(env) {
+    return env.FOOTBALL_PROVIDER_MODE !== undefined && env.FOOTBALL_PROVIDER_MODE !== 'live';
+}
+
+function maintenance(method) {
+    const headers = { 'cache-control': 'no-store', 'retry-after': '300' };
+    return method === 'HEAD' ? new Response(null, { status: 503, headers })
+        : Response.json({ error: 'Football data is temporarily unavailable' }, { status: 503, headers });
 }
 
 export class FootballProvider {
     constructor(ctx, env) {
+        if (isMaintenance(env)) return;
+        const settings = providerSettings(env);
+        if (!settings) return;
         this.coordinator = createProvider(ctx.storage, env.FOOTBALL_DATA_TOKEN, {
             now: Date.now, random: Math.random, fetch: (...args) => fetch(...args)
-        });
+        }, settings);
     }
 
     async fetch(request) {
@@ -139,6 +154,7 @@ export class FootballProvider {
         if (request.method !== 'GET' || (key !== 'matches' && !supportedLeague(key))) {
             return new Response(null, { status: 404 });
         }
+        if (!this.coordinator) return maintenance(request.method);
         return Response.json(await this.coordinator.get(key));
     }
 }
@@ -149,6 +165,7 @@ export function createWorker(platform) {
             const url = new URL(request.url);
             const path = url.pathname.replace(/\/$/, '') || '/';
             if (path === '/api/matches' || path === '/api/standings') {
+                if (isMaintenance(env)) return maintenance(request.method);
                 url.pathname = path;
                 return serveData(request, url, env, ctx, platform);
             }
