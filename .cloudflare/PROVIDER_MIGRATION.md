@@ -103,8 +103,9 @@ if ($LASTEXITCODE) { throw 'Maintenance dry run failed' }
 
 The generated package has a SHA-256 manifest, targets only
 `tv96-live-production`, and contains no required provider secret declaration.
-Keep workers.dev, preview URLs, custom domains, routes, and observability off
-for local preparation. The production SQLite binding retains
+The local package declares only the existing www.tv96live.org/* route in the
+tv96live.org zone. Preparation does not contact Cloudflare or change routes.
+Keep workers.dev, preview URLs, custom domains and observability off. The production SQLite binding retains
 `PROVIDER_COORDINATOR`, class `FootballProvider`, and migration tag
 `provider-v1`. Confirm the live namespace ID and current migration history
 before any separately approved activation. Use a forward maintenance

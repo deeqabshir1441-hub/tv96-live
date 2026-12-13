@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TV96 Live - Matches</title>
     <meta name="google-adsense-account" content="ca-pub-9924964891667864">
-    <meta name="description" content="View today, tomorrow and yesterday's football matches on TV96 Live.">
+    <meta name="description" content="Find official football schedules and guides to draws, match times and knockout ties during planned maintenance.">
     <meta property="og:url" content="https://www.tv96live.org/matches">
     <link rel="canonical" href="https://www.tv96live.org/matches">
     <link rel="icon" type="image/png" href="favicon.png">
@@ -90,18 +90,23 @@
 
     <section class="league-scroller" aria-label="League standings">
         <div class="scroller-wrapper">
-            <a href="/standings?league=Premier%20League" class="league-chip"><img src="https://media.api-sports.io/football/leagues/39.png" alt=""> Premier League</a>
-            <a href="/standings?league=La%20Liga" class="league-chip"><img src="https://media.api-sports.io/football/leagues/140.png" alt=""> La Liga</a>
-            <a href="/standings?league=Serie%20A" class="league-chip"><img src="https://media.api-sports.io/football/leagues/135.png" alt=""> Serie A</a>
-            <a href="/standings?league=Ligue%201" class="league-chip"><img src="https://media.api-sports.io/football/leagues/61.png" alt=""> Ligue 1</a>
-            <a href="/standings?league=Bundesliga" class="league-chip"><img src="https://media.api-sports.io/football/leagues/78.png" alt=""> Bundesliga</a>
-            <a href="/standings?league=UEFA%20Champions%20League" class="league-chip"><img src="https://media.api-sports.io/football/leagues/2.png" alt=""> UEFA Champions League</a>
+            <a href="/standings?league=Premier%20League" class="league-chip"><img src="/football-fallback.svg" alt=""> Premier League</a>
+            <a href="/standings?league=La%20Liga" class="league-chip"><img src="/football-fallback.svg" alt=""> La Liga</a>
+            <a href="/standings?league=Serie%20A" class="league-chip"><img src="/football-fallback.svg" alt=""> Serie A</a>
+            <a href="/standings?league=Ligue%201" class="league-chip"><img src="/football-fallback.svg" alt=""> Ligue 1</a>
+            <a href="/standings?league=Bundesliga" class="league-chip"><img src="/football-fallback.svg" alt=""> Bundesliga</a>
+            <a href="/standings?league=UEFA%20Champions%20League" class="league-chip"><img src="/football-fallback.svg" alt=""> UEFA Champions League</a>
         </div>
     </section>
 
     <main class="matches-page">
         <section class="section-block" aria-label="Football matches">
             <div class="fixtures-container">
+                <div class="maintenance-note"><h1>Football fixtures</h1><p>Fixtures, live scores and league tables are paused for planned maintenance. Read our <a href="/news">News &amp; Guides</a> or check the official competition sites below.</p><p>Official competitions &middot; <a href="https://www.premierleague.com/en/fixtures">Premier League</a> &middot; <a href="https://www.uefa.com/uefachampionsleague/fixtures-results/">Champions League</a> &middot; <a href="https://www.laliga.com/en-GB">La Liga</a> &middot; <a href="https://en.legaseriea.it/serie-a/standings?lang=en">Serie A</a> &middot; <a href="https://www.bundesliga.com/en/bundesliga/table">Bundesliga</a> &middot; <a href="https://ligue1.com/">Ligue 1</a></p></div>
+                <div class="tv96-banner">
+                    <img src="tv96-banner.png" alt="TV96 Live">
+                </div>
+<template data-live-football>
                 <div class="matches-section-heading">
                     <div>
                         <h2 id="matches-heading">Today&rsquo;s Matches</h2>
@@ -112,9 +117,6 @@
                         <span id="matches-updated" aria-live="polite">Loading matches…</span>
                     </div>
                 </div>
-                <div class="tv96-banner">
-                    <img src="tv96-banner.png" alt="TV96 Live">
-                </div>
                 <div class="nav-tabs" role="group" aria-label="Match day">
                     <button class="nav-item tab-btn" type="button" data-day="shalay" aria-pressed="false">Yesterday</button>
                     <button class="nav-item tab-btn active" type="button" data-day="maanta" aria-pressed="true">Today</button>
@@ -124,21 +126,20 @@
                     <div class="matches-empty"><i class="fa-solid fa-spinner fa-spin"></i>Loading matches...</div>
                 </div>
                 <button type="button" class="btn-primary data-retry" id="retry-matches" hidden>Retry fixtures</button><p>Football data provided by the Football-Data.org API</p><p>Official fixtures: <a href="https://www.premierleague.com/en/fixtures">Premier League</a> · <a href="https://www.uefa.com/uefachampionsleague/fixtures-results/">UEFA Champions League</a></p>
+</template>
             </div>
         </section>
         <section class="data-context" aria-labelledby="coverage-heading">
-            <h2 id="coverage-heading">Coverage and match times</h2>
-            <p>TV96 displays all matches returned by football-data.org for the FIFA World Cup, UEFA Champions League, Bundesliga, Eredivisie, Campeonato Brasileiro S&eacute;rie A, La Liga, Ligue 1, Championship, Primeira Liga, European Championship, Serie A and Premier League. Coverage depends on the provider and the competitions available to our account; matches are not restricted to selected clubs.</p>
-            <p>Yesterday, Today and Tomorrow use East Africa Time (Africa/Nairobi, UTC+3). Kick-off times use that same zone. An ongoing match that crosses midnight stays in Today while live. The Updated label uses your browser's local time and records when the display was refreshed, not when the provider last confirmed a score.</p>
-            <p>Fixtures, scores and statuses come from football-data.org; occasional featured fixtures may be curated separately. Updates can be delayed or unavailable. An empty day means no matching fixtures were returned for our coverage, not that no football is being played. Try another day; if loading fails, reload later or consult the competition's official fixtures.</p>
-            <p>Use <a href="/standings">Standings</a> for table context, or read <a href="/articles/12">how Premier League results become points</a> and <a href="/articles/14">how Champions League ties work</a>.</p>
+            <h2 id="coverage-heading">Reading a fixture list</h2>
+            <p>Check the date and time zone on the competition site before comparing kick-offs. East Africa Time is UTC+3. A late evening fixture in Europe can fall on the next day in Nairobi.</p>
+            <p>Learn <a href="/articles/9">how a draw becomes a schedule</a>, <a href="/articles/12">how Premier League results become points</a> and <a href="/articles/14">how Champions League ties work</a>.</p>
         </section>
     </main>
 
     <footer class="main-footer">
    <div class="footer-container">
     <div class="footer-col about-col"><a href="/" aria-label="TV96 Live home"><img src="/logo/Logo.png" alt="TV96 Live Logo" class="footer-logo"></a>
-     <p>Football news, fixtures, standings and match updates for fans worldwide.</p>
+     <p>Independent football guides, analysis and archived reporting.</p>
     </div>
     <div class="footer-col links-col">
      <h4>Quick Links</h4>
@@ -167,6 +168,7 @@
    </div>
   </footer>
 
+<template data-live-football>
     <script src="matches-data.js"></script>
     <script>
         function escapeHtml(value) {
@@ -281,5 +283,6 @@
         document.getElementById("retry-matches").addEventListener("click", loadMatches);
         renderMatches(currentDay());
     </script>
+</template>
 </body>
 </html>

@@ -31,6 +31,8 @@ execFileSync(process.execPath, [path.join(__dirname, 'build-assets.cjs'), '--out
 delete config.$schema;
 delete config.secrets;
 config.name = 'tv96-live-production';
+// Preserve the existing www Worker route in future maintenance packages.
+config.routes = [{ pattern: 'www.tv96live.org/*', zone_name: 'tv96live.org' }];
 config.main = './worker/production-maintenance.mjs';
 config.assets.directory = './assets';
 config.vars = { FOOTBALL_PROVIDER_MODE: 'maintenance' };

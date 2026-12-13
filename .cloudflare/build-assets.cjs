@@ -59,6 +59,8 @@ for (const asset of assets) {
     if (asset.endsWith('.html')) {
         // The editorial pages retain Umami and eligible AdSense integration.
         let html = read(asset).replace(/^\s*<script defer src="\/_vercel\/insights\/script\.js"><\/script>\r?\n/gm, '');
+        // Inert in local HTML. Omit dormant widgets and polling scripts from public pages.
+        html = html.replace(/<template data-live-football>[\s\S]*?<\/template>/g, '');
         if (staging) {
             html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, script =>
                 /adsbygoogle|googlesyndication|doubleclick|fundingchoices|cloud\.umami\.is|navigator\.serviceWorker/i.test(script) ? '' : script);

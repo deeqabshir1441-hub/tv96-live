@@ -8,7 +8,7 @@
     <title>TV96 Live - League Standings</title>
 
     <meta name="google-adsense-account" content="ca-pub-9924964891667864">
-    <meta name="description" content="View current football league standings and tables on TV96 Live.">
+    <meta name="description" content="Learn how to read a league table and find official standings during planned maintenance.">
     <meta property="og:url" content="https://www.tv96live.org/standings">
     <link rel="canonical" href="https://www.tv96live.org/standings">
 
@@ -502,6 +502,8 @@
     <main class="standings-page">
 
 
+        <section class="maintenance-note"><h1>League standings</h1><p>Fixtures, live scores and league tables are paused for planned maintenance. Read our <a href="/news">News &amp; Guides</a> or check the official competition sites below.</p><h2>Official competition sites</h2><p><a href="https://www.premierleague.com/en/tables">Premier League</a> &middot; <a href="https://www.uefa.com/uefachampionsleague/standings/">Champions League</a> &middot; <a href="https://www.laliga.com/en-GB">La Liga</a> &middot; <a href="https://en.legaseriea.it/serie-a/standings?lang=en">Serie A</a> &middot; <a href="https://www.bundesliga.com/en/bundesliga/table">Bundesliga</a> &middot; <a href="https://ligue1.com/">Ligue 1</a></p></section>
+<template data-live-football>
         <!-- HEADER -->
 
         <div class="standings-header">
@@ -598,18 +600,18 @@
             </div>
 
         </div>
+</template>
 
         <section class="data-context" aria-labelledby="table-guide-heading">
-            <h2 id="table-guide-heading">Reading this table</h2>
+            <h2 id="table-guide-heading">Reading a league table</h2>
             <dl><dt>P</dt><dd>Matches played.</dd><dt>W / D / L</dt><dd>Wins, draws and losses.</dd><dt>GF / GA</dt><dd>Goals scored and goals conceded.</dd><dt>GD</dt><dd>Goal difference: GF minus GA.</dd><dt>Pts</dt><dd>League points. Three for a win and one for a draw; official adjustments can change the total.</dd></dl>
-            <p>Position colours are indicative guides. European places can change with cup winners, title holders and season-specific allocations; relegation and play-off rules also vary by competition. A highlighted position is not confirmation of qualification or relegation. See the <a href="/articles/19">European qualification guide</a> and <a href="/articles/15">tiebreaker explanation</a>.</p>
-            <p>Tables depend on football-data.org and may lag completed matches. An empty or failed response cannot establish a club's position. Reload later, select another competition, or check the official league table before treating an outcome as final.</p>
+            <p>Clubs level on points can be separated by goal difference or head-to-head results, depending on the competition. Cup winners can change which places qualify for Europe. See our <a href="/articles/19">European qualification guide</a> and <a href="/articles/15">goal difference examples</a>.</p>
             <p>League guides: <a href="/articles/12">Premier League</a>, <a href="/articles/21">La Liga</a>, <a href="/articles/22">Serie A</a>, <a href="/articles/23">Bundesliga</a>, <a href="/articles/24">Ligue 1</a> and <a href="/articles/14">Champions League</a>.</p>
         </section>
     </main>
 
         <aside class="content-sidebar standings-sidebar">
-            <!-- Trending News Widget -->
+            <!-- From the archive Widget -->
             <div class="sidebar-widget">
                 <h3 class="widget-title" style="font-size: 16px; font-weight: 800; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 2px solid var(--primary-green);">
                     <i class="fa-solid fa-fire"></i> Trending News
@@ -617,20 +619,14 @@
                 <ul class="trending-list" id="trending-list" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;"></ul>
             </div>
 
-            <!-- Trending Matches Widget -->
-            <div class="sidebar-widget">
-                <h3 class="widget-title" style="font-size: 16px; font-weight: 800; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 2px solid var(--primary-green);">
-                    <i class="fa-solid fa-futbol"></i> Trending Matches
-                </h3>
-                <ul class="trending-matches-list"></ul>
-            </div>
+            <div class="sidebar-widget maintenance-note"><h3 class="widget-title">Beyond the table</h3><p><a href="/articles/16">What expected goals tell you about performance</a></p></div>
         </aside>
     </div>
 
     <footer class="main-footer">
    <div class="footer-container">
     <div class="footer-col about-col"><a href="/" aria-label="TV96 Live home"><img src="/logo/Logo.png" alt="TV96 Live Logo" class="footer-logo"></a>
-     <p>Football news, fixtures, standings and match updates for fans worldwide.</p>
+     <p>Independent football guides, analysis and archived reporting.</p>
     </div>
     <div class="footer-col links-col">
      <h4>Quick Links</h4>
@@ -660,6 +656,7 @@
   </footer>
 
 
+<template data-live-football>
 <script>
 
 
@@ -988,6 +985,7 @@ document.getElementById("retry-standings").addEventListener("click", () => loadS
 document.addEventListener("visibilitychange", scheduleStandings);
 
 </script>
+</template>
 
 <script src="news-data.js"></script>
 <script>
@@ -1005,25 +1003,6 @@ document.addEventListener("visibilitychange", scheduleStandings);
             .join('');
     }
 
-    const trendingMatchesList = document.querySelector('.trending-matches-list');
-    function renderTrendingMatches() {
-        if (!trendingMatchesList) return;
-
-        const allTodayMatches = typeof matchesData !== 'undefined' ? matchesData.maanta : [];
-        const upcomingMatches = allTodayMatches
-            .filter(match => match.status === 'Upcoming')
-            .slice(0, 5);
-
-        trendingMatchesList.innerHTML = upcomingMatches.length
-            ? upcomingMatches.map(match => `<li><div><div class="trending-match-teams"><strong>${match.home} vs ${match.away}</strong></div><div class="trending-match-info"><span>${match.league}</span><span>${match.displayTime}</span></div></div></li>`).join('')
-            : '<li style="color:var(--text-secondary); padding:10px;">No upcoming matches today.</li>';
-    }
-
-    if (window.matchesDataReady) {
-        window.matchesDataReady.then(renderTrendingMatches);
-    } else {
-        renderTrendingMatches();
-    }
 </script>
 
 </body>

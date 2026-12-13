@@ -7,7 +7,7 @@
     <meta name="google-adsense-account" content="ca-pub-9924964891667864">
     <meta name="description" content="Explore original football explainers, league guides and news analysis, with practical examples, source links and related reading on TV96 Live.">
     <meta property="og:title" content="Football News &amp; Guides | TV96 Live">
-    <meta property="og:description" content="Football rules explained, competition guides and the latest news analysis from TV96 Live.">
+    <meta property="og:description" content="Football rules explained, competition guides and dated news analysis from TV96 Live.">
     <meta property="og:image" content="https://www.tv96live.org/editorial-fallback.png">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.tv96live.org/news">
@@ -26,7 +26,6 @@
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9924964891667864"
      crossorigin="anonymous"></script>
-    <script defer src="/_vercel/insights/script.js"></script>
     <style>
         @media (min-width: 769px) {
             .news-page .news-card-image {
@@ -351,20 +350,7 @@
                     </ul>
                 </div>
 
-                <!-- Today's Matches Widget -->
-                <div class="sidebar-widget">
-
-                    <h3 class="widget-title">
-                        <i class="fa-solid fa-futbol"></i> Today's Matches
-                    </h3>
-
-                    <ul class="trending-matches-list">
-                        <!-- Today's matches will be dynamically inserted here -->
-                    </ul>
-                    <p id="news-fixtures-status" role="status" hidden></p>
-                    <p>Football data provided by the Football-Data.org API</p>
-
-                </div>
+                <div class="sidebar-widget maintenance-note"><h3 class="widget-title">Following a competition</h3><p>Fixtures, live scores and league tables are paused for planned maintenance. Visit <a href="/matches">Matches</a> for official schedules or read our <a href="/articles/9">guide to European draws</a>.</p></div>
             </aside>
         </div>
     </main>
@@ -372,7 +358,7 @@
     <footer class="main-footer">
    <div class="footer-container">
     <div class="footer-col about-col"><a href="/" aria-label="TV96 Live home"><img src="/logo/Logo.png" alt="TV96 Live Logo" class="footer-logo"></a>
-     <p>Football news, fixtures, standings and match updates for fans worldwide.</p>
+     <p>Independent football guides, analysis and archived reporting.</p>
     </div>
     <div class="footer-col links-col">
      <h4>Quick Links</h4>
@@ -401,7 +387,7 @@
    </div>
   </footer>
     <script src="news-data.js"></script>
-    <script src="matches-data.js"></script>
+
     <script>
         // Basic script for mobile menu and theme toggle
         // Dummy data for news
@@ -542,6 +528,9 @@
             displayTrendingNewsSidebar();
             displayArticles();
 
+    </script>
+<template data-live-football>
+    <script>
             // ===============================
             // TODAY'S TRENDING MATCHES
             // ===============================
@@ -607,6 +596,7 @@
             });
             displayTrendingMatches();
     </script>
+</template>
 
 </body>
 </html>

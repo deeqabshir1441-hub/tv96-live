@@ -77,7 +77,7 @@ for (const article of published) {
         '@context': 'https://schema.org', '@type': 'Article', headline: article.title,
         description: article.description, mainEntityOfPage: url, url,
         datePublished: article.publishedAt, articleSection: article.category,
-        author: { '@type': 'Organization', name: article.author },
+        author: { '@type': 'Organization', name: article.author, url: origin + '/about#editorial' },
         publisher: { '@type': 'Organization', name: 'TV96 Live' },
         wordCount: article.wordCount, inLanguage: 'en'
     };

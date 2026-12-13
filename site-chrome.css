@@ -329,3 +329,20 @@ body.light-mode .main-footer {
         line-height: 1.6;
     }
 }
+
+/* Reuse the page palette for editorial links and planned maintenance. */
+.maintenance-note {
+    margin: 0 0 1rem;
+    padding: 1rem;
+    border-inline-start: 3px solid var(--primary-green, #22c55e);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+.maintenance-note h1 { font-size: 1.4rem; font-weight: 700; }
+.maintenance-note h2 { font-size: 1.1rem; font-weight: 700; }
+.maintenance-note p + :is(p, h2) { margin-top: .7rem; }
+.maintenance-note a, #articleAuthor {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+}
