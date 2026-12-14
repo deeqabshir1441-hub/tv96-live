@@ -320,7 +320,8 @@ const articles = [
         "articleType": "Evergreen guide",
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-05T12:00:00+03:00",
-        "image": "/images/articles/premier-league-guide.png",
+        "image": "/images/articles/league-ladder.png",
+        "brandingReview": "clear",
         "sources": [
             {
                 "name": "Premier League: competition explained",
@@ -337,8 +338,8 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 792,
-        "imageAlt": "How the Premier League works: complete guide - TV96 Live",
-        "imageCredit": "AI-generated editorial artwork for TV96 Live",
+        "imageAlt": "A football beside a rising staircase and a corner flag on a violet pitch",
+        "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
         "updatedAt": "2026-09-22"
     },
     {
@@ -354,7 +355,8 @@ const articles = [
         "articleType": "Evergreen guide",
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-05T12:00:00+03:00",
-        "image": "/images/articles/champions-league-qualification.png",
+        "image": "/images/articles/qualifying-routes.png",
+        "brandingReview": "clear",
         "sources": [
             {
                 "name": "UEFA: Champions League format and access",
@@ -375,8 +377,8 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 804,
-        "imageAlt": "How Champions League qualification works - TV96 Live",
-        "imageCredit": "AI-generated editorial artwork for TV96 Live",
+        "imageAlt": "Four qualifying paths converge towards a football under stadium lights",
+        "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
         "updatedAt": "2026-09-22"
     },
     {
@@ -393,7 +395,8 @@ const articles = [
         "articleType": "Evergreen guide",
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-05T12:00:00+03:00",
-        "image": "/images/articles/champions-league-format.png",
+        "image": "/images/articles/league-phase.png",
+        "brandingReview": "clear",
         "sources": [
             {
                 "name": "UEFA: Champions League format and access",
@@ -422,8 +425,8 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 810,
-        "imageAlt": "Champions League format explained - TV96 Live",
-        "imageCredit": "Original TV96 Live text and geometric artwork",
+        "imageAlt": "A football beside 36 markers grouped into three league phase ranking bands",
+        "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
         "updatedAt": "2026-09-22"
     },
     {
@@ -563,7 +566,8 @@ const articles = [
         "articleType": "Evergreen guide",
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-05T12:00:00+03:00",
-        "image": "/images/articles/premier-league-european-qualification.png",
+        "image": "/images/articles/european-places.png",
+        "brandingReview": "clear",
         "sources": [
             {
                 "name": "Premier League: European qualification routes",
@@ -584,8 +588,8 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 885,
-        "imageAlt": "How European qualification works in the Premier League - TV96 Live",
-        "imageCredit": "AI-generated editorial artwork for TV96 Live",
+        "imageAlt": "Three diverging routes cross a green football pitch towards separate flags",
+        "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
         "updatedAt": "2026-09-22"
     },
     {
@@ -660,7 +664,8 @@ const articles = [
         "articleType": "Evergreen guide",
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-05T12:00:00+03:00",
-        "image": "/images/articles/serie-a-guide.png",
+        "image": "/images/articles/playoff.png",
+        "brandingReview": "clear",
         "sources": [
             {"name":"FIGC: 2026/27 regulation 244/A — championship and survival ties, mini-table criteria and UEFA-finalist exception, clauses i–iv","url":"https://files.figc.it/version/c%3AZmUzYzk0MzUtMzU0Zi00%3AYTk3YzZiZGEtYmExYi00/244%20-%20Deroga%20art.%2051%20NOIF%20-%20Determinazione%20classifica%20Campionato%20Serie%20A%20ss%202026%20-%202027.pdf"},
             {
@@ -674,8 +679,8 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 839,
-        "imageAlt": "Serie A guide - TV96 Live",
-        "imageCredit": "AI-generated editorial artwork for TV96 Live",
+        "imageAlt": "Two opposing arrows meet above a football on the centre spot",
+        "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
         "updatedAt": "2026-10-13"
     },
     {
@@ -692,7 +697,8 @@ const articles = [
         "articleType": "Evergreen guide",
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-05T12:00:00+03:00",
-        "image": "/images/articles/bundesliga-guide.png",
+        "image": "/images/articles/two-legs.png",
+        "brandingReview": "clear",
         "updatedAt": "2026-10-17",
         "sources": [
             {"name":"Bundesliga: official 2023/24 relegation play-off fixtures","url":"https://www.bundesliga.com/en/2bundesliga/matchday/2023-2024/relegation"},
@@ -710,8 +716,8 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 814,
-        "imageAlt": "Bundesliga guide - TV96 Live",
-        "imageCredit": "AI-generated editorial artwork for TV96 Live"
+        "imageAlt": "Two arrows run in opposite directions around a football to represent a two-leg tie",
+        "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code"
     },
     {
         "id": 24,
@@ -852,16 +858,10 @@ const articles = [
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-15T20:00:00+03:00",
         "updatedAt": "2026-12-05",
-        "image": "/images/articles/jj-gabriel.png",
-        "imageAlt": "JJ Gabriel in a Manchester United shirt with the club crest and stadium background",
-        "imageType": "user-provided",
-        "rightsStatus": "user-provided",
-        // Owner confirmation, 11 October 2026: ChatGPT-edited derivative of a
-        // real photograph obtained through Google Images; original licence
-        // not established. "user-provided" describes delivery, not clearance.
-        "imageReviewRequired": true,
-        "brandingReview": "required",
-        "imageCredit": "Image supplied by the TV96 Live publisher",
+        "image": "/images/articles/academy-training.png",
+        "brandingReview": "clear",
+        "imageAlt": "An empty youth academy training pitch with a small goal, practice cones and a football",
+        "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
         "sources": [
             {
                 "name": "BBC Sport: Rising star JJ Gabriel on brink of quitting Man Utd (15 September 2026)",
@@ -892,24 +892,24 @@ const articles = [
 // not approve it. Future marks-free graphics may use brandingReview: 'clear'.
 // Rights review is an editorial record, not permission to use competition marks.
 const editorialImageRegistry = {
-    32: '/images/articles/jj-gabriel.png',
+    32: '/images/articles/academy-training.png',
     4: '/images/articles/johan-manzambi-aston-villa.png',
     7: '/images/articles/mbappe-world-cup-contributions.png',
     8: '/images/articles/arsenal-alvarez-statement.png',
     9: '/images/articles/reading-european-draw.png',
     10: '/images/articles/alvarez-meeting-report.png',
     11: '/images/articles/fernandez-omission.png',
-    12: '/images/articles/premier-league-guide.png',
-    13: '/images/articles/champions-league-qualification.png',
-    14: '/images/articles/champions-league-format.png',
+    12: '/images/articles/league-ladder.png',
+    13: '/images/articles/qualifying-routes.png',
+    14: '/images/articles/league-phase.png',
     15: '/images/articles/goal-difference-football.png',
     16: '/images/articles/expected-goals-xg.png',
     17: '/images/articles/how-var-works.png',
     18: '/images/articles/premier-league-relegation.png',
-    19: '/images/articles/premier-league-european-qualification.png',
+    19: '/images/articles/european-places.png',
     21: '/images/articles/la-liga-guide.png',
-    22: '/images/articles/serie-a-guide.png',
-    23: '/images/articles/bundesliga-guide.png',
+    22: '/images/articles/playoff.png',
+    23: '/images/articles/two-legs.png',
     24: '/images/articles/ligue-1-guide.png',
     25: '/images/articles/uefa-champions-league-guide.png'
 };
@@ -919,7 +919,7 @@ for (const article of articles) {
     article.rightsStatus = article.imageType === 'user-provided' ? 'user-provided' : 'reviewed';
     article.brandingReview = article.brandingReview || 'required';
 }
-for (const id of [12, 14]) articles.find(article => article.id === id).brandingReview = 'required';
+
 
 function getPublishedArticles() {
     return articles.filter(article => article.isPublished === true);

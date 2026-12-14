@@ -69,8 +69,8 @@ test('local workerd serves the published build with canonical routes and no arch
         assert.equal(await (await get('/ads.txt')).text(), read('ads.txt'));
         assert.equal(await (await get('/robots.txt')).text(), read('robots.txt'));
         assert.equal(await (await get('/sw.js')).text(), read('sw.js'));
-        const photo = await get('/images/articles/jj-gabriel.webp');
-        assert.deepEqual(Buffer.from(await photo.arrayBuffer()), fs.readFileSync(new URL('../images/articles/jj-gabriel.webp', import.meta.url)));
+        const illustration = await get('/images/articles/academy-training.webp');
+        assert.deepEqual(Buffer.from(await illustration.arrayBuffer()), fs.readFileSync(new URL('../images/articles/academy-training.webp', import.meta.url)));
     } finally { await runtime.dispose(); }
 });
 

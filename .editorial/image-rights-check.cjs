@@ -23,7 +23,7 @@ for (const a of published) {
     assert(['original-editorial', 'user-provided'].includes(a.imageType), `Unregistered type: ${a.id}`);
     assert.equal(a.rightsStatus, a.imageType === 'user-provided' ? 'user-provided' : 'reviewed', `Missing provenance: ${a.id}`);
     assert(['required', 'clear'].includes(a.brandingReview), `Missing branding review: ${a.id}`);
-    if ([12, 14].includes(a.id)) assert.equal(a.brandingReview, 'required');
+    if ([12, 13, 14, 19, 22, 23, 32].includes(a.id)) assert.equal(a.brandingReview, 'clear');
     assert(a.imageAlt?.trim(), `Missing alt: ${a.id}`);
     const delivered = a.image.replace(/\.png$/, '.webp');
     assert(manifest[a.image], `Missing optimization manifest entry: ${a.id}`);

@@ -139,7 +139,7 @@ const articles = [
         "articleType": "Evergreen guide",
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-05T12:00:00+03:00",
-        "image": "/images/articles/premier-league-guide.webp",
+        "image": "/images/articles/league-ladder.webp",
         "sources": [
             {
                 "name": "Premier League: competition explained",
@@ -156,8 +156,8 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 881,
-        "imageAlt": "How the Premier League works: complete guide - TV96 Live",
-        "imageCredit": "AI-generated editorial artwork for TV96 Live",
+        "imageAlt": "A football beside a rising staircase and a corner flag on a violet pitch",
+        "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
         "updatedAt": "2026-09-22"
     },
     {
@@ -173,7 +173,7 @@ const articles = [
         "articleType": "Evergreen guide",
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-05T12:00:00+03:00",
-        "image": "/images/articles/champions-league-qualification.webp",
+        "image": "/images/articles/qualifying-routes.webp",
         "sources": [
             {
                 "name": "UEFA: Champions League format and access",
@@ -194,8 +194,8 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 823,
-        "imageAlt": "How Champions League qualification works - TV96 Live",
-        "imageCredit": "AI-generated editorial artwork for TV96 Live",
+        "imageAlt": "Four qualifying paths converge towards a football under stadium lights",
+        "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
         "updatedAt": "2026-09-22"
     },
     {
@@ -212,7 +212,7 @@ const articles = [
         "articleType": "Evergreen guide",
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-05T12:00:00+03:00",
-        "image": "/images/articles/champions-league-format.webp",
+        "image": "/images/articles/league-phase.webp",
         "sources": [
             {
                 "name": "UEFA: Champions League format and access",
@@ -241,8 +241,8 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 951,
-        "imageAlt": "Champions League format explained - TV96 Live",
-        "imageCredit": "Original TV96 Live text and geometric artwork",
+        "imageAlt": "A football beside 36 markers grouped into three league phase ranking bands",
+        "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
         "updatedAt": "2026-09-22"
     },
     {
@@ -382,7 +382,7 @@ const articles = [
         "articleType": "Evergreen guide",
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-05T12:00:00+03:00",
-        "image": "/images/articles/premier-league-european-qualification.webp",
+        "image": "/images/articles/european-places.webp",
         "sources": [
             {
                 "name": "Premier League: European qualification routes",
@@ -403,8 +403,8 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 904,
-        "imageAlt": "How European qualification works in the Premier League - TV96 Live",
-        "imageCredit": "AI-generated editorial artwork for TV96 Live",
+        "imageAlt": "Three diverging routes cross a green football pitch towards separate flags",
+        "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
         "updatedAt": "2026-09-22"
     },
     {
@@ -452,7 +452,7 @@ const articles = [
         "articleType": "Evergreen guide",
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-05T12:00:00+03:00",
-        "image": "/images/articles/serie-a-guide.webp",
+        "image": "/images/articles/playoff.webp",
         "sources": [
             {
                 "name": "FIGC: 2026/27 regulation 244/A — championship and survival ties, mini-table criteria and UEFA-finalist exception, clauses i–iv",
@@ -469,8 +469,8 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 1168,
-        "imageAlt": "Serie A guide - TV96 Live",
-        "imageCredit": "AI-generated editorial artwork for TV96 Live",
+        "imageAlt": "Two opposing arrows meet above a football on the centre spot",
+        "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
         "updatedAt": "2026-10-13"
     },
     {
@@ -487,7 +487,7 @@ const articles = [
         "articleType": "Evergreen guide",
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-05T12:00:00+03:00",
-        "image": "/images/articles/bundesliga-guide.webp",
+        "image": "/images/articles/two-legs.webp",
         "updatedAt": "2026-10-17",
         "sources": [
             {
@@ -517,8 +517,8 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 1050,
-        "imageAlt": "Bundesliga guide - TV96 Live",
-        "imageCredit": "AI-generated editorial artwork for TV96 Live"
+        "imageAlt": "Two arrows run in opposite directions around a football to represent a two-leg tie",
+        "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code"
     },
     {
         "id": 24,
@@ -578,9 +578,9 @@ const articles = [
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-09-15T20:00:00+03:00",
         "updatedAt": "2026-12-05",
-        "image": "/images/articles/jj-gabriel.webp",
-        "imageAlt": "JJ Gabriel in a Manchester United shirt with the club crest and stadium background",
-        "imageCredit": "Image supplied by the TV96 Live publisher",
+        "image": "/images/articles/academy-training.webp",
+        "imageAlt": "An empty youth academy training pitch with a small goal, practice cones and a football",
+        "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
         "sources": [
             {
                 "name": "BBC Sport: Rising star JJ Gabriel on brink of quitting Man Utd (15 September 2026)",

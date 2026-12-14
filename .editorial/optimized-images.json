@@ -47,30 +47,6 @@
     "sourceBytes": 2350092,
     "deliveryBytes": 195384
   },
-  "/images/articles/premier-league-guide.png": {
-    "sourceSha256": "abb5ff8f87fd977cac98306e239d28cd05c889ca90631a7b41270e5b9262acaf",
-    "deliverySha256": "0075366bca94c810ac1c92b7316f09be9296ffd3bfeb1039dd6a9e5174b569ce",
-    "width": 1200,
-    "height": 800,
-    "sourceBytes": 2498703,
-    "deliveryBytes": 243376
-  },
-  "/images/articles/champions-league-qualification.png": {
-    "sourceSha256": "eb79b105dadc6d03188250cb901539740138e93c23e221eaf17d4afeec38c536",
-    "deliverySha256": "999f600e0d8944354b1fbef2ef0e97c70fa0421102a8daab25b654789ab8036c",
-    "width": 1200,
-    "height": 800,
-    "sourceBytes": 2604647,
-    "deliveryBytes": 271000
-  },
-  "/images/articles/champions-league-format.png": {
-    "sourceSha256": "ce913735c22b1bda59a288c955176febd21e89bd65c3df76e63fa7d30a022282",
-    "deliverySha256": "8d6fa23f9adf5dbc694e2c9dc30fa904c1c5c5118d3741ced526c697ba84151a",
-    "width": 1200,
-    "height": 800,
-    "sourceBytes": 2125176,
-    "deliveryBytes": 166542
-  },
   "/images/articles/goal-difference-football.png": {
     "sourceSha256": "0451fe974a0ec7fcbf5237295c2b3ecf6a1cdbb73ac8d84c0b05d73874656e38",
     "deliverySha256": "f97370e782bd0ed045ce629c2cece05fa5b29d81e86167bcef61cb3feb86a6ce",
@@ -103,14 +79,6 @@
     "sourceBytes": 2504743,
     "deliveryBytes": 229164
   },
-  "/images/articles/premier-league-european-qualification.png": {
-    "sourceSha256": "2edbbc2d8e605811849491b2adf03a83fe99226d55dff249ac64af117d80bc4d",
-    "deliverySha256": "0c6cdafc508e77b376358016253955f5923741c33fff8a4e2b03f7e4411417c4",
-    "width": 1200,
-    "height": 800,
-    "sourceBytes": 2536013,
-    "deliveryBytes": 222938
-  },
   "/images/articles/la-liga-guide.png": {
     "sourceSha256": "1966e97148fe217fbb320358a9a757894fbc94b12b0dfe7623676342d51e8c50",
     "deliverySha256": "39919398499a6f48f7a04466a068c2f128dde2637ba77882d500c03afcd9fa57",
@@ -118,22 +86,6 @@
     "height": 800,
     "sourceBytes": 2323274,
     "deliveryBytes": 200656
-  },
-  "/images/articles/serie-a-guide.png": {
-    "sourceSha256": "1f90586ca8cc417582d4bee9c39c1f8f043bd304066c73061cf457a0b4e002fe",
-    "deliverySha256": "db0b93bae8f1fab5a3a02939f6c66e78f30ab4fa38eaafa497a39e96039b2310",
-    "width": 1200,
-    "height": 800,
-    "sourceBytes": 2491943,
-    "deliveryBytes": 241282
-  },
-  "/images/articles/bundesliga-guide.png": {
-    "sourceSha256": "224fb3b2e40d2088f06c0b36e725716d46b1823d8a522815ba72b42484257276",
-    "deliverySha256": "bcc17dfdd09ce171c6271d49787035d54e40743a03ea072bdfdfb468c1ecfd6d",
-    "width": 1200,
-    "height": 800,
-    "sourceBytes": 2466434,
-    "deliveryBytes": 220900
   },
   "/images/articles/ligue-1-guide.png": {
     "sourceSha256": "1c8f7f23ceb8f965433baf5c522fcbed2d22682531b41261ad00443d96bc1cdb",
@@ -151,12 +103,60 @@
     "sourceBytes": 2464945,
     "deliveryBytes": 235104
   },
-  "/images/articles/jj-gabriel.png": {
-    "sourceSha256": "1403d94c1586fd3164b9533e7f5fbabbbd8c6e69f5137b0ef480c12ce78f5ff0",
-    "deliverySha256": "95b1ec83dbd334d4e73adc50c75392953e035ad17a5a7fd61f169397eabbe9d9",
+  "/images/articles/league-ladder.png": {
+    "sourceSha256": "a7062b8cd07be4f2a376cc82d45ce94f9856e5a8377b27ef41388ca417b731bf",
+    "deliverySha256": "422e89537bc86e86f3549a9eea864a1ba8a73ac17230c9990a0c307e7a333d82",
     "width": 1200,
     "height": 800,
-    "sourceBytes": 2690796,
-    "deliveryBytes": 247896
+    "sourceBytes": 114985,
+    "deliveryBytes": 48738
+  },
+  "/images/articles/qualifying-routes.png": {
+    "sourceSha256": "6f909d40c5638d5f4bc4b1102281d32169a0695e8efc0b3ffe0c6d2262b4ec3c",
+    "deliverySha256": "ea6ed819446074a6dac407cfbfb2ee77a169501ab9506c2584ab561acbc31f33",
+    "width": 1200,
+    "height": 800,
+    "sourceBytes": 135062,
+    "deliveryBytes": 70522
+  },
+  "/images/articles/league-phase.png": {
+    "sourceSha256": "1d08cae63d22f9ad8b711c36265d407d9f7c2cbec04255fb667c1c9823f61958",
+    "deliverySha256": "b7d6eb5c62e198404feadaaf768ffee3f6958a9c3582b2ee4a4c9c8b1704c22b",
+    "width": 1200,
+    "height": 800,
+    "sourceBytes": 137524,
+    "deliveryBytes": 65870
+  },
+  "/images/articles/european-places.png": {
+    "sourceSha256": "f610fb441a706aceb327cf6ce9e5f7a1e9143801971dae5840d4f5764ccfdbca",
+    "deliverySha256": "5e5f01d2e2386f09f58402001df3cb40999586f54438545581c95811d9858372",
+    "width": 1200,
+    "height": 800,
+    "sourceBytes": 127770,
+    "deliveryBytes": 63620
+  },
+  "/images/articles/playoff.png": {
+    "sourceSha256": "488dafe5b3363eaa74d101a7413bec94fce61a8e1c0ecc472bb6f2e6df3b3a5d",
+    "deliverySha256": "00b62fcd2d9de03585f0689c87e880a2fa73801cc997e869a86117191d9ce7a5",
+    "width": 1200,
+    "height": 800,
+    "sourceBytes": 133876,
+    "deliveryBytes": 64896
+  },
+  "/images/articles/two-legs.png": {
+    "sourceSha256": "a18ade86b24fa37460b4ba3f862cf99a5bbcd38ed3ab20c1a82679da61f3b492",
+    "deliverySha256": "6653e364d0b84d7d8d9e9d314b3f77a321c70c66465fb7a999f1ea2d790719df",
+    "width": 1200,
+    "height": 800,
+    "sourceBytes": 131868,
+    "deliveryBytes": 67946
+  },
+  "/images/articles/academy-training.png": {
+    "sourceSha256": "f85722e048f279c21cd7ae5b0b8f57c4b69fd55393552227bf29fa342c400bc1",
+    "deliverySha256": "b54d9a643aa30f0df584fd8b8a30e9cd8d796b5e5e3859d6841937e3a2822c7a",
+    "width": 1200,
+    "height": 800,
+    "sourceBytes": 139875,
+    "deliveryBytes": 77562
   }
 }

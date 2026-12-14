@@ -14,10 +14,11 @@ assert.equal(article.updatedAt, '2026-12-05');
 assert.equal(article.articleType, 'Archived report');
 assert.equal(article.category, 'Manchester United / Archived Reports');
 assert.equal(article.section, 'Archived Reports');
-assert.equal(article.image, '/images/articles/jj-gabriel.png');
-const imageEvidence = require('./article-24-revision-evidence.json').article32Images;
+assert.equal(article.image, '/images/articles/academy-training.png');
+const academy = require('./optimized-images.json')[article.image];
+const imageEvidence = { png: academy.sourceSha256, webp: academy.deliverySha256 };
 for (const [extension, digest] of Object.entries(imageEvidence)) {
-    assert.equal(crypto.createHash('sha256').update(fs.readFileSync(`images/articles/jj-gabriel.${extension}`)).digest('hex'), digest);
+    assert.equal(crypto.createHash('sha256').update(fs.readFileSync(`images/articles/academy-training.${extension}`)).digest('hex'), digest);
 }
 
 const body = model.articleContent[32].replace(/\r\n/g, '\n');
@@ -40,4 +41,4 @@ for (const file of ['index.html', 'news.html', 'articles/32.html']) {
 const page = fs.readFileSync('articles/32.html', 'utf8');
 assert(page.includes('rel="canonical" href="https://www.tv96live.org/articles/32"'));
 assert(!page.includes('Breaking news'));
-console.log('PASS: Article 32 approved revision, source attributions, canonical URL, original publication date, and unchanged image bytes.');
+console.log('PASS: Article 32 approved revision, source attributions, canonical URL, original publication date, and approved academy illustration.');

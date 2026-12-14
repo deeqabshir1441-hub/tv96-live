@@ -59,7 +59,7 @@ test('workerd authenticates every staging route before assets, redirects or prov
             { method: options.method || 'GET', headers, redirect: 'manual' });
     };
     const protectedRoutes = [
-        ['/', 200], ['/articles/32', 200], ['/site-chrome.css', 200], ['/images/articles/jj-gabriel.webp', 200],
+        ['/', 200], ['/articles/32', 200], ['/site-chrome.css', 200], ['/images/articles/academy-training.webp', 200],
         ['/sitemap.xml', 200], ['/ads.txt', 200], ['/robots.txt', 200], ['/sw.js', 200],
         ['/googleae8e7d185b7c98c3.html', 200], ['/api/matches', 200], ['/api/standings?league=PL', 200],
         ['/api/standings?league=EL', 400], ['/article-template.html?id=8', 308], ['/articles/32.html', 308],
