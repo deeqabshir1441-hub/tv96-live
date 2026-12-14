@@ -21,7 +21,7 @@ assert.equal(articles.length, 16);
 const pages = [...sitemap.map(url => url.pathname === '/' ? 'index.html' : url.pathname.slice(1) + '.html'), '404.html', 'offline.html'];
 const assets = new Set([...pages, 'ads.txt', 'robots.txt', 'sitemap.xml', 'manifest.json', 'sw.js',
     'site-chrome.css', 'site-header.js', 'style.css', 'news-style.css', 'privacy-style.css',
-    'matches-data.js', 'news-data.js', 'tv96-banner.png', 'editorial-fallback.png', 'favicon.png',
+    'matches-data.js', 'news-data.js', 'tv96-banner.png', 'editorial-fallback.png', 'favicon.png', 'favicon.ico',
     'football-fallback.svg', 'icon-192.png', 'icon-512.png', 'logo/Logo.png']);
 
 for (const page of [...pages, 'news-data.js']) {
@@ -34,7 +34,8 @@ const redirects = config.redirects
     .map(rule => `${rule.source} ${rule.destination} ${rule.permanent ? 308 : 307}`);
 const generated = new Map([
     ['_redirects', redirects.join('\n') + '\n'],
-    ['_headers', '/ads.txt\n  Content-Type: text/plain; charset=utf-8\n']
+    ['_headers', '/ads.txt\n  Content-Type: text/plain; charset=utf-8\n' +
+        '/favicon.ico\n  Content-Type: image/x-icon\n  Cache-Control: public, max-age=0, must-revalidate\n']
 ]);
 
 function verifyExisting(directory) {
