@@ -1,0 +1,26 @@
+{
+  // Private staging only. The encrypted secret must be provisioned separately.
+  "name": "tv96-live-staging",
+  "main": "sportapi-staging.mjs",
+  "compatibility_date": "2026-08-06",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "assets": {
+    "directory": "./.wrangler/sportapi-staging-assets",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "PROVIDER_COORDINATOR", "class_name": "FootballProvider" }]
+  },
+  "migrations": [{ "tag": "provider-v1", "new_sqlite_classes": ["FootballProvider"] }],
+  "vars": {
+    "FOOTBALL_PROVIDER_MODE": "live",
+    "FOOTBALL_PROVIDER": "sportapi",
+    "SPORTAPI_QUOTA_OWNER": "tv96-live-staging"
+  },
+  "secrets": { "required": ["STAGING_BASIC_VERIFIER"] }
+}

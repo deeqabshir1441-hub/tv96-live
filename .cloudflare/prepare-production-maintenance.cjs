@@ -5,6 +5,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
+const sportApi = process.argv.includes('--sportapi');
+const liveChecks = process.argv.filter(arg => arg.startsWith('--live-checks='));
+assert(liveChecks.length <= 1 && liveChecks.every(arg => sportApi && /^--live-checks=[0-6]$/.test(arg)),
+    'Only 0 through 6 additional attempts on 14 December 2026 UTC are supported');
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'wrangler.jsonc'), 'utf8'));
 assert.equal(config.name, 'tv96-live');
 assert.equal(config.workers_dev, false);
@@ -17,25 +21,33 @@ const output = fs.mkdtempSync(path.join(os.tmpdir(), 'tv96-live-production-'));
 const worker = path.join(output, 'worker');
 fs.mkdirSync(worker);
 fs.mkdirSync(path.join(output, 'api'));
-for (const file of ['production-maintenance.mjs', 'worker.mjs', 'provider-coordinator.mjs']) {
+const entry = sportApi ? 'sportapi-production.mjs' : 'production-maintenance.mjs';
+const extra = sportApi ? ['sportapi-coordinator.mjs', 'sportapi-transport.mjs'] : [];
+for (const file of [entry, ...extra, 'worker.mjs', 'provider-coordinator.mjs']) {
     fs.copyFileSync(path.join(__dirname, file), path.join(worker, file));
 }
 const providers = ['api-football-mock.mjs', 'football-data.mjs', 'service.mjs', 'settings.mjs', 'validation.mjs'];
+if (sportApi) providers.push('sportapi.mjs');
 fs.mkdirSync(path.join(worker, 'providers'));
 for (const file of providers) {
     fs.copyFileSync(path.join(__dirname, 'providers', file), path.join(worker, 'providers', file));
 }
 fs.copyFileSync(path.join(__dirname, '../api/article-redirect.js'), path.join(output, 'api/article-redirect.js'));
-execFileSync(process.execPath, [path.join(__dirname, 'build-assets.cjs'), '--output=' + path.join(output, 'assets')]);
+execFileSync(process.execPath, [path.join(__dirname, 'build-assets.cjs'), ...(sportApi ? ['--sportapi'] : []), '--output=' + path.join(output, 'assets')]);
 
 delete config.$schema;
 delete config.secrets;
 config.name = 'tv96-live-production';
 // Preserve the existing www Worker route in future maintenance packages.
 config.routes = [{ pattern: 'www.tv96live.org/*', zone_name: 'tv96live.org' }];
-config.main = './worker/production-maintenance.mjs';
+config.main = './worker/' + entry;
 config.assets.directory = './assets';
 config.vars = { FOOTBALL_PROVIDER_MODE: 'maintenance' };
+if (sportApi) {
+    config.vars = { FOOTBALL_PROVIDER_MODE: 'live', FOOTBALL_PROVIDER: 'sportapi',
+        SPORTAPI_QUOTA_OWNER: config.name, SPORTAPI_DEC14_CHECKS: liveChecks[0]?.split('=')[1] ?? '0' };
+    config.secrets = { required: ['SPORTAPI_KEY'] };
+}
 config.observability = { enabled: false, logs: { enabled: false }, traces: { enabled: false }, issues: { enabled: false } };
 fs.writeFileSync(path.join(output, 'wrangler.jsonc'), JSON.stringify(config, null, 2) + '\n');
 const files = fs.readdirSync(output, { recursive: true, withFileTypes: true })

@@ -4,8 +4,11 @@ const assert = require('node:assert/strict');
 const config = require('../vercel.json');
 const root = path.resolve(__dirname, '..');
 const staging = process.argv.includes('--staging');
+const sportApi = process.argv.includes('--sportapi');
 const targetDirectory = process.argv.find(arg => arg.startsWith('--output='))?.slice('--output='.length);
-const output = targetDirectory ? path.resolve(targetDirectory) : path.join(__dirname, staging ? 'staging-public' : 'public');
+if (sportApi) assert(staging ? !targetDirectory : targetDirectory && !fs.existsSync(targetDirectory), 'SportAPI requires an isolated output');
+const output = sportApi && staging ? path.join(__dirname, '.wrangler/sportapi-staging-assets') :
+    targetDirectory ? path.resolve(targetDirectory) : path.join(__dirname, staging ? 'staging-public' : 'public');
 const origin = 'https://www.tv96live.org';
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const excluded = new Set(read('.vercelignore').split(/\r?\n/).map(line => line.trim()));
@@ -60,7 +63,11 @@ for (const asset of assets) {
         // The editorial pages retain Umami and eligible AdSense integration.
         let html = read(asset).replace(/^\s*<script defer src="\/_vercel\/insights\/script\.js"><\/script>\r?\n/gm, '');
         // Inert in local HTML. Omit dormant widgets and polling scripts from public pages.
-        html = html.replace(/<template data-live-football>[\s\S]*?<\/template>/g, '');
+        if (sportApi && ['index.html', 'matches.html', 'standings.html'].includes(asset)) {
+            html = require('./sportapi-pages.cjs')(asset, html);
+        } else {
+            html = html.replace(/<template data-live-football>[\s\S]*?<\/template>/g, '');
+        }
         if (staging) {
             html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, script =>
                 /adsbygoogle|googlesyndication|doubleclick|fundingchoices|cloud\.umami\.is|navigator\.serviceWorker/i.test(script) ? '' : script);
@@ -69,6 +76,8 @@ for (const asset of assets) {
                 `Advertising integration still present in staging: ${asset}`);
         }
         fs.writeFileSync(target, html);
+    } else if (sportApi && asset === 'matches-data.js') {
+        fs.writeFileSync(target, read(asset).replace(/\/\/ Featured matches[^\n]*\nconst featuredMatches = \[[\s\S]*?\];/, 'const featuredMatches = [];'));
     } else if (staging && asset === 'robots.txt') {
         fs.writeFileSync(target, 'User-agent: *\nDisallow: /\n');
     } else {

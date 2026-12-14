@@ -718,12 +718,13 @@ function clearStandingsSource() {
     document.getElementById("standingsSourceExplanation").textContent = "";
 }
 
-function displayStandingsSource(source) {
+function displayStandingsSource(source, provider) {
     let label = "Data source unavailable";
     let explanation = "This response does not identify whether the standings were supplied by the provider or calculated. Check the competition’s official table before relying on a position.";
     if (source === "official") {
         label = "Provider data";
-        explanation = "Supplied by football-data.org. Updates may be delayed.";
+        explanation = provider === "sportapi" ? "Synthetic SportAPI data for local testing. Updates may be delayed."
+            : "Supplied by football-data.org. Updates may be delayed.";
     } else if (source === "calculated-from-finished-matches") {
         label = "Calculated from available results";
         explanation = "Positions are provisional. Available results may be incomplete, and calculations may not reflect points deductions or competition-specific ranking rules. Check the competition’s official table before relying on a position.";
@@ -734,6 +735,7 @@ function displayStandingsSource(source) {
 }
 
 function formatSeason(season) {
+    if (typeof season?.label === "string" && /^\d{4}\/\d{2}$/.test(season.label)) return season.label;
     if (!season?.startDate || !season?.endDate) {
         return "Current season";
     }
@@ -828,6 +830,7 @@ let standingsStale = false;
 let standingsPollTimer;
 let standingsDue = 0;
 let standingsRetryAt = 0;
+let tableExpiryTimer;
 
 function scheduleStandings() {
     clearTimeout(standingsPollTimer);
@@ -905,12 +908,9 @@ async function loadStandings(showLoading = true) {
         leagueName.textContent = payload.competition?.name || selectedLeague;
         seasonName.textContent = formatSeason(payload.season);
 
-        leagueLogo.style.display = "none";
-        if (payload.competition?.emblem) {
-            leagueLogo.src = payload.competition.emblem;
-            leagueLogo.alt = `${leagueName.textContent} logo`;
-            leagueLogo.style.display = "block";
-        }
+        leagueLogo.src = "/football-fallback.svg";
+        leagueLogo.alt = "";
+        leagueLogo.style.display = "block";
 
         const totalTeams = payload.standings.length;
         const hasSequentialApiPositions = payload.standings.every((team, index) => (
@@ -922,9 +922,7 @@ async function loadStandings(showLoading = true) {
             const position = hasSequentialApiPositions ? apiPosition : index + 1;
             const positionClass = getPositionClass(leagueCode, position, totalTeams);
 
-            const crest = team.logo
-                ? `<img class="team-logo" src="${escapeHtml(team.logo)}" alt="${escapeHtml(team.name)} crest" loading="lazy" onerror="this.style.visibility='hidden'">`
-                : "";
+            const crest = '<img class="team-logo" src="/football-fallback.svg" alt="" loading="lazy">';
             const form = formatForm(team.form);
 
             return `
@@ -948,14 +946,23 @@ async function loadStandings(showLoading = true) {
                 </tr>
             `;
         }).join("");
-        displayStandingsSource(payload.standingsSource);
+        displayStandingsSource(payload.standingsSource, payload.provider);
         hasStandings = true;
         standingsStale = payload.stale === true;
         retry.hidden = !standingsStale;
-        const updated = Number.isFinite(payload.updatedAt) ? new Date(payload.updatedAt).toLocaleTimeString() : "";
+        const updated = Number.isFinite(payload.updatedAt) ? new Date(payload.updatedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Nairobi" }) + " EAT" : "";
         updateStatus.textContent = standingsStale
             ? `Showing stale standings${updated ? ` from ${updated}` : ""}. Fresh data is unavailable.`
-            : "Standings updated.";
+            : updated ? `Standings last checked ${updated}. Updates may be delayed.` : "Standings update time unavailable.";
+        clearTimeout(tableExpiryTimer);
+        if (Number.isFinite(payload.staleUntil)) {
+            tableExpiryTimer = setTimeout(() => {
+                hasStandings = false;
+                updateStatus.textContent = "Standings have expired.";
+                showTableMessage(tbody, "Check the official table for current positions.");
+                retry.hidden = false;
+            }, Math.max(0, payload.staleUntil - Date.now()));
+        }
     } catch (error) {
         console.error("[standings] Failed to load standings", {
             league: selectedLeague,

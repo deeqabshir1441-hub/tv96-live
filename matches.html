@@ -183,9 +183,7 @@
 
         function renderMatches(day) {
             const container = document.getElementById("matches-container");
-            const matches = typeof matchesData !== "undefined" && Array.isArray(matchesData[day])
-                ? matchesData[day]
-                : [];
+            const matches = displayMatches(day);
             const heading = document.getElementById("matches-heading");
             const headingLabels = { shalay: "Yesterday's Matches", maanta: "Today's Matches", berri: "Tomorrow's Matches" };
             if (heading) heading.textContent = headingLabels[day] || "Today's Matches";
@@ -222,18 +220,18 @@
             });
 
             container.innerHTML = sortedMatches.map(match => {
-                const homeLogo = match.homeLogo || "";
-                const awayLogo = match.awayLogo || "";
-                const leagueLogo = match.leagueLogo || "";
+                const homeLogo = '/football-fallback.svg';
+                const awayLogo = '/football-fallback.svg';
+                const leagueLogo = '/football-fallback.svg';
                 const homeCrest = homeLogo ? `<img src="${escapeHtml(homeLogo)}" alt="${escapeHtml(match.home)}" class="team-logo" loading="lazy">` : "";
                 const awayCrest = awayLogo ? `<img src="${escapeHtml(awayLogo)}" alt="${escapeHtml(match.away)}" class="team-logo" loading="lazy">` : "";
                 const competitionCrest = leagueLogo ? `<img src="${escapeHtml(leagueLogo)}" alt="" class="league-logo-img" style="width:18px;height:18px;margin-right:8px;border-radius:2px;background:white;padding:1px;">` : "";
                 const kickoff = new Date(`${match.matchDate}T${match.displayTime}:00+03:00`);
                 const minutesUntilKickoff = Math.ceil((kickoff.getTime() - Date.now()) / 60000);
-                let timingText = "Full time";
+                let timingText = match.status === 'Finished' ? 'Full time' : '';
                 if (match.statusClass === "status-live") {
-                    timingText = "In progress";
-                } else if (match.status === "Upcoming" && Number.isFinite(minutesUntilKickoff)) {
+                    timingText = matchLoad.stale ? 'Last reported live' : 'Scores may be delayed';
+                } else if (match.status === "Upcoming" && minutesUntilKickoff > 0 && Number.isFinite(minutesUntilKickoff)) {
                     timingText = minutesUntilKickoff < 60
                         ? `Starts in ${Math.max(1, minutesUntilKickoff)} min`
                         : minutesUntilKickoff < 1440
@@ -247,8 +245,8 @@
                             <div class="league-header">${competitionCrest}<span class="league-name">${escapeHtml(match.league)}</span></div>
                             <div class="match-row">
                                 <div class="teams">
-                                    <div class="team">${homeCrest}<span class="team-name">${escapeHtml(match.home)}</span><span class="score home-score">${escapeHtml(match.homeScore)}</span></div>
-                                    <div class="team">${awayCrest}<span class="team-name">${escapeHtml(match.away)}</span><span class="score away-score">${escapeHtml(match.awayScore)}</span></div>
+                                    <div class="team">${homeCrest}<span class="team-name">${escapeHtml(match.home)}</span><span class="score home-score">${escapeHtml(match.homeScore ?? '\u2014')}</span></div>
+                                    <div class="team">${awayCrest}<span class="team-name">${escapeHtml(match.away)}</span><span class="score away-score">${escapeHtml(match.awayScore ?? '\u2014')}</span></div>
                                 </div>
                                 <div class="status-box">
                                     <div class="time">${escapeHtml(match.displayTime)}</div>

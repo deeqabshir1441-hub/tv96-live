@@ -44,8 +44,12 @@ export function rows(value, max) {
 
 export async function readJson(request, url, headers, purpose, maxBytes) {
     const response = await request(url, headers, purpose);
+    return readBoundedJson(response, maxBytes);
+}
+
+export async function readBoundedJson(response, maxBytes, expectedStatus) {
     const length = response.headers.get('content-length');
-    if (!response.ok || (length !== null && (!/^\d+$/.test(length) || Number(length) > maxBytes))) {
+    if ((expectedStatus === undefined ? !response.ok : response.status !== expectedStatus) || (length !== null && (!/^\d+$/.test(length) || Number(length) > maxBytes))) {
         await response.body?.cancel().catch(() => {});
         throw new Error('Unsuccessful or oversized provider response');
     }

@@ -50,7 +50,7 @@ async function serveData(request, url, env, ctx, platform) {
     if (!isMatches && (!supportedLeague(normalized) || Array.isArray(league))) {
         return Response.json({ error: 'Unsupported league' }, { status: 400, headers: { 'cache-control': 'no-store' } });
     }
-    const settings = providerSettings(env, platform.allowMock === true);
+    const settings = (platform.resolveSettings ?? providerSettings)(env, platform.allowMock === true);
     if (!settings) {
         return Response.json({ error: 'Football data is not configured' },
             { status: 500, headers: { 'cache-control': 'no-store' } });

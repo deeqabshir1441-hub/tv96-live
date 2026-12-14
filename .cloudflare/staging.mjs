@@ -38,8 +38,8 @@ function readCredential(header) {
     }
 }
 
-export default {
-    async fetch(request, env, ctx) {
+export function withStagingAuth(handler) {
+    return { fetch: async (request, env, ctx) => {
         if (new URL(request.url).protocol !== 'https:') {
             return reject(request, 403, 'HTTPS required');
         }
@@ -61,12 +61,14 @@ export default {
 
             const upstreamHeaders = new Headers(request.headers);
             upstreamHeaders.delete('Authorization');
-            const response = await worker.fetch(new Request(request, { headers: upstreamHeaders }), env, ctx);
+            const response = await handler.fetch(new Request(request, { headers: upstreamHeaders }), env, ctx);
             const headers = new Headers(response.headers);
             for (const [name, value] of Object.entries(securityHeaders)) headers.set(name, value);
             return new Response(request.method === 'HEAD' ? null : response.body, { status: response.status, headers });
         } catch {
             return reject(request, 502, 'Staging request failed');
         }
-    }
-};
+    } };
+}
+
+export default withStagingAuth(worker);

@@ -50,21 +50,21 @@ function getNairobiDateRange(now) {
     };
 }
 
-function publicFixture(fixture, id, local, now) {
-    let state = fixture.state;
-    if (state === 'scheduled' && now >= fixture.kickoff) {
-        state = now - fixture.kickoff < 135 * 60_000 ? 'live' : 'finished';
-    }
+function publicFixture(fixture, id, local) {
+    const state = fixture.state;
     const [status, statusClass] = {
         live: ['Live', 'status-live'], finished: ['Finished', 'status-finished'],
+        suspended: ['Suspended', 'status-upcoming'], unknown: ['Unknown', 'status-upcoming'],
         postponed: ['Postponed', 'status-upcoming'], cancelled: ['Cancelled', 'status-upcoming']
     }[state] ?? ['Upcoming', 'status-upcoming'];
     return {
         home: fixture.home.name, away: fixture.away.name,
-        homeScore: fixture.homeScore ?? 0, awayScore: fixture.awayScore ?? 0,
+        homeScore: fixture.homeScore ?? null, awayScore: fixture.awayScore ?? null,
         league: competitionNames[fixture.code] || fixture.leagueName || fixture.code,
         competitionCode: fixture.code, status, statusClass, displayTime: local.time,
         matchDate: local.date, id, homeLogo: fixture.home.logo, awayLogo: fixture.away.logo,
+        ...(fixture.modified ? { sourceUpdatedAt: fixture.modified } : {}),
+        ...(fixture.checkedAt ? { checkedAt: fixture.checkedAt } : {}),
         leagueLogo: fixture.leagueLogo, isApiMatch: true
     };
 }
@@ -203,7 +203,7 @@ async function loadFixtures(adapter, request, now) {
         }
         const dateKey = dateKeys[local.date];
         if (!dateKey) continue;
-        const match = publicFixture(raw, id, local, now);
+        const match = publicFixture(raw, id, local);
         seen.add(id);
         available.add(code);
         const day = match.status === "Live" ? "maanta" : dateKey;

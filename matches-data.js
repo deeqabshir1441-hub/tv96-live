@@ -13,39 +13,18 @@ const featuredMatches = [
             id: 'supercup-2026-dortmund-bayern',
             home: 'Borussia Dortmund',
             away: 'Bayern Munich',
-            homeScore: 0,
-            awayScore: 0,
+            homeScore: null,
+            awayScore: null,
             league: 'Super Cup Final',
             status: 'Upcoming',
             statusClass: 'status-upcoming',
             displayTime: '21:30',
             matchDate: '2026-08-22',
-            homeLogo: 'https://media.api-sports.io/football/teams/165.png',
-            awayLogo: 'https://media.api-sports.io/football/teams/157.png',
-            leagueLogo: 'https://media.api-sports.io/football/leagues/531.png',
             isApiMatch: false
         }
 ];
 
-function applyKickoffStatus(match) {
-    if (match.status !== 'Upcoming') {
-        return match;
-    }
-
-    const kickoff = new Date(`${match.matchDate}T${match.displayTime}:00+03:00`);
-    const elapsedMinutes = Math.floor((Date.now() - kickoff.getTime()) / 60000);
-
-    if (!Number.isFinite(elapsedMinutes) || elapsedMinutes < 0) {
-        return match;
-    }
-
-    if (elapsedMinutes < 135) {
-        return { ...match, status: 'Live', statusClass: 'status-live' };
-    }
-
-    return { ...match, status: 'Finished', statusClass: 'status-finished' };
-}
-
+let matchExpiryTimer;
 let matchesRequestInFlight = null;
 let matchPollTimer;
 let matchDue = 0;
@@ -71,6 +50,14 @@ function scheduleMatches() {
     matchPollTimer = setTimeout(loadMatches, Math.min(2147483647, Math.max(0, matchDue - Date.now())));
 }
 
+function displayMatches(day) {
+    const matches = matchesData[day] || [];
+    if (!matchLoad.stale) return matches;
+    return matches.map(match => match.status === 'Live'
+        ? { ...match, status: 'Last reported live', statusClass: 'status-upcoming' }
+        : match);
+}
+
 function renderMatchLoadState(container, matches) {
     const stale = matchLoad.stale && matches.length > 0;
     const status = document.getElementById('matches-updated');
@@ -79,14 +66,23 @@ function renderMatchLoadState(container, matches) {
     const failure = timedOut ? 'Match data request timed out.'
         : matchLoad.error === 'quota' ? 'Football data refresh is temporarily rate limited.'
         : 'Match data could not be loaded.';
-    const updated = matchLoad.updatedAt?.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    const oldest = matches.length && matches.every(m => Number.isFinite(m.checkedAt))
+        ? new Date(Math.min(...matches.map(m => m.checkedAt))) : matchLoad.updatedAt;
+    const updated = oldest?.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Nairobi' });
 
+    const changed = matches.map(m => m.sourceUpdatedAt).filter(Number.isFinite);
     status.textContent = stale
-        ? `Showing stale scores${updated ? ` from ${updated}` : ''}. ${matchLoad.error ? failure : 'The provider has not returned a fresh update.'}`
+        ? `Showing stale scores${updated ? ` last checked ${updated} EAT` : ''}. ${matchLoad.error ? failure : 'The provider has not returned a fresh update.'}`
         : matchLoad.pending ? 'Loading matches…'
         : matchLoad.error ? failure
         : matchLoad.stale ? 'The provider has not returned a fresh update.'
-        : `Updated ${updated}`;
+        : updated ? `Last checked ${updated} EAT. Scores may be delayed.` : 'Update time unavailable. Scores may be delayed.';
+    if (changed.length && !matchLoad.pending) {
+        const latest = new Date(Math.max(...changed)).toLocaleString('en-GB', {
+            dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Nairobi'
+        });
+        status.textContent += ` Latest provider update ${latest} EAT.`;
+    }
     retry.hidden = !(matchLoad.error || matchLoad.stale);
     retry.disabled = matchLoad.pending;
     container.setAttribute('aria-busy', String(matchLoad.pending));
@@ -131,13 +127,11 @@ function loadMatches() {
             Object.entries(payload.dates || {}).map(([day, date]) => [date, day])
         );
         const automaticMatches = ['shalay', 'maanta', 'berri']
-            .flatMap(day => Array.isArray(payload.matchesData[day]) ? payload.matchesData[day] : [])
-            .map(match => applyKickoffStatus(match));
+            .flatMap(day => Array.isArray(payload.matchesData[day]) ? payload.matchesData[day] : []);
         const automaticIds = new Set(automaticMatches.map(match => String(match.id)));
-        const manualMatches = featuredMatches
+        const manualMatches = payload.provider === 'sportapi' ? [] : featuredMatches
             .filter(match => dateToDay[match.matchDate])
-            .filter(match => !automaticIds.has(String(match.id)))
-            .map(match => applyKickoffStatus(match));
+            .filter(match => !automaticIds.has(String(match.id)));
 
         const seen = new Set();
         [...automaticMatches, ...manualMatches].forEach(match => {
@@ -155,11 +149,18 @@ function loadMatches() {
         });
 
         matchLoad.pending = false;
-        matchLoad.receivedOn = fixtureDate.format();
+        matchLoad.receivedOn = payload.dates?.maanta || fixtureDate.format();
         matchLoad.stale = payload.stale === true;
         matchLoad.error = '';
-        if (Number.isFinite(payload.updatedAt)) matchLoad.updatedAt = new Date(payload.updatedAt);
-        else if (!matchLoad.stale) matchLoad.updatedAt = new Date();
+        matchLoad.updatedAt = Number.isFinite(payload.updatedAt) ? new Date(payload.updatedAt) : null;
+        clearTimeout(matchExpiryTimer);
+        if (Number.isFinite(payload.staleUntil)) {
+            matchExpiryTimer = setTimeout(() => {
+                Object.values(matchesData).forEach(matches => matches.splice(0));
+                matchLoad.stale = true;
+                window.dispatchEvent(new Event('matchesDataFailed'));
+            }, Math.max(0, payload.staleUntil - Date.now()));
+        }
         window.dispatchEvent(
             new CustomEvent('matchesDataUpdated', {
                 detail: payload

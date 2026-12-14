@@ -681,6 +681,16 @@
         .sidebar-widget:nth-child(2) { animation-delay: 0.6s; }
         .sidebar-widget:nth-child(3) { animation-delay: 0.7s; }
 
+        /* Avoid expanding the mobile viewport during the delayed sidebar entrance. */
+        @media (max-width: 768px) {
+            .sidebar-widget { animation-name: sidebarEnterMobile; }
+        }
+
+        @keyframes sidebarEnterMobile {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         @keyframes slideInRight {
             from {
                 opacity: 0;

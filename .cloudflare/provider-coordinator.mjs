@@ -41,7 +41,7 @@ export function unavailable(status, retryAt) {
 }
 
 export class ProviderCoordinator {
-    constructor(storage, { now, random, fetch, load, snapshotVersion, minuteBudget, dailyBudget, objectName }) {
+    constructor(storage, { now, random, fetch, load, snapshotVersion, minuteBudget, dailyBudget, monthlyBudget, objectName }) {
         this.storage = storage;
         this.kv = storage.kv;
         this.now = now;
@@ -51,6 +51,7 @@ export class ProviderCoordinator {
         this.snapshotVersion = snapshotVersion;
         this.minuteBudget = minuteBudget;
         this.dailyBudget = dailyBudget;
+        this.monthlyBudget = monthlyBudget;
         // Keep the existing default Football-Data.org attempt journal across upgrades.
         this.quotaPrefix = objectName === 'football-data' ? '' : 'quota:' + objectName + ':';
         this.pending = new Map();
@@ -87,6 +88,14 @@ export class ProviderCoordinator {
             const day = Math.floor(now / DAY);
             const daily = this.kv.get(dailyKey);
             const count = daily?.day === day ? daily.count : 0;
+            const monthlyKey = this.quotaPrefix + 'monthly-attempts';
+            const month = new Date(now).toISOString().slice(0, 7);
+            const monthly = this.monthlyBudget === undefined ? null : this.kv.get(monthlyKey);
+            const used = monthly?.month === month ? monthly.count : 0;
+            if (this.monthlyBudget !== undefined && used >= this.monthlyBudget) {
+                const date = new Date(now);
+                return unavailable(429, Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1));
+            }
             if (this.dailyBudget !== undefined && count >= this.dailyBudget) {
                 return unavailable(429, (day + 1) * DAY);
             }
@@ -99,6 +108,7 @@ export class ProviderCoordinator {
             this.kv.put(attemptsKey, starts);
             // Preserve the UTC daily journal even during releases with no configured daily cap.
             this.kv.put(dailyKey, { day, count: count + 1 });
+            if (this.monthlyBudget !== undefined) this.kv.put(monthlyKey, { month, count: used + 1 });
             if (fixtures) this.kv.put(fixtureKey, now);
             return null;
         });
