@@ -624,8 +624,8 @@
     <h3 class="widget-title"><i class="fa-solid fa-fire" aria-hidden="true"></i>Recommended Reading</h3>
     <ul class="trending-list"><li><a href="/articles/15">What Is Goal Difference in Football?</a></li>
 <li><a href="/articles/18">Premier League Relegation Explained</a></li>
-<li><a href="/articles/19">How European Qualification Works in the Premier League</a></li>
-<li><a href="/articles/12">How the Premier League Works: Complete Guide</a></li>
+<li><a href="/articles/19">Why eighth place gave Brighton a route into Europe</a></li>
+<li><a href="/articles/12">How to read the Premier League table when games played differ</a></li>
 <li><a href="/articles/14">Champions League Format Explained</a></li></ul>
 </div>
 <div class="sidebar-widget">
@@ -733,13 +733,11 @@ function clearStandingsSource() {
     document.getElementById("standingsSourceExplanation").textContent = "";
 }
 
-function displayStandingsSource(source, provider) {
+function displayStandingsSource(source) {
     let label = "Data source unavailable";
     let explanation = "This response does not identify whether the standings were supplied by the provider or calculated. Check the competition’s official table before relying on a position.";
     if (source === "official") {
-        label = "Provider data";
-        explanation = provider === "sportapi" ? "Synthetic SportAPI data for local testing. Updates may be delayed."
-            : "Supplied by football-data.org. Updates may be delayed.";
+        return clearStandingsSource();
     } else if (source === "calculated-from-finished-matches") {
         label = "Calculated from available results";
         explanation = "Positions are provisional. Available results may be incomplete, and calculations may not reflect points deductions or competition-specific ranking rules. Check the competition’s official table before relying on a position.";
@@ -961,14 +959,14 @@ async function loadStandings(showLoading = true) {
                 </tr>
             `;
         }).join("");
-        displayStandingsSource(payload.standingsSource, payload.provider);
+        displayStandingsSource(payload.standingsSource);
         hasStandings = true;
         standingsStale = payload.stale === true;
         retry.hidden = !standingsStale;
         const updated = Number.isFinite(payload.updatedAt) ? new Date(payload.updatedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Nairobi" }) + " EAT" : "";
         updateStatus.textContent = standingsStale
             ? `Showing stale standings${updated ? ` from ${updated}` : ""}. Fresh data is unavailable.`
-            : updated ? `Standings last checked ${updated}. Updates may be delayed.` : "Standings update time unavailable.";
+            : updated ? "" : "Standings update time unavailable.";
         clearTimeout(tableExpiryTimer);
         if (Number.isFinite(payload.staleUntil)) {
             tableExpiryTimer = setTimeout(() => {

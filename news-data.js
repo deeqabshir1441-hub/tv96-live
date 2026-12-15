@@ -92,13 +92,13 @@ const articles = [
     },
     {
         "id": 10,
-        "title": "Álvarez in August 2026: Atlético's Statement and the Reported Meeting",
-        "description": "A dated account of Atlético's Barcelona statement and the August 27 reports about Álvarez, separating confirmed positions from reported discussions.",
+        "title": "Why Atlético’s refusal to talk to Barcelona left the Arsenal question open",
+        "description": "What Atlético’s board decided about Barcelona and what Cadena SER and Sky Sports reported about Julián Álvarez and Arsenal on 27 August 2026.",
         "category": "Premier League",
         "articleType": "Sourced news summary and analysis",
         "author": "TV96 Live Editorial Team",
         "publishedAt": "2026-08-28T15:30:00+03:00",
-        "updatedAt": "2026-09-22",
+        "updatedAt": "2026-12-15",
         "image": "/images/articles/alvarez-meeting-report.webp",
         "imageAlt": "Illustration of an empty meeting room for the Alvarez meeting report - TV96 Live",
         "isPublished": true,
@@ -116,7 +116,7 @@ const articles = [
                 "url": "https://www.skysports.com/football/news/11095/13577751/julian-alvarez-transfer-news-atletico-madrid-wont-sell-striker-to-barcelona-with-arsenal-the-only-option"
             }
         ],
-        "wordCount": 324,
+        "wordCount": 354,
         "imageCredit": "AI-generated editorial illustration for TV96 Live",
         "section": "Archived Reports",
         "relatedIds": [
@@ -127,8 +127,8 @@ const articles = [
     },
     {
         "id": 12,
-        "title": "How the Premier League Works: Complete Guide",
-        "description": "Understand the Premier League's 20-team season, points, table, tiebreakers, title, relegation and European routes with worked examples.",
+        "title": "How to read the Premier League table when games played differ",
+        "description": "A team two points behind with a game in hand can take the lead in one match. Here’s how to work out what each result would change and when goal difference matters.",
         "category": "Premier League",
         "section": "Football Guides",
         "relatedIds": [
@@ -155,15 +155,15 @@ const articles = [
             }
         ],
         "isPublished": true,
-        "wordCount": 881,
+        "wordCount": 510,
         "imageAlt": "A football beside a rising staircase and a corner flag on a violet pitch",
         "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
-        "updatedAt": "2026-09-22"
+        "updatedAt": "2026-12-15"
     },
     {
         "id": 13,
-        "title": "How Champions League Qualification Works",
-        "description": "Separate domestic league places, qualifying rounds, European Performance Spots and title-holder routes into the Champions League.",
+        "title": "How Liverpool and Real Betis reached the Champions League from fifth",
+        "description": "Both clubs entered the 2026/27 league phase directly. The decisive results included matches played by other clubs from their countries.",
         "category": "Champions League",
         "section": "Football Guides",
         "relatedIds": [
@@ -193,10 +193,10 @@ const articles = [
             }
         ],
         "isPublished": true,
-        "wordCount": 823,
+        "wordCount": 545,
         "imageAlt": "Four qualifying paths converge towards a football under stadium lights",
         "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
-        "updatedAt": "2026-09-22"
+        "updatedAt": "2026-12-15"
     },
     {
         "id": 14,
@@ -370,8 +370,8 @@ const articles = [
     },
     {
         "id": 19,
-        "title": "How European Qualification Works in the Premier League",
-        "description": "Follow England's European places through league finishes, domestic cups, additional performance spots and overlapping title-holder routes.",
+        "title": "Why eighth place gave Brighton a route into Europe",
+        "description": "In 2025/26, Liverpool, Bournemouth, Sunderland and Brighton finished in consecutive positions. Their European places came from four different routes.",
         "category": "Premier League",
         "section": "Football Guides",
         "relatedIds": [
@@ -399,13 +399,17 @@ const articles = [
             {
                 "name": "UEFA 2026/27: Annex A - access list",
                 "url": "https://documents.uefa.com/r/Regulations-of-the-UEFA-Champions-League-2026/27/Annex-A-Access-List-for-the-2026/27-UEFA-Club-Competitions-Online?contentId=aLaDNKItLtBltlOvVMG_jw"
+            },
+            {
+                "name": "Premier League: competition explained",
+                "url": "https://www.premierleague.com/en/premier-league-explained"
             }
         ],
         "isPublished": true,
-        "wordCount": 904,
+        "wordCount": 604,
         "imageAlt": "Three diverging routes cross a green football pitch towards separate flags",
         "imageCredit": "Original TV96 Live vector illustration, created with AI-assisted code",
-        "updatedAt": "2026-09-22"
+        "updatedAt": "2026-12-15"
     },
     {
         "id": 21,
@@ -622,7 +626,7 @@ function getRelatedArticles(article, limit = 3) {
 
 function getFeaturedArticles(limit = 4) {
     const published = getPublishedArticles();
-    return [32, 12, 14, 16, 23].map(id => published.find(article => article.id === id)).filter(Boolean).slice(0, limit);
+    return [13, 14, 24].map(id => published.find(article => article.id === id)).filter(Boolean).slice(0, limit);
 }
 
 function escapeArticleText(value) {
@@ -665,7 +669,8 @@ function renderNewsCard(a) {
 }
 
 function getHomeArticles(limit = 4) {
-    return getPublishedArticles().filter(article => new Date(article.publishedAt).getTime() <= Date.now()).sort((a,b) => new Date(b.publishedAt) - new Date(a.publishedAt) || b.id - a.id).slice(0, limit);
+    const published = getPublishedArticles().filter(article => new Date(article.publishedAt).getTime() <= Date.now());
+    return [12, 19, 16, 23].map(id => published.find(article => article.id === id)).filter(Boolean).slice(0, limit);
 }
 
 function renderHomeStory(article, featured = false) {

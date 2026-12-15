@@ -347,3 +347,25 @@
         white-space: nowrap;
     }
 }
+.article-content .guide-table {
+    overflow-x: auto;
+    margin: 1.25rem 0;
+}
+
+.guide-table table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.guide-table :is(th, td) {
+    padding: 0.65rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.guide-table th {
+    background: rgba(148, 163, 184, 0.12);
+}

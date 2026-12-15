@@ -89,27 +89,40 @@
        </div>
        <div class="home-news-layout" id="news-container"><!-- BEGIN STATIC HOME -->
             <article class="home-story home-news-featured">
-                <a class="home-story-link" href="/articles/32">
+                <a class="home-story-link" href="/articles/12">
                     <div class="home-story-image">
-                        <img src="/images/articles/academy-training.webp" alt="An empty youth academy training pitch with a small goal, practice cones and a football" loading="eager" decoding="async">
+                        <img src="/images/articles/league-ladder.webp" alt="A football beside a rising staircase and a corner flag on a violet pitch" loading="eager" decoding="async">
                     </div>
                     <div class="home-story-info">
-                        <span class="home-story-category">Manchester United / Archived Reports</span>
-                        <h3>JJ Gabriel’s Manchester United exit request: What BBC Sport reported on 15 September 2026</h3>
-                        <div class="home-story-meta"><time datetime="2026-09-15T20:00:00+03:00">15 Sept 2026</time><span>2 min read</span></div>
-                        <p>On 15 September 2026, BBC Sport reported that JJ Gabriel had asked to cancel his Manchester United registration. The archive explains what the Sabah matches and UEFA squad rules establish.</p><span class="home-story-read">Read full story <span aria-hidden="true">&rarr;</span></span>
+                        <span class="home-story-category">Premier League</span>
+                        <h3>How to read the Premier League table when games played differ</h3>
+                        <div class="home-story-meta"><time datetime="2026-09-05T12:00:00+03:00">5 Sept 2026</time><span>3 min read</span></div>
+                        <p>A team two points behind with a game in hand can take the lead in one match. Here’s how to work out what each result would change and when goal difference matters.</p><span class="home-story-read">Read full story <span aria-hidden="true">&rarr;</span></span>
                     </div>
                 </a>
             </article><div class="home-news-list">
             <article class="home-story home-news-compact">
-                <a class="home-story-link" href="/articles/24">
+                <a class="home-story-link" href="/articles/19">
                     <div class="home-story-image">
-                        <img src="/images/articles/ligue-1-guide.webp" alt="Ligue 1 guide - TV96 Live" loading="lazy" decoding="async">
+                        <img src="/images/articles/european-places.webp" alt="Three diverging routes cross a green football pitch towards separate flags" loading="lazy" decoding="async">
                     </div>
                     <div class="home-story-info">
-                        <span class="home-story-category">Ligue 1</span>
-                        <h3>Ligue 1 Guide</h3>
-                        <div class="home-story-meta"><time datetime="2026-09-05T12:00:00+03:00">5 Sept 2026</time><span>6 min read</span></div>
+                        <span class="home-story-category">Premier League</span>
+                        <h3>Why eighth place gave Brighton a route into Europe</h3>
+                        <div class="home-story-meta"><time datetime="2026-09-05T12:00:00+03:00">5 Sept 2026</time><span>3 min read</span></div>
+
+                    </div>
+                </a>
+            </article>
+            <article class="home-story home-news-compact">
+                <a class="home-story-link" href="/articles/16">
+                    <div class="home-story-image">
+                        <img src="/images/articles/expected-goals-xg.webp" alt="What is expected goals (xG)? - TV96 Live" loading="lazy" decoding="async">
+                    </div>
+                    <div class="home-story-info">
+                        <span class="home-story-category">Football Guides</span>
+                        <h3>What Is Expected Goals (xG)?</h3>
+                        <div class="home-story-meta"><time datetime="2026-09-05T12:00:00+03:00">5 Sept 2026</time><span>4 min read</span></div>
 
                     </div>
                 </a>
@@ -123,19 +136,6 @@
                         <span class="home-story-category">Bundesliga</span>
                         <h3>Bundesliga Guide</h3>
                         <div class="home-story-meta"><time datetime="2026-09-05T12:00:00+03:00">5 Sept 2026</time><span>5 min read</span></div>
-
-                    </div>
-                </a>
-            </article>
-            <article class="home-story home-news-compact">
-                <a class="home-story-link" href="/articles/22">
-                    <div class="home-story-image">
-                        <img src="/images/articles/playoff.webp" alt="Two opposing arrows meet above a football on the centre spot" loading="lazy" decoding="async">
-                    </div>
-                    <div class="home-story-info">
-                        <span class="home-story-category">Serie A</span>
-                        <h3>Serie A Guide</h3>
-                        <div class="home-story-meta"><time datetime="2026-09-05T12:00:00+03:00">5 Sept 2026</time><span>6 min read</span></div>
 
                     </div>
                 </a>
@@ -153,7 +153,7 @@
         </div>
 <template data-live-football>
         <div class="matches-section-heading">
-         <div><h2 id="matches-heading">Today&rsquo;s Matches</h2><p>Live scores and upcoming fixtures</p><p>Match lists need JavaScript and an available data feed. If they do not load, read the <a href="/news">News &amp; Guides library</a> or check the competition’s official fixtures.</p></div>
+         <div><h2 id="matches-heading">Today&rsquo;s Matches</h2><p>Live scores and upcoming fixtures</p></div>
          <div class="matches-heading-status"><span id="live-count" hidden>0 Live</span><span id="matches-updated" aria-live="polite">Updating scores...</span></div>
         </div>
        <div class="nav-tabs" role="group" aria-label="Match day"><button class="nav-item tab-btn" data-day="shalay" aria-pressed="false">Yesterday</button> <button class="nav-item tab-btn active" data-day="maanta" aria-pressed="true">Today</button> <button class="nav-item tab-btn" data-day="berri" aria-pressed="false">Tomorrow</button>
@@ -161,7 +161,7 @@
        <div id="matches-container" aria-busy="true">
         <div class="matches-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
        </div>
-       <button type="button" class="btn-primary data-retry" id="retry-matches" hidden>Retry fixtures</button><p>Football data provided by the Football-Data.org API</p><p>Official fixtures: <a href="https://www.premierleague.com/en/fixtures">Premier League</a> · <a href="https://www.uefa.com/uefachampionsleague/fixtures-results/">UEFA Champions League</a></p>
+       <button type="button" class="btn-primary data-retry" id="retry-matches" hidden>Retry fixtures</button><p>Football data provided by the Football-Data.org API</p>
 </template>
       </div>
      </section>

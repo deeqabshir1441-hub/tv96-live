@@ -262,10 +262,23 @@ body.light-mode .main-footer {
 
     .main-header .nav-menu .social-icons {
         display: flex;
+        flex: none;
+        width: 100%;
+        height: auto;
+        margin: 0;
+        padding: 8px 0;
+        border: 0;
+        background: transparent;
+        gap: 12px;
+        align-items: center;
         justify-content: center;
     }
 
-    .main-header .nav-menu .social-icons a {
+    .main-header #navMenu .social-icons a {
+        box-sizing: border-box;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
         padding: 0;
         display: inline-flex;
         align-items: center;
@@ -273,6 +286,14 @@ body.light-mode .main-footer {
     }
 
     .main-header .nav-menu .social-icons a::after { display: none; }
+
+    .main-header #navMenu .social-icons :is(svg, i) {
+        width: 22px;
+        height: 22px;
+        font-size: 22px;
+        line-height: 22px;
+        text-align: center;
+    }
 
     button.menu-icon,
     .theme-toggle {

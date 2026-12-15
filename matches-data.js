@@ -87,7 +87,7 @@ function renderMatchLoadState(container, matches, day) {
         : matchLoad.pending ? 'Loading matches…'
         : matchLoad.error ? failure
         : matchLoad.stale ? 'The provider has not returned a fresh update.'
-        : updated ? `Last checked ${updated} EAT. Scores may be delayed.` : 'Update time unavailable. Scores may be delayed.';
+        : updated ? `Last checked ${updated} EAT` : 'Update time unavailable.';
     if (changed.length && !matchLoad.pending) {
         const latest = new Date(Math.max(...changed)).toLocaleString('en-GB', {
             dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Nairobi'

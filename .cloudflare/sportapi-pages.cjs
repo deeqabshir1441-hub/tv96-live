@@ -25,16 +25,15 @@ module.exports = function prepareDataPage(file, source) {
         })
         .replace(/<div class="sidebar-widget social-promo">[\s\S]*?<\/div>/g, '')
         .replace(/<p class="maintenance-note">Fixtures,[^\n]*?<\/p>/g, '')
-        .replace(/<p>Fixtures, live scores and league tables are paused[^\n]*?<\/p>/g, '')
+        // Only the maintenance build needs the fallback competition directories.
+        .replace(/<(div|section) class="maintenance-note">(?=<h2>Official competition sites|<h1>[^<]*<\/h1><p>Fixtures, live scores and league tables are paused)[^\n]*?<\/\1>/g,
+            file === 'matches.html' ? '<div class="maintenance-note"><h1>Football fixtures</h1></div>' : '')
         .replace(/Live football data is paused for maintenance\./g, 'Scores may be delayed.')
         .replace(/ during planned maintenance/g, '')
-        .replace(/<p>Football data provided by the Football-Data\.org API<\/p>/gi,
-            '<p>Scores and tables can be delayed. Check the last update time.</p>')
+        .replace(/<p>Football data provided by the Football-Data\.org API<\/p>/gi, '')
         .replace(/<script src="news-data\.js"><\/script>/g, '')
         .replace(/    function updateNews\(\) \{[\s\S]*?\n    \}/, '')
-        .replace(/^\s*updateNews\(\);/m, '')
-        .replace(/explanation = provider === "sportapi" \? [^\n]+\n\s*: "Supplied by football-data\.org\.[^"]*";/,
-            'explanation = "Provider standings may be delayed.";');
+        .replace(/^\s*updateNews\(\);/m, '');
     assert.equal(templates, 2, file);
     assert(!/football-data\.org|synthetic sportapi|renderHomeFeatured|news-data\.js|api-sports\.io|flagcdn\.com|youtube\.com|facebook\.com|tiktok\.com|watch-live|streams\.js|match-ids|\.m3u8|<iframe|<video|<embed|free-highlights/i.test(withoutProfiles(html)),
         'Unexpected provider, social or media reference in ' + file);
