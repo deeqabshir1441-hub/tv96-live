@@ -60,7 +60,8 @@ async function serveData(request, url, env, ctx, platform) {
     const started = platform.now();
     const day = isMatches ? fixtureDay(started) : '';
     const cacheKey = new URL(url.pathname, url.origin);
-    cacheKey.searchParams.set('tv96-cache-v3', settings.snapshotVersion + ':' + (day || resource));
+    // Pre-expansion fixture aggregates omit cups even if they are still within TTL.
+    cacheKey.searchParams.set(isMatches ? 'tv96-fixtures-v4' : 'tv96-cache-v3', settings.snapshotVersion + ':' + (day || resource));
     const entry = await platform.cache.match(cacheKey.href).catch(() => undefined);
     const now = platform.now();
     if (!day || day === fixtureDay(now)) {

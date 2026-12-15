@@ -444,7 +444,7 @@ test('cup expansion uses only date slices, scopes domestic teams and keeps stand
     assert(h.calls.every(c=>c.path.startsWith('/fixtures/date/')));
 });
 
-test('cup expansion replaces old filtered snapshots on normal expiry before resuming conditional requests',async t=>{
+test('cup cache migration refreshes only incompatible slices immediately and resumes conditional requests',async t=>{
     const h=harness(t);
     await h.lab.get('matches');
     const key=h.lab.snapshotVersion+'/fixtures/date/2026-12-14';
@@ -453,10 +453,8 @@ test('cup expansion replaces old filtered snapshots on normal expiry before resu
     h.store.kv.put(key,prior);
     const cup=fixture(19129599,{league_id:25,home_id:324,status:'LIVE'});
     h.state.reply=path=>dates([cup],path);
-    await h.lab.get('matches');
-    assert.equal(h.calls.length,4);
-    h.state.now+=60*minute;
     const result=await h.lab.get('matches');
+    await h.lab.get('matches');
     assert.equal(result.data.matchesData.maanta[0].league,'EFL Cup');
     assert.equal(h.calls.length,5);
     assert.equal(h.calls.at(-1).init.headers['If-None-Match'],undefined);

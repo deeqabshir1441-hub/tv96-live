@@ -172,7 +172,7 @@ export class SportApiCoordinator extends ProviderCoordinator {
         const prior = this.kv.get(key);
         const now = this.now();
         const saved = prior?.snapshot;
-        if (saved) {
+        if (saved && (!date || saved.coverage === fixtureCoverage)) {
             const ttl = deadlines(date, saved.data, saved.checked, now);
             if (ttl.freshUntil > now) return { ...saved, ...ttl };
         }

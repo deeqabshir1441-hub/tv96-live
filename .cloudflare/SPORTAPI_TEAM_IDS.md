@@ -45,4 +45,4 @@ Both European competitions retain all matches. Within each match status group, t
 - Germany includes Bayer Leverkusen 9, Freiburg 121 and Hoffenheim 13.
 - France includes Marseille 59, Lyon 195, Monaco 63 and Rennes 298.
 
-Review season-specific mappings each season. These IDs are fixture filters and ordering metadata only. They do not register any new standings routes. Existing normalized date entries may stay visible until their normal refresh. The first refresh of each old entry skips its old ETag so a 304 cannot preserve pre-expansion exclusions.
+Review season-specific mappings each season. These IDs are fixture filters and ordering metadata only. They do not register any new standings routes. The expanded fixture feed uses a new edge cache key. Each older date entry refreshes on first demand without its old ETag so a 304 cannot preserve pre-expansion exclusions. Valid cup snapshots, standings and quota records remain in place.
