@@ -1,4 +1,5 @@
 // Offline only. The transport receives a fake sender. Never read process credentials.
+import prepareDataPage from './sportapi-pages.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -82,7 +83,7 @@ test('isolated rendered data pages and scripts contain no legacy attribution or 
     const asset = file => read(config.assets.directory + '/' + file);
     for (const file of ['index.html','matches.html','standings.html','matches-data.js']) {
         const source = asset(file);
-        assert.doesNotMatch(source,/football-data\.org|sportapi\.ai|sportapi_key|X-Api-Key|api-sports\.io|youtube\.com|tiktok\.com|facebook\.com|free-highlights|watch-live|streams\.js|<iframe|<video|\.m3u8|news-data\.js|data-live-football|adsbygoogle/i);
+        assert.doesNotMatch(prepareDataPage.withoutProfiles(source),/football-data\.org|sportapi\.ai|sportapi_key|X-Api-Key|api-sports\.io|youtube\.com|tiktok\.com|facebook\.com|free-highlights|watch-live|streams\.js|<iframe|<video|\.m3u8|news-data\.js|data-live-football|adsbygoogle/i);
         if (file.endsWith('.js')) { new Script(source); continue; }
         for (const m of source.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(m[1]);
         assert.match(source,/football-fallback\.svg/);

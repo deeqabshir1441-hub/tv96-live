@@ -37,6 +37,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const navMenu = document.getElementById('navMenu');
     if (!menuToggle || !navMenu || menuToggle.dataset.menuReady === 'true') return;
 
+    // Move the same links into the existing mobile menu, never clone them.
+    const socials = document.querySelector('.main-header .social-icons');
+    if (socials) {
+        const desktopHome = socials.parentElement;
+        const mobile = window.matchMedia('(max-width: 768px)');
+        const placeSocials = () => {
+            if (mobile.matches) navMenu.append(socials);
+            else desktopHome.prepend(socials);
+        };
+        mobile.addEventListener('change', placeSocials);
+        placeSocials();
+    }
+
     const standings = navMenu.querySelector('.standings-nav');
     const closeStandings = () => {
         if (standings?.open) standings.open = false;

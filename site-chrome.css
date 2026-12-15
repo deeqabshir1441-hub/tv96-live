@@ -260,6 +260,20 @@ body.light-mode .main-footer {
         display: none;
     }
 
+    .main-header .nav-menu .social-icons {
+        display: flex;
+        justify-content: center;
+    }
+
+    .main-header .nav-menu .social-icons a {
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .main-header .nav-menu .social-icons a::after { display: none; }
+
     button.menu-icon,
     .theme-toggle {
         display: inline-flex;
