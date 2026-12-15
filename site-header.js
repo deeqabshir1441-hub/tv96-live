@@ -24,8 +24,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const navMenu = document.getElementById('navMenu');
     if (!menuToggle || !navMenu || menuToggle.dataset.menuReady === 'true') return;
 
+    const standings = navMenu.querySelector('.standings-nav');
+    const closeStandings = () => {
+        if (standings?.open) standings.open = false;
+    };
+    standings?.addEventListener('focusout', event => {
+        if (event.relatedTarget && !standings.contains(event.relatedTarget)) closeStandings();
+    });
+    window.addEventListener('pageshow', closeStandings);
+
     menuToggle.dataset.menuReady = 'true';
     const setMenuState = open => {
+        if (!open) closeStandings();
         navMenu.classList.toggle('active', open);
         menuToggle.setAttribute('aria-expanded', String(open));
         menuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
@@ -40,10 +50,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     navMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenuState(false)));
     document.addEventListener('click', event => {
+        if (!standings?.contains(event.target)) closeStandings();
         if (navMenu.classList.contains('active') && !navMenu.contains(event.target)) setMenuState(false);
     });
     document.addEventListener('keydown', event => {
-        if (event.key !== 'Escape' || menuToggle.getAttribute('aria-expanded') !== 'true') return;
+        if (event.key !== 'Escape') return;
+        if (standings?.open) {
+            closeStandings();
+            standings.querySelector('summary').focus();
+            return;
+        }
+        if (menuToggle.getAttribute('aria-expanded') !== 'true') return;
         const focusInsideMenu = navMenu.contains(document.activeElement);
         setMenuState(false);
         if (focusInsideMenu) menuToggle.focus();

@@ -24,7 +24,9 @@ for (const [file, active] of pages) {
     const currentFooter = html.match(/<footer class="main-footer">[\s\S]*?<\/footer>/);
     assert(currentHeader && currentFooter, `Missing site chrome: ${file}`);
     let expectedHeader = header.replace('class="nav-link active" aria-current="page"', 'class="nav-link"');
-    if (active) {
+    if (active === '/standings') {
+        expectedHeader = expectedHeader.replace('<summary class="nav-link">', '<summary class="nav-link active">');
+    } else if (active) {
         const target = `<a href="${active}" class="nav-link">`;
         const current = file === '.editorial/article-template.html' ? 'location' : 'page';
         assert(expectedHeader.includes(target), `Unknown active link: ${file}`);

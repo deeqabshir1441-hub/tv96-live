@@ -18,8 +18,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="/privacy-style.css?v=1.0">
     <link rel="stylesheet" href="/style.css">
-    <link rel="stylesheet" href="/site-chrome.css?v=1">
-    <script defer src="/site-header.js"></script>
+    <link rel="stylesheet" href="/site-chrome.css?v=2">
+    <script defer src="/site-header.js?v=2"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
 </head>
 <body class="terms-page">
@@ -33,7 +33,17 @@
             <nav class="nav-menu" id="navMenu" aria-label="Main navigation">
             <a href="/" class="nav-link">Home</a>
             <a href="/matches" class="nav-link">Fixtures</a>
-            <a href="/standings" class="nav-link">Standings</a>
+            <details class="standings-nav">
+                <summary class="nav-link">Standings</summary>
+                <div class="standings-options">
+                    <a href="/standings?league=PL"><span aria-hidden="true">PL</span>Premier League</a>
+                    <a href="/standings?league=PD"><span aria-hidden="true">PD</span>La Liga</a>
+                    <a href="/standings?league=SA"><span aria-hidden="true">SA</span>Serie A</a>
+                    <a href="/standings?league=BL1"><span aria-hidden="true">BL1</span>Bundesliga</a>
+                    <a href="/standings?league=FL1"><span aria-hidden="true">FL1</span>Ligue 1</a>
+                    <a href="/standings?league=CL"><span aria-hidden="true">CL</span>Champions League</a>
+                </div>
+            </details>
             <a href="/news" class="nav-link">News</a>
             <a href="/about" class="nav-link">About</a>
             </nav>
