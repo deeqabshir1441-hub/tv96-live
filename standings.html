@@ -10,7 +10,7 @@
     <title>TV96 Live - League Standings</title>
 
     <meta name="google-adsense-account" content="ca-pub-9924964891667864">
-    <meta name="description" content="Learn how to read a league table and find official standings during planned maintenance.">
+    <meta name="description" content="Learn how to read a league table and find official standings.">
     <meta property="og:url" content="https://www.tv96live.org/standings">
     <link rel="canonical" href="https://www.tv96live.org/standings">
 
@@ -18,7 +18,7 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=5">
     <link rel="stylesheet" href="site-chrome.css?v=4">
     <script defer src="site-header.js?v=4"></script>
 
@@ -620,17 +620,18 @@
         </section>
     </main>
 
-        <aside class="content-sidebar standings-sidebar">
-            <!-- From the archive Widget -->
-            <div class="sidebar-widget">
-                <h3 class="widget-title" style="font-size: 16px; font-weight: 800; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 2px solid var(--primary-green);">
-                    <i class="fa-solid fa-fire"></i> Trending News
-                </h3>
-                <ul class="trending-list" id="trending-list" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;"></ul>
-            </div>
-
-            <div class="sidebar-widget maintenance-note"><h3 class="widget-title">Beyond the table</h3><p><a href="/articles/16">What expected goals tell you about performance</a></p></div>
-        </aside>
+        <aside class="content-sidebar standings-sidebar reading-sidebar" aria-label="More football coverage"><!-- BEGIN STATIC SIDEBAR --><div class="sidebar-widget">
+    <h3 class="widget-title"><i class="fa-solid fa-fire" aria-hidden="true"></i>Recommended Reading</h3>
+    <ul class="trending-list"><li><a href="/articles/15">What Is Goal Difference in Football?</a></li>
+<li><a href="/articles/18">Premier League Relegation Explained</a></li>
+<li><a href="/articles/19">How European Qualification Works in the Premier League</a></li>
+<li><a href="/articles/12">How the Premier League Works: Complete Guide</a></li>
+<li><a href="/articles/14">Champions League Format Explained</a></li></ul>
+</div>
+<div class="sidebar-widget">
+    <h3 class="widget-title"><i class="fa-solid fa-chart-line" aria-hidden="true"></i>Beyond the table</h3>
+    <p><a href="/articles/16">What expected goals tell you about performance</a></p>
+</div><!-- END STATIC SIDEBAR --></aside>
     </div>
 
     <footer class="main-footer">
@@ -1008,23 +1009,7 @@ document.addEventListener("visibilitychange", scheduleStandings);
 </script>
 </template>
 
-<script src="news-data.js"></script>
-<script>
-    const trendingList = document.getElementById('trending-list');
-    if (trendingList && typeof articles !== 'undefined') {
-        trendingList.innerHTML = getPublishedArticles()
-            .sort((a, b) => b.id - a.id)
-            .slice(0, 5)
-            .map(article => `
-                <li>
-                    <a href="/articles/${article.id}" style="display:block; padding:10px 12px; background:rgba(255,255,255,0.04); border-radius:8px; text-decoration:none; color:var(--text-secondary); font-size:13px; font-weight:600;">
-                        ${article.title}
-                    </a>
-                </li>`)
-            .join('');
-    }
 
-</script>
 
 </body>
 </html>

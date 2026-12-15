@@ -54,6 +54,31 @@ function output(file, text) {
 const published = model.getPublishedArticles();
 assert.equal(new Set(published.map(a => a.id)).size, published.length);
 const escape = model.escapeArticleText;
+
+// Render recommendations even when the live package omits news-data.js.
+function readingCards(article, standings = false) {
+    const exclude = new Set(article ? [article.id, ...model.getRelatedArticles(article).map(a => a.id)] : []);
+    const beyond = standings && published.find(a => a.id === 16);
+    if (beyond) exclude.add(beyond.id);
+    const preferred = standings ? [15, 18, 19, 12, 14] : [9, 17, 16, 21, 23];
+    const candidates = article ? model.getRelatedArticles(article, published.length) : published;
+    const contextual = article ? candidates.filter(a => a.category === article.category ||
+        (article.section && a.section === article.section)).map(a => a.id) : [];
+    const picks = [...new Set([...contextual, ...preferred, ...candidates.map(a => a.id)])]
+        .filter(id => !exclude.has(id)).map(id => published.find(a => a.id === id)).filter(Boolean).slice(0, 5);
+    assert(picks.length >= 4, 'Too few published recommendations');
+    const links = picks.map(a => `<li><a href="/articles/${a.id}">${escape(a.title)}</a></li>`).join('\n');
+    const card = (title, icon, body) => `<div class="sidebar-widget">
+    <h3 class="widget-title"><i class="fa-solid fa-${icon}" aria-hidden="true"></i>${title}</h3>
+    ${body}
+</div>`;
+    const reading = card('Recommended Reading', 'fire', `<ul class="trending-list">${links}</ul>`);
+    const follow = card('Following a competition', 'futbol',
+        '<p>Follow football fixtures and live scores across 14 competitions, and explore standings from six major leagues.</p>\n    <p><a href="/matches">Matches</a> &middot; <a href="/standings">Standings</a></p>');
+    const extra = beyond ? card('Beyond the table', 'chart-line',
+        '<p><a href="/articles/16">What expected goals tell you about performance</a></p>') : '';
+    return [reading, standings ? extra : follow].filter(Boolean).join('\n');
+}
 const template = read('.editorial/article-template.html');
 const imageManifest = JSON.parse(read('.editorial/optimized-images.json'));
 const deliveryImage = article => article.image === '/editorial-fallback.png' ? article.image : article.image ? article.image.replace(/\.png$/i, '.webp') : '';
@@ -103,6 +128,7 @@ for (const article of published) {
         IMAGE: delivered ? `<img class="article-main-image" src="${escape(delivered)}" alt="${escape(article.imageAlt || article.title)}" decoding="async">\n        ` : '',
         BODY: model.articleContent[article.id],
         SOURCES: (article.sources || []).map(source => `<a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer">${escape(source.name)}</a>`).join('; '),
+        SIDEBAR: readingCards(article),
         RELATED: model.getRelatedArticles(article).map(model.renderArticleSummary).join('\n')
     };
     output(`articles/${article.id}.html`, template.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n' + marker).replace(/\{\{([A-Z]+)\}\}/g, (_, key) => {
@@ -119,12 +145,16 @@ for (const name of fs.readdirSync(path.join(root, 'articles'))) {
 }
 output('news-data.js', '// Generated published-only metadata. Edit .editorial/news-data.js and regenerate.\nconst articles = ' + JSON.stringify(published.map(({ imageCandidate, imageReviewRequired, sourceReviewRequired, imageType, rightsStatus, brandingReview, ...publicRecord }) => ({ ...publicRecord, image: deliveryImage(publicRecord) })), null, 4) + ';\n\n' + model.helpers.map(name => model[name].toString()).join('\n\n') + '\n');
 let news = read('news.html');
-for (const [name, value] of Object.entries({ FEATURED: model.getFeaturedArticles(3).map(model.renderArticleSummary).join('\n'), NEWS: [...published].sort((a,b) => new Date(b.publishedAt) - new Date(a.publishedAt) || b.id - a.id).map(a => model.renderNewsCard({ ...a, image: deliveryImage(a) })).join('\n'), COUNT: `${published.length} articles · All` })) {
+for (const [name, value] of Object.entries({ SIDEBAR: readingCards(), FEATURED: model.getFeaturedArticles(3).map(model.renderArticleSummary).join('\n'), NEWS: [...published].sort((a,b) => new Date(b.publishedAt) - new Date(a.publishedAt) || b.id - a.id).map(a => model.renderNewsCard({ ...a, image: deliveryImage(a) })).join('\n'), COUNT: `${published.length} articles · All` })) {
     const pattern = new RegExp(`(<!-- BEGIN STATIC ${name} -->)[\\s\\S]*?(<!-- END STATIC ${name} -->)`);
     assert(pattern.test(news), `Missing News marker: ${name}`);
     news = news.replace(pattern, (_, start, end) => start + value + end);
 }
 output('news.html', news);
+const standings = read('standings.html');
+const sidebarMarker = /(<!-- BEGIN STATIC SIDEBAR -->)[\s\S]*?(<!-- END STATIC SIDEBAR -->)/;
+assert(sidebarMarker.test(standings), 'Missing standings sidebar marker');
+output('standings.html', standings.replace(sidebarMarker, (_, start, end) => start + readingCards(null, true) + end));
 const home = read('index.html');
 const homeMarker = /(<!-- BEGIN STATIC HOME -->)[\s\S]*?(<!-- END STATIC HOME -->)/;
 assert(homeMarker.test(home), 'Missing homepage Featured marker');

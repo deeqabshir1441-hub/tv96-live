@@ -17,7 +17,7 @@
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#000000">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=5">
     <link rel="stylesheet" href="news-style.css?v=2">
     <link rel="stylesheet" href="site-chrome.css?v=4">
     <script defer src="site-header.js?v=4"></script>
@@ -349,18 +349,19 @@
                 </div>
             </section>
 
-            <aside class="news-sidebar">
-
-                <!-- Recommended Reading Widget -->
-                <div class="sidebar-widget">
-                    <h3 class="widget-title"><i class="fa-solid fa-fire"></i> Recommended Reading</h3>
-                    <ul class="trending-list" id="trending-list">
-                        <!-- Curated reading links are supplied by the shared Featured selection -->
-                    </ul>
-                </div>
-
-                <div class="sidebar-widget maintenance-note"><h3 class="widget-title">Following a competition</h3><p>Fixtures, live scores and league tables are paused for planned maintenance. Visit <a href="/matches">Matches</a> for official schedules or read our <a href="/articles/9">guide to European draws</a>.</p></div>
-            </aside>
+            <aside class="news-sidebar reading-sidebar" aria-label="More football coverage"><!-- BEGIN STATIC SIDEBAR --><div class="sidebar-widget">
+    <h3 class="widget-title"><i class="fa-solid fa-fire" aria-hidden="true"></i>Recommended Reading</h3>
+    <ul class="trending-list"><li><a href="/articles/9">Reading a European Draw: Opponents, Travel and Fixture Context</a></li>
+<li><a href="/articles/17">How VAR Works in Football</a></li>
+<li><a href="/articles/16">What Is Expected Goals (xG)?</a></li>
+<li><a href="/articles/21">La Liga Guide</a></li>
+<li><a href="/articles/23">Bundesliga Guide</a></li></ul>
+</div>
+<div class="sidebar-widget">
+    <h3 class="widget-title"><i class="fa-solid fa-futbol" aria-hidden="true"></i>Following a competition</h3>
+    <p>Follow football fixtures and live scores across 14 competitions, and explore standings from six major leagues.</p>
+    <p><a href="/matches">Matches</a> &middot; <a href="/standings">Standings</a></p>
+</div><!-- END STATIC SIDEBAR --></aside>
         </div>
     </main>
 
@@ -402,24 +403,6 @@
         // Basic script for mobile menu and theme toggle
         // Dummy data for news
         const newsContainer = document.getElementById('news-container');
-
-        // ===============================
-        // AUTOMATIC TRENDING NEWS
-        // ===============================
-        function displayTrendingNewsSidebar() {
-            const trendingList = document.getElementById("trending-list");
-            if (!trendingList) return;
-
-            const latestTrendingNews = getFeaturedArticles(5);
-
-            trendingList.innerHTML = latestTrendingNews.map(article => `
-            <li>
-                <a href="/articles/${article.id}">
-                    ${article.title}
-                </a>
-            </li>
-        `).join("");
-        }
 
         // ===============================
         // NEWS, LOAD MORE & CATEGORY FILTER
@@ -535,7 +518,6 @@
             // INITIAL DISPLAY
             // ===============================
 
-            displayTrendingNewsSidebar();
             displayArticles();
 
     </script>

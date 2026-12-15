@@ -4404,3 +4404,79 @@ body.light-mode.matches-list-page .match-link-wrapper[data-is-live="true"] .matc
         box-shadow: none;
     }
 }
+
+/* Shared editorial cards use the existing news widget styling. */
+.article-reading-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 850px) 300px;
+    gap: 24px;
+    max-width: 1214px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+.article-reading-layout > .article-content {
+    margin: 0;
+    min-width: 0;
+}
+aside.reading-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-self: start;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+aside.reading-sidebar > .sidebar-widget {
+    margin: 0;
+    padding: 20px;
+}
+.reading-sidebar .sidebar-widget .widget-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+.reading-sidebar .widget-title i,
+.reading-sidebar p a,
+.reading-sidebar .trending-list li a:hover { color: var(--primary-green); }
+body.light-mode .reading-sidebar p a,
+body.light-mode .reading-sidebar .trending-list li a:hover { color: #047857; }
+.reading-sidebar .trending-list,
+.reading-sidebar .trending-list li {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.reading-sidebar .trending-list li a {
+    display: block;
+    padding: 8px 0;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--text-secondary);
+}
+.reading-sidebar .sidebar-widget p,
+.reading-sidebar .trending-list li a {
+    line-height: 1.6;
+}
+.reading-sidebar .sidebar-widget p { margin: 0; color: var(--text-secondary); }
+.reading-sidebar .sidebar-widget p + p { margin-top: 12px; }
+@media (max-width: 1024px) {
+    .article-reading-layout {
+        display: block;
+        max-width: 850px;
+        margin: 0 auto 40px;
+        padding: 0;
+    }
+    .article-reading-layout > .article-content { margin: 40px auto; }
+    .article-reading-layout > .reading-sidebar { margin: 0 20px; }
+}
+@media (max-width: 768px) {
+    aside.reading-sidebar > .sidebar-widget { padding: 14px; }
+    .article-reading-layout > .reading-sidebar { margin: 0 12px; }
+}
