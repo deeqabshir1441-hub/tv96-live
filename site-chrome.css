@@ -60,16 +60,36 @@ body.light-mode .data-retry:focus-visible {
     gap: 8px;
 }
 
-.header-install-btn {
-    height: 34px;
-    margin-right: 10px;
-    padding: 6px 14px;
-    font-size: 12px;
+.footer-install-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-top: 18px;
+    padding: 10px 18px;
+    border: 1px solid #10b981;
+    border-radius: 10px;
+    background: #10b981;
+    color: #031c19;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
 }
+.footer-install-btn:hover { background: #34d399; }
+.footer-install-btn[hidden] { display: none; }
 
-.header-install-btn[hidden] {
-    display: none;
+.fixture-notice {
+    display: grid;
+    gap: 8px;
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
 }
+.fixture-notice strong { color: var(--text-primary); font-size: 16px; }
 
 .social-icons a,
 .theme-toggle {
@@ -236,8 +256,7 @@ body.light-mode .main-footer {
         gap: 7px;
     }
 
-    .social-icons,
-    .header-install-btn {
+    .social-icons {
         display: none;
     }
 

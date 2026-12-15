@@ -3,6 +3,8 @@ import { loadResource } from './providers/service.mjs';
 import { readBoundedJson, responseLimits } from './providers/validation.mjs';
 import { europeDate, sportApiAdapter, teamFilter, verifiedTeamIds } from './providers/sportapi.mjs';
 
+// A 304 can only reuse rows normalized with the same competition filters.
+const fixtureCoverage = 'cups-2026-27-v1';
 const minute = 60000;
 const hour = 60 * minute;
 const maxBytes = 512 * 1024;
@@ -109,13 +111,14 @@ export class SportApiCoordinator extends ProviderCoordinator {
 
     async refreshSlice(request, path, normalize, date, key, previous) {
         const prior = previous?.snapshot;
+        const validator = !date || prior?.coverage === fixtureCoverage ? prior?.etag : undefined;
         let response;
         try {
-            response = await request(path, prior?.etag ? { 'If-None-Match': prior.etag } : {});
+            response = await request(path, validator ? { 'If-None-Match': validator } : {});
             await this.checkLimits(response);
             let data;
             if (response.status === 304) {
-                if (!prior?.etag || (response.headers.has('etag') && response.headers.get('etag') !== prior.etag))
+                if (!validator || (response.headers.has('etag') && response.headers.get('etag') !== validator))
                     throw new Error('Unmatched validator');
                 data = prior.data;
             } else {
@@ -126,8 +129,9 @@ export class SportApiCoordinator extends ProviderCoordinator {
                 const limit = date ? responseLimits.fixtures : responseLimits.standings;
                 data = normalize(await readBoundedJson(response, limit.bytes));
             }
-            const etag = response.headers.get('etag') ?? (response.status === 304 ? prior.etag : null);
+            const etag = response.headers.get('etag') ?? (response.status === 304 ? validator : null);
             const snapshot = { checked: this.now(), data, etag: etag?.length <= 256 ? etag : null };
+            if (date) snapshot.coverage = fixtureCoverage;
             if (bytes(snapshot) > maxBytes) throw new Error('Oversized snapshot');
             this.storeSlice(key, { snapshot }, date);
             return { snapshot };

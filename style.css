@@ -3341,17 +3341,6 @@ body.light-mode.home-page .main-footer {
 }
 
 /* Small header refinements without changing the original visual character. */
-.home-page .header-install-btn {
-    height: 34px;
-    margin-right: 10px;
-    padding: 6px 14px;
-    font-size: 12px;
-}
-
-.home-page .header-install-btn[hidden] {
-    display: none;
-}
-
 .home-page button.theme-toggle {
     padding: 0;
     border: 0;
@@ -3383,12 +3372,6 @@ body.light-mode.home-page .main-footer {
 @media (max-width: 768px) {
     .home-page .league-scroller {
         padding-inline: 10px;
-    }
-}
-
-@media (max-width: 480px) {
-    .home-page .header-install-btn {
-        display: none;
     }
 }
 
@@ -4281,10 +4264,6 @@ body.light-mode.home-page .about-card {
     }
 
     .home-page .social-icons,
-    .home-page .header-install-btn {
-        display: none;
-    }
-
     .home-page .theme-toggle,
     .home-page button.menu-icon {
         width: 34px;

@@ -2,7 +2,23 @@
 import { count, signed, rows, responseLimits } from './validation.mjs';
 
 export const leagues = Object.freeze({ PL: 24, PD: 1, SA: 3, BL1: 2, FL1: 9, CL: 18 });
+// Fixture-only catalog. The standings transport and dropdown use leagues above.
+export const cups = Object.freeze({
+    FAC: { id: 58, name: 'FA Cup', domestic: 'PL' },
+    EFL: { id: 25, name: 'EFL Cup', domestic: 'PL' },
+    CDR: { id: 32, name: 'Copa del Rey', domestic: 'PD' },
+    CI: { id: 30, name: 'Coppa Italia', domestic: 'SA' },
+    DFB: { id: 31, name: 'DFB-Pokal', domestic: 'BL1' },
+    CDF: { id: 28, name: 'Coupe de France', domestic: 'FL1' },
+    UEL: { id: 22, name: 'UEFA Europa League' },
+    UECL: { id: 23, name: 'UEFA Conference League' }
+});
 const codes = new Map(Object.entries(leagues).map(([code, value]) => [value, code]));
+for (const [code, cup] of Object.entries(cups)) codes.set(cup.id, code);
+
+// SportAPI 2026/27 team IDs. See SPORTAPI_TEAM_IDS.md for the dated scope.
+const englishCupTeams = new Set([311, 322, 312, 324, 350, 313]);
+const otherEuropeanTeams = new Set([361, 370, 363, 342, 284, 119, 116, 127, 9, 121, 13, 59, 195, 63, 298]);
 const sizes = { PL: 20, PD: 20, SA: 20, BL1: 18, FL1: 18, CL: 36 };
 const icon = '/football-fallback.svg';
 const season = '2026/27';
@@ -40,7 +56,7 @@ function name(value) {
 // Explicit synthetic fixtures can replace the whole map. Missing slots stay closed.
 export function teamFilter(mapping = verifiedTeamIds) {
     const seen = new Set();
-    const teams = new Map();
+    const teams = new Map([['PL', englishCupTeams]]);
     const pending = [];
     const keys = new Set(Object.keys(mapping));
     for (const [code, clubs] of Object.entries(featuredTeams)) {
@@ -58,8 +74,15 @@ export function teamFilter(mapping = verifiedTeamIds) {
     requireValid(!keys.size);
     return {
         pending,
-        allows: (code, home, away) => code === 'PL' || code === 'CL' ||
-            Boolean(teams.get(code)?.has(home) || teams.get(code)?.has(away))
+        allows(code, home, away) {
+            if (code === 'PL' || code === 'CL' || code === 'UEL' || code === 'UECL') return true;
+            const eligible = teams.get(cups[code]?.domestic ?? code);
+            return Boolean(eligible?.has(home) || eligible?.has(away));
+        },
+        europeanPriority(home, away) {
+            if (englishCupTeams.has(home) || englishCupTeams.has(away) || seen.has(home) || seen.has(away)) return 0;
+            return otherEuropeanTeams.has(home) || otherEuropeanTeams.has(away) ? 1 : 2;
+        }
     };
 }
 
@@ -93,7 +116,10 @@ export function normalizeDate(body, date, filter) {
         if (!code || !filter.allows(code, f.home_id, f.away_id)) continue;
         const kickoff = utc(f.kickoff_utc);
         requireValid(europeDate(kickoff) === date && f.home_id !== f.away_id);
+        const cup = cups[code];
         fixtures.push({
+            ...(cup ? { featured: true, leagueName: cup.name } : {}),
+            ...(cup && !cup.domestic ? { cupPriority: filter.europeanPriority(f.home_id, f.away_id) } : {}),
             id: positive(f.id), code, kickoff, leagueLogo: icon,
             modified: f.updated_at == null ? 0 : utc(f.updated_at),
             state: states.get(f.status) ?? 'unknown',

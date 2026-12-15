@@ -61,6 +61,7 @@ function publicFixture(fixture, id, local) {
         home: fixture.home.name, away: fixture.away.name,
         homeScore: fixture.homeScore ?? null, awayScore: fixture.awayScore ?? null,
         league: competitionNames[fixture.code] || fixture.leagueName || fixture.code,
+        ...(fixture.cupPriority != null ? { cupPriority: fixture.cupPriority } : {}),
         competitionCode: fixture.code, status, statusClass, displayTime: local.time,
         matchDate: local.date, id, homeLogo: fixture.home.logo, awayLogo: fixture.away.logo,
         ...(fixture.modified ? { sourceUpdatedAt: fixture.modified } : {}),

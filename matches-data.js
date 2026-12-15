@@ -29,7 +29,7 @@ let matchesRequestInFlight = null;
 let matchPollTimer;
 let matchDue = 0;
 let matchRetryAt = 0;
-const matchLoad = { pending: true, updatedAt: null, receivedOn: '', stale: false, error: '' };
+const matchLoad = { pending: true, dates: null, incomplete: false, updatedAt: null, receivedOn: '', stale: false, error: '' };
 const fixtureDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi', dateStyle: 'short' });
 
 function matchPollingDelay() {
@@ -58,7 +58,18 @@ function displayMatches(day) {
         : match);
 }
 
-function renderMatchLoadState(container, matches) {
+function showFixtureNotice(container, heading, description) {
+    const notice = document.createElement('div');
+    notice.className = 'fixture-notice';
+    notice.setAttribute('role', 'status');
+    const title = document.createElement('strong');
+    title.textContent = heading;
+    notice.append(title, description);
+    container.replaceChildren(notice);
+    document.getElementById('live-count').hidden = true;
+}
+
+function renderMatchLoadState(container, matches, day) {
     const stale = matchLoad.stale && matches.length > 0;
     const status = document.getElementById('matches-updated');
     const retry = document.getElementById('retry-matches');
@@ -83,15 +94,27 @@ function renderMatchLoadState(container, matches) {
         });
         status.textContent += ` Latest provider update ${latest} EAT.`;
     }
-    retry.hidden = !(matchLoad.error || matchLoad.stale);
+    if (matchLoad.incomplete && !matchLoad.pending && !matchLoad.error) {
+        status.textContent += ' Some competitions are unavailable.';
+    }
+    retry.hidden = !(matchLoad.error || matchLoad.stale || matchLoad.incomplete);
     retry.disabled = matchLoad.pending;
     container.setAttribute('aria-busy', String(matchLoad.pending));
 
-    if (matches.length || (!matchLoad.pending && !matchLoad.error && !matchLoad.stale)) return false;
-    container.textContent = matchLoad.pending ? 'Loading matches…'
-        : matchLoad.error ? `${failure} Check official fixtures below or retry.`
-        : 'Fresh match data is unavailable. Check official fixtures below or retry.';
-    document.getElementById('live-count').hidden = true;
+    if (matches.length) return false;
+    if (matchLoad.pending) {
+        showFixtureNotice(container, 'Loading fixtures...', '');
+    } else if (matchLoad.error || matchLoad.stale || matchLoad.incomplete) {
+        showFixtureNotice(container, matchLoad.error ? failure : 'Fixture data is unavailable.',
+            'We cannot confirm the schedule for this day. Check the official competition sites or try again later.');
+    } else {
+        const date = new Date(matchLoad.dates[day] + 'T00:00:00+03:00');
+        const label = date.toLocaleDateString('en-GB', {
+            timeZone: 'Africa/Nairobi', weekday: 'short', day: 'numeric', month: 'short'
+        });
+        showFixtureNotice(container, 'No featured fixtures scheduled for ' + label + ' (EAT)',
+            'We show selected league and domestic cup matches, plus Champions League, Europa League and Conference League fixtures.');
+    }
     return true;
 }
 
@@ -122,15 +145,21 @@ function loadMatches() {
             );
         }
 
+        // Missing or malformed date metadata must not turn a failed feed into an empty schedule.
+        const dates = payload.dates;
+        const days = ['shalay', 'maanta', 'berri'];
+        if (!days.every((day, index) => {
+            const date = dates?.[day];
+            return /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+                Date.parse(date) === Date.parse(dates.maanta) + (index - 1) * 86400000;
+        })) throw new Error('Invalid fixture calendar');
+
         const nextMatchesData = { shalay: [], maanta: [], berri: [] };
-        const dateToDay = Object.fromEntries(
-            Object.entries(payload.dates || {}).map(([day, date]) => [date, day])
-        );
-        const automaticMatches = ['shalay', 'maanta', 'berri']
-            .flatMap(day => Array.isArray(payload.matchesData[day]) ? payload.matchesData[day] : []);
+        const dateToDay = new Map(days.map(day => [dates[day], day]));
+        const automaticMatches = days.flatMap(day => payload.matchesData[day]);
         const automaticIds = new Set(automaticMatches.map(match => String(match.id)));
         const manualMatches = payload.provider === 'sportapi' ? [] : featuredMatches
-            .filter(match => dateToDay[match.matchDate])
+            .filter(match => dateToDay.has(match.matchDate))
             .filter(match => !automaticIds.has(String(match.id)));
 
         const seen = new Set();
@@ -139,17 +168,20 @@ function loadMatches() {
             seen.add(String(match.id));
             // A match that crosses midnight remains in Today while live. Once
             // it finishes, it is grouped by its kickoff date (Yesterday).
-            const day = match.status === 'Live' ? 'maanta' : dateToDay[match.matchDate];
-            if (day) nextMatchesData[day].push(match);
+            const day = match.status === 'Live' ? 'maanta' : dateToDay.get(match.matchDate);
+            if (!day || !match.id) throw new Error('Invalid fixture date or ID');
+            nextMatchesData[day].push(match);
         });
 
-        ['shalay', 'maanta', 'berri'].forEach(day => {
+        days.forEach(day => {
             nextMatchesData[day].sort((a, b) => a.displayTime.localeCompare(b.displayTime));
             matchesData[day].splice(0, matchesData[day].length, ...nextMatchesData[day]);
         });
 
         matchLoad.pending = false;
-        matchLoad.receivedOn = payload.dates?.maanta || fixtureDate.format();
+        matchLoad.dates = dates;
+        matchLoad.receivedOn = dates.maanta;
+        matchLoad.incomplete = Boolean(payload.unavailableCompetitions?.length);
         matchLoad.stale = payload.stale === true;
         matchLoad.error = '';
         matchLoad.updatedAt = Number.isFinite(payload.updatedAt) ? new Date(payload.updatedAt) : null;

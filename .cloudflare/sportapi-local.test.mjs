@@ -401,3 +401,69 @@ test('synthetic frontend view for both match pages escapes text, preserves unkno
         assert.doesNotMatch(cards.innerHTML,/data-is-live="true"/);
     }
 });
+
+test('cup expansion uses only date slices, scopes domestic teams and keeps standings isolated', async t => {
+    const entries = [];
+    const expected = [];
+    const countries = [
+        [58, 'FAC', [311,322,312,324,350,313]], [25, 'EFL', [311,322,312,324,350,313]],
+        [32, 'CDR', [114,120,5]], [30, 'CI', [26,135,23,130,133]],
+        [31, 'DFB', [16,12]], [28, 'CDF', [196]]
+    ];
+    for (const [league_id, code, teams] of countries) {
+        for (const team of teams) {
+            for (const side of ['home_id','away_id']) {
+                entries.push(fixture(entries.length+1,{league_id,[side]:team}));
+                expected.push(code);
+            }
+        }
+        entries.push(fixture(entries.length+1,{league_id,home_team:'Manchester City',home_id:league_id===28?311:196}));
+    }
+    for (const [league_id, code] of [[22,'UEL'],[23,'UECL']]) {
+        for (const away_id of [23,311,361,7100]) {
+            entries.push(fixture(entries.length+1,{league_id,away_id}));
+            expected.push(code);
+        }
+    }
+    entries.push(fixture(998,{league_id:35,home_id:311}),fixture(999,{league_id:24,home_id:342}));
+    expected.push('PL');
+    const h=harness(t,entries);
+    const result=await h.lab.get('matches');
+    const list=result.data.matchesData.maanta;
+    assert.deepEqual(list.map(f=>f.competitionCode),expected);
+    assert.deepEqual(list.filter(f=>f.cupPriority!=null).map(f=>f.cupPriority),[0,0,1,2,0,0,1,2]);
+    assert(list.every(f=>f.leagueLogo==='/football-fallback.svg' && f.homeLogo==='/football-fallback.svg'));
+    assert.equal(list.find(f=>f.competitionCode==='EFL').league,'EFL Cup');
+    assert.deepEqual(Object.keys(leagues),['PL','PD','SA','BL1','FL1','CL']);
+    for (const code of [...new Set(expected)].filter(code=>code!=='PL')) {
+        assert.equal((await h.request('standings?league='+code)).status,400);
+    }
+    await h.lab.get('matches');
+    assert.equal(h.calls.length,4);
+    assert.equal(new Set(h.calls.map(c=>c.path)).size,4);
+    assert(h.calls.every(c=>c.path.startsWith('/fixtures/date/')));
+});
+
+test('cup expansion replaces old filtered snapshots on normal expiry before resuming conditional requests',async t=>{
+    const h=harness(t);
+    await h.lab.get('matches');
+    const key=h.lab.snapshotVersion+'/fixtures/date/2026-12-14';
+    const prior=h.store.kv.get(key);
+    delete prior.snapshot.coverage;
+    h.store.kv.put(key,prior);
+    const cup=fixture(19129599,{league_id:25,home_id:324,status:'LIVE'});
+    h.state.reply=path=>dates([cup],path);
+    await h.lab.get('matches');
+    assert.equal(h.calls.length,4);
+    h.state.now+=60*minute;
+    const result=await h.lab.get('matches');
+    assert.equal(result.data.matchesData.maanta[0].league,'EFL Cup');
+    assert.equal(h.calls.length,5);
+    assert.equal(h.calls.at(-1).init.headers['If-None-Match'],undefined);
+    h.state.now+=6*minute;
+    h.state.reply=()=>new Response(null,{status:304});
+    const next=await h.lab.get('matches');
+    assert.equal(h.calls.at(-1).init.headers['If-None-Match'],'"test"');
+    assert.equal(next.data.matchesData.maanta[0].status,'Live');
+    assert.equal(h.calls.length,6);
+});

@@ -1,21 +1,34 @@
+// The install event is single-use and can arrive before the footer is parsed.
 let tv96InstallPrompt;
+function updateInstallButton() {
+    const button = document.getElementById('installBtn');
+    if (button) button.hidden = !tv96InstallPrompt;
+}
+
 window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     tv96InstallPrompt = event;
-    const installButton = document.getElementById('installBtn');
-    if (installButton) installButton.hidden = false;
+    updateInstallButton();
+});
+
+window.addEventListener('appinstalled', () => {
+    tv96InstallPrompt = undefined;
+    updateInstallButton();
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-    const installButton = document.getElementById('installBtn');
-    if (!installButton) return;
-    if (tv96InstallPrompt) installButton.hidden = false;
-    installButton.addEventListener('click', async () => {
-        if (!tv96InstallPrompt) return;
-        tv96InstallPrompt.prompt();
-        const choice = await tv96InstallPrompt.userChoice;
-        if (choice?.outcome === 'accepted') installButton.hidden = true;
+    updateInstallButton();
+    document.getElementById('installBtn')?.addEventListener('click', async () => {
+        const invitation = tv96InstallPrompt;
+        if (!invitation) return;
         tv96InstallPrompt = undefined;
+        updateInstallButton();
+        try {
+            await invitation.prompt();
+            await invitation.userChoice;
+        } catch {
+            // Wait for another browser invitation before offering installation again.
+        }
     });
 });
 
