@@ -25,8 +25,153 @@
 
 
 
-    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
-    <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <style id="home-layout">
+.home-page>main.design{--fg:#f1f7fb;--muted:#a7bdcb;--line:#233d49;--surface:#0a202e;--sub:#102b39;--green:#57e3b2;--wash:#10372f;--space:24px;--gap:32px;color:var(--fg);font:400 16px/1.5 "Segoe UI",Arial,sans-serif;max-width:1248px;margin:0 auto;padding:48px 24px 0;display:flex;flex-direction:column;gap:var(--gap);text-align:left}
+.light-mode.home-page>main.design{--fg:#102331;--muted:#506476;--line:#d7e3e8;--surface:white;--sub:#f1f6f8;--green:#006c50;--wash:#ddf6ec}
+.design :where(div,section,article,nav,a,span,aside,header){min-width:0}
+.design :is(h1,h2,h3,h4,p){color:inherit;background:none;-webkit-text-fill-color:currentColor;letter-spacing:normal;margin:0;padding:0;text-transform:none;text-align:inherit;overflow-wrap:break-word}
+.design :is(h1,h2,h3){font-weight:720;line-height:1.21;letter-spacing:-.035em}
+.design h2{font-size:clamp(22px,2vw,28px)}
+.design h3{font-size:19px}
+.design p{color:var(--muted);font-size:15px;line-height:1.6}
+.design a{color:inherit;text-decoration:none}
+.design button,.design summary{cursor:pointer;min-height:44px;font:inherit;color:inherit;border:0;background:none}
+.design :is(a,button,summary):focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.design a:hover h3,.design a:hover,.design summary:hover{color:var(--green)}
+.design [hidden]{display:none!important}
+.design :is(nav,.pair,.dates,.competition,.go,.game,.teamx,.rowstory,.end summary,.barx){display:flex;align-items:center}
+.design :is(.pair,.competition,.barx,.end summary){justify-content:space-between;gap:12px}
+.design :is(.go,.competition a){display:inline-flex;align-items:center;font-size:14px;min-height:44px;font-weight:650;color:var(--green);gap:6px}
+.design .go{flex-shrink:0}
+.design i[data-lucide],.design svg{width:17px;height:17px;flex:none}
+.design [id]{scroll-margin-top:104px}
+.design :is(.panel,.end){border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.design .kicker{display:block;font-size:12px;color:var(--green);font-weight:750;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.design .byline,.design .preview{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+.design .byline{margin-top:9px}
+.design .story{display:block}
+.design .story img,.design .leadx img{display:block;width:100%;height:auto;object-fit:cover}
+.design .rowstory{display:flex;gap:16px}
+.design .rowstory img{width:30%;aspect-ratio:1.24;border-radius:11px}
+.design .tile img{aspect-ratio:2.03;border-radius:14px;margin-bottom:14px}
+.design .trio,.design .archive{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space)}
+.design .archive{grid-template-columns:repeat(2,minmax(0,1fr))}
+.design .archive a{border-top:1px solid var(--line);padding:6px 0}
+.design .archive h3{margin-top:6px}
+.design .pair{margin-bottom:12px}
+.design .end{padding:18px var(--space);background:transparent}
+.design .end .pair{margin:0}
+.design .end h2{font-size:20px}
+.design .end details{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}
+.design .end summary{list-style:none;font-size:15px;font-weight:650}
+.design .end details[open] svg{transform:rotate(180deg)}
+.design .end details>div{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.design .end details a{display:flex;align-items:center;min-height:46px;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
+.design .leagues{gap:10px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.design .leagues a{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;padding:5px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.design .leagues a:hover{background:var(--wash)}
+.design .leagues svg{color:var(--green);width:14px}
+.design .jump{gap:24px}
+.design .jump a{font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center}
+.design .dates{gap:4px;border-radius:11px;background:var(--sub);padding:4px}
+.design .dates button{font-size:14px;font-weight:650;flex:1;border-radius:8px;color:var(--muted);padding:0 13px}
+.design .dates button[aria-pressed=true]{background:#067655;color:#fff}
+.design .dates button:hover:not([aria-pressed=true]){color:var(--fg)}
+.design .game{display:grid;grid-template-columns:1fr 76px 1fr;min-height:51px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;gap:10px}
+.design .teamx{gap:9px;line-height:1.25;overflow-wrap:anywhere}
+.design .teamx:first-child{justify-content:flex-end;text-align:right}
+.design .kit{width:20px;height:20px}
+.design .result{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;line-height:1.2;font-weight:700}
+.design .result small{font-size:11px;color:var(--muted);margin-top:2px}
+.design .playing .result,.design .playing small{color:var(--green)}
+.design .playing small:before,.design .livebtn:before{content:"";display:inline-block;width:6px;height:6px;margin:0 5px 2px 0;border-radius:50%;background:#12bd83}
+.design .game+.game{border-top:1px solid var(--line)}
+.design .competition{padding:0 14px;font-size:14px;background:var(--sub);border-radius:8px}
+.design .competition a{font-size:13px}
+.design .competition svg{width:14px}
+.design .feedback:not(:empty){padding:14px;margin:10px 0;border-left:3px solid var(--green);background:var(--sub);font-size:15px}
+.design .retryx,.design [data-more],.design .livebtn{font-size:14px;color:var(--green);font-weight:650;padding:0 10px}
+.design .livebtn[aria-pressed=true]{background:var(--wash);border-radius:10px}
+.design .livebtn{min-width:72px}
+.design .linkline{display:flex;justify-content:center;border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
+@media(max-width:1100px){.design .leagues{grid-template-columns:repeat(3,1fr)}.home-page>main.design{--space:18px}.design .rowstory{gap:12px}.design h3{font-size:17px}}
+@media(max-width:768px){.home-page>main.design{padding:32px 16px 0;--gap:24px}.design .game{font-size:14px}.design .go{font-size:13px}.design .dates button{padding:0 6px;font-size:13px}.design .tile img{aspect-ratio:1.55}}
+@media(max-width:640px){.home-page>main.design{--space:14px;--gap:22px;padding:26px 12px 0}.design .trio,.design .archive,.design .end details>div{grid-template-columns:1fr}.design .leagues{grid-template-columns:1fr 1fr;gap:6px}.design .leagues a{font-size:13px;padding:5px 9px}.design .jump{gap:8px;width:100%;justify-content:space-between}.design .jump a{font-size:13px}.design .story.tile{display:flex;gap:12px;align-items:center}.design .tile img,.design .rowstory img{width:30%;aspect-ratio:1.02;border-radius:10px;margin:0}.design .kicker{font-size:10px;margin-bottom:4px}.design .byline,.design .preview{font-size:12px}.design .byline{margin-top:5px}.design .pair{margin-bottom:8px;gap:6px;flex-wrap:wrap}.design .barx{flex-wrap:wrap;gap:6px}.design .game{grid-template-columns:1fr 51px 1fr;gap:3px;min-height:56px;font-size:13px}.design .teamx{gap:4px}.design .kit{width:16px;height:16px}.design .panel{border-radius:14px}.design .go{gap:3px}.design .end{padding:12px}.design .dates button{font-size:12px;padding:0 2px}.design .archive{gap:8px}.design .competition{padding:0 10px}.design .story h3{font-size:16px}}
+@media(max-width:355px){.design .game .kit{display:none}.design .go{font-size:12px}.design .leagues a{font-size:12px}.design h2{font-size:20px}.design .end h2{font-size:17px}.design .teamx{font-size:12px}}
+.design .jump a{min-width:44px;justify-content:center}
+main.design nav.leagues{display:grid;width:100%;margin:0;padding:0;max-width:none}
+main.design nav.leagues a{width:100%;min-width:0}
+main.design nav.jump{margin:0;padding:0}
+
+main.design .game{display:grid}
+
+
+.home-page>main.hybrid{padding-top:29px;gap:26px}
+.hybrid .quick,.hybrid .quick nav,.hybrid .quick a{display:flex;align-items:center}
+.hybrid .quick{border-bottom:1px solid var(--line);gap:30px;padding:6px 0 12px}
+.hybrid .quick nav{flex:1;justify-content:space-between}
+.hybrid .quick>a{font-weight:750;color:var(--green);gap:9px}
+.hybrid .quick a{font-size:15px;min-height:44px;font-weight:600}
+.hybrid .quick nav a{padding:0 10px}
+.hybrid .front{display:grid;grid-template-columns:1.08fr 1fr;gap:22px;align-items:start}
+.hybrid .board{padding:15px 22px 8px}
+.hybrid .board h1{font-size:27px}
+.hybrid .board .dates{margin-top:10px}
+.hybrid .livebar{padding:4px}
+.hybrid .groupx+.groupx{margin-top:6px}
+.hybrid .game{min-height:59px;grid-template-columns:1fr 82px 1fr;font-size:16px}
+.hybrid .result{font-size:17px}
+.hybrid .playing .result{border-radius:9px;background:var(--wash);width:67px;justify-self:center;min-height:46px}
+.hybrid .cover{align-self:stretch;position:relative}
+.hybrid .leadx{background:#082636;display:flex;flex-direction:column;height:100%;min-height:480px;overflow:hidden;color:white;border-radius:18px}
+.hybrid .leadx img{position:absolute;inset:0;width:100%;height:100%;max-height:316px;object-fit:cover;object-position:50% 48%;border-radius:18px 18px 0 0}
+.hybrid .covercopy{margin-top:auto;position:relative;padding:51px 30px 22px;background:linear-gradient(transparent,#082636 48px)}
+.hybrid .cover h2{font-size:clamp(30px,2.55vw,40px);letter-spacing:-.04em;line-height:1.1;text-wrap:balance}
+.hybrid .cover .kicker{color:#7af0c8;margin-bottom:11px}
+.hybrid .cover p{font-size:15px;color:#d2e0e6;line-height:1.48;margin:13px 0 16px}
+.hybrid .cover .barx>span:first-child{display:flex;align-items:center;gap:8px;color:#75eec4;font-weight:650;font-size:15px}
+.hybrid .cover .byline{margin:0;color:#cedce4}
+.hybrid .cover a:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.hybrid .tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.hybrid .tile img{border-radius:0;aspect-ratio:2.18;margin:0}
+.hybrid .tile>div{padding:17px 19px 19px}
+.hybrid .tile h3{font-size:21px}
+.hybrid .bottomx{display:grid;grid-template-columns:1.08fr 1fr;gap:44px;padding-top:16px;border-top:1px solid var(--line)}
+.hybrid .rowstory{padding:13px 0;border-top:1px solid var(--line)}
+.hybrid .rowstory img{aspect-ratio:1.65;width:25%}
+.hybrid .archive{grid-template-columns:1fr;gap:6px}
+.hybrid .archive a{padding-bottom:10px}
+.hybrid .guide{padding-top:18px}
+.hybrid .guide h2{font-size:20px}
+.hybrid .guide>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.hybrid .guide a{display:flex;align-items:center;justify-content:space-between;padding:0 15px;min-height:46px;border-radius:9px;font-weight:600;font-size:14px;background:var(--sub)}
+.hybrid .guide svg{color:var(--green)}
+@media(max-width:1010px){.hybrid .quick{gap:9px}.hybrid .quick a{font-size:13px}.hybrid .quick nav a{padding:0 4px}.hybrid .front{grid-template-columns:1.1fr 1fr;gap:14px}.hybrid .board{padding:12px 12px 6px}.hybrid .game{font-size:14px;grid-template-columns:1fr 58px 1fr;gap:5px}.hybrid .playing .result{width:56px}.hybrid .teamx{gap:5px}.hybrid .covercopy{padding:45px 20px 20px}.hybrid .leadx img{max-height:245px}.hybrid .tile>div{padding:13px}.hybrid .tile h3{font-size:18px}.hybrid .bottomx{gap:22px}}
+@media(max-width:850px){.hybrid .front{grid-template-columns:1.12fr 1fr}.hybrid .quick{display:block;padding-top:0}.hybrid .quick>a{display:none}.hybrid .tile img{aspect-ratio:1.75}.hybrid .game{font-size:13px}.hybrid .kit{width:16px}.hybrid .board h1{font-size:23px}.hybrid .cover h2{font-size:27px}.hybrid .cover .barx{flex-wrap:wrap}.hybrid .covercopy{padding:54px 18px 18px}.hybrid .cover p{font-size:14px}.hybrid .cover .byline{font-size:12px}.hybrid .cover .barx>span:first-child{font-size:13px}.hybrid .leadx{min-height:505px}.hybrid .bottomx h3{font-size:16px}.hybrid .bottomx h2{font-size:20px}.hybrid .topline{margin:0}}
+@media(max-width:735px){.home-page>main.hybrid{padding-top:27px;gap:19px}.hybrid .front,.hybrid .bottomx{display:flex;flex-direction:column;gap:18px}.hybrid .board{width:100%;padding:10px 12px 4px}.hybrid .board .dates{margin-top:5px}.hybrid .game{min-height:51px;font-size:14px}.hybrid .quick{order:1;padding:4px 0 16px;border-top:1px solid var(--line)}.hybrid .quick>a{display:inline-flex;font-size:16px}.hybrid .quick nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}.hybrid .quick nav a{padding:4px 9px;justify-content:center;text-align:center;border-radius:8px;background:var(--sub)}.hybrid .editors{order:2}.hybrid .bottomx{order:3}.hybrid .end{order:4}.hybrid .leadx{min-height:0}.hybrid .leadx img{position:static;height:auto;max-height:none;aspect-ratio:2.08}.hybrid .covercopy{margin-top:-22px;background:linear-gradient(transparent,#082636 25px);padding:29px 18px 19px}.hybrid .cover h2{font-size:26px}.hybrid .cover p{margin:10px 0 16px}.hybrid .livebar{padding:1px 0}.hybrid .linkline{margin-top:3px;padding:0}.hybrid .tile{display:flex;gap:0!important}.hybrid .tile img{border-radius:0;width:30%;align-self:stretch;aspect-ratio:auto;object-fit:cover}.hybrid .editors .trio{grid-template-columns:1fr}.hybrid .tile>div{padding:13px}.hybrid .tile h3{font-size:16px}.hybrid .bottomx{gap:14px;padding-top:8px}.hybrid .rowstory img{width:29%;aspect-ratio:1.1}.hybrid .bottomx h2{font-size:22px}}
+@media(max-width:390px){.hybrid .game{font-size:13px}.hybrid .result{font-size:15px}.hybrid .cover h2{font-size:24px}.hybrid .board{padding-inline:9px}.hybrid .game{gap:3px;grid-template-columns:1fr 50px 1fr}.hybrid .playing .result{width:50px;min-height:41px}.hybrid .teamx{gap:3px}.hybrid .guide a{padding:0 10px}}
+
+@media(min-width:736px){.hybrid .cover{max-height:585px}.hybrid .leadx img{max-height:calc(100% - 185px)}.hybrid .covercopy{background:linear-gradient(transparent,#082636 42px)}}
+@media(min-width:736px) and (max-width:850px){.hybrid .leadx img{max-height:calc(100% - 233px)}}
+
+.hybrid .competition{min-height:44px}
+.hybrid .kit{flex-shrink:0}
+.hybrid .teamx:last-child .kit{color:#4294cb}
+.hybrid .teamx:first-child .kit{color:#dc5155}
+.hybrid .result small{overflow-wrap:anywhere;max-width:100%}
+.hybrid #matches-updated:not(:empty){padding:8px 0}
+.hybrid .fixture-notice{padding:18px 4px;color:var(--muted)}
+.hybrid .fixture-notice strong{display:block;color:var(--fg)}
+.hybrid .linkline:has([hidden]){display:none}
+.hybrid #matches-container[aria-busy=true]:is(:empty,:has(.fixture-notice)){min-height:389px}
+.hybrid .board{min-width:0}
+@media(max-width:735px){.hybrid #matches-container[aria-busy=true]:is(:empty,:has(.fixture-notice)){min-height:346px}}
+
+.hybrid #matches-updated.quiet{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.hybrid .livebar{min-height:52px}
+@media(max-width:735px){.hybrid .livebar{min-height:46px}}
+</style>
     <script defer src="https://cloud.umami.is/script.js" data-website-id="6e581cd4-444c-49e5-bb5e-a8311afcff66"></script>
     <script defer src="/site-header.js?v=4"></script>
 </head>
@@ -68,133 +213,48 @@
         </div>
     </header>
 
-  <section class="league-scroller">
-   <div class="scroller-wrapper">
-    <a href="/standings?league=Premier%20League" class="league-chip" title="Premier League"><img src="/football-fallback.svg" alt=""> Premier League</a>
-    <a href="/standings?league=La%20Liga" class="league-chip" title="La Liga"><img src="/football-fallback.svg" alt=""> La Liga</a>
-    <a href="/standings?league=Serie%20A" class="league-chip" title="Serie A"><img src="/football-fallback.svg" alt=""> Serie A</a>
-    <a href="/standings?league=Ligue%201" class="league-chip" title="Ligue 1"><img src="/football-fallback.svg" alt=""> Ligue 1</a>
-    <a href="/standings?league=Bundesliga" class="league-chip" title="Bundesliga"><img src="/football-fallback.svg" alt=""> Bundesliga</a>
-    <a href="/standings?league=UEFA%20Champions%20League" class="league-chip" title="UEFA Champions League"><img src="/football-fallback.svg" alt=""> UEFA Champions League</a>
-   </div>
-  </section>
-  <main>
-    <div class="home-featured-section">
-     <p class="maintenance-note">Fixtures, live scores and league tables are paused for planned maintenance. <a href="#matches">Official competition links</a></p>
-     <section class="section-block" id="news">
-      <div style="padding: 0;">
-       <div class="home-news-header">
-        <div><h2>Featured</h2><p>Understand the rules, follow the leagues and explore the stories</p></div>
-        <a href="/news">View News &amp; Guides <i data-lucide="arrow-right"></i></a>
-       </div>
-       <div class="home-news-layout" id="news-container"><!-- BEGIN STATIC HOME -->
-            <article class="home-story home-news-featured">
-                <a class="home-story-link" href="/articles/33">
-                    <div class="home-story-image">
-                        <img src="/images/articles/survival-gaps.webp" alt="Ten bars showing the points gaps between 17th and 18th, in season order" loading="eager" decoding="async">
-                    </div>
-                    <div class="home-story-info">
-                        <span class="home-story-category">Premier League</span>
-                        <h3>How many points actually keep a club in the Premier League? A ten-season study</h3>
-                        <div class="home-story-meta"><time datetime="2026-12-18T08:00:00+03:00">18 Dec 2026</time><span>5 min read</span></div>
-                        <p>Ten final tables show how often 35, 36 and 40 points cleared relegation, and why the last surviving club can give a misleading target.</p><span class="home-story-read">Read full story <span aria-hidden="true">&rarr;</span></span>
-                    </div>
-                </a>
-            </article><div class="home-news-list">
-            <article class="home-story home-news-compact">
-                <a class="home-story-link" href="/articles/35">
-                    <div class="home-story-image">
-                        <img src="/images/articles/midnight-kickoff.webp" alt="Clocks showing ten in the evening and midnight" loading="lazy" decoding="async">
-                    </div>
-                    <div class="home-story-info">
-                        <span class="home-story-category">Football Guides</span>
-                        <h3>When does tomorrow’s football match start in East Africa?</h3>
-                        <div class="home-story-meta"><time datetime="2026-12-18T08:00:00+03:00">18 Dec 2026</time><span>4 min read</span></div>
-
-                    </div>
-                </a>
-            </article>
-            <article class="home-story home-news-compact">
-                <a class="home-story-link" href="/articles/34">
-                    <div class="home-story-image">
-                        <img src="/images/articles/title-fork.webp" alt="Two paths diverging above a football" loading="lazy" decoding="async">
-                    </div>
-                    <div class="home-story-info">
-                        <span class="home-story-category">European Football</span>
-                        <h3>Why the same league table can produce different champions across Europe</h3>
-                        <div class="home-story-meta"><time datetime="2026-12-18T08:00:00+03:00">18 Dec 2026</time><span>5 min read</span></div>
-
-                    </div>
-                </a>
-            </article>
-            <article class="home-story home-news-compact">
-                <a class="home-story-link" href="/articles/36">
-                    <div class="home-story-image">
-                        <img src="/images/articles/cup-allocation.webp" alt="A gold cup above a football pitch" loading="lazy" decoding="async">
-                    </div>
-                    <div class="home-story-info">
-                        <span class="home-story-category">English Football</span>
-                        <h3>What happens when an FA Cup winner already qualifies for Europe?</h3>
-                        <div class="home-story-meta"><time datetime="2026-12-18T08:00:00+03:00">18 Dec 2026</time><span>5 min read</span></div>
-
-                    </div>
-                </a>
-            </article></div><!-- END STATIC HOME --></div>
-      </div>
-     </section>
-    </div>
-   <div class="main-layout-container">
-    <div class="content-left">
-     <section class="section-block" id="matches">
-      <div class="fixtures-container">
-        <div class="maintenance-note"><h2>Official competition sites</h2><p>Find current schedules and results directly from each competition.</p><p><a href="https://www.premierleague.com/en/fixtures">Premier League</a> &middot; <a href="https://www.uefa.com/uefachampionsleague/fixtures-results/">Champions League</a> &middot; <a href="https://www.laliga.com/en-GB">La Liga</a> &middot; <a href="https://en.legaseriea.it/serie-a/standings?lang=en">Serie A</a> &middot; <a href="https://www.bundesliga.com/en/bundesliga/table">Bundesliga</a> &middot; <a href="https://ligue1.com/">Ligue 1</a></p></div>
-        <div class="tv96-banner">
-            <img src="tv96-banner.png" alt="TV96 Live">
-        </div>
+<!-- BEGIN STATIC HOME -->
+<main class="design hybrid">
+<div class="quick"><a href="/standings"><i data-lucide="bar-chart-3" aria-hidden="true"></i>Standings</a><nav aria-label="Competition tables"><a href="/standings?league=PL">Premier League</a><a href="/standings?league=PD">La Liga</a><a href="/standings?league=SA">Serie A</a><a href="/standings?league=BL1">Bundesliga</a><a href="/standings?league=FL1">Ligue 1</a><a href="/standings?league=CL">Champions League</a></nav></div>
+<div class="front">
+<section class="board panel" id="matches">
+<div class="barx"><h1>Match centre</h1><a class="go" href="/matches">Fixtures<i data-lucide="arrow-right" aria-hidden="true"></i></a></div>
+<p class="maintenance-note">Fixtures, live scores and league tables are paused for planned maintenance. <a href="#matches">Official competition links</a></p>
+<div class="maintenance-note"><h2>Official competition sites</h2><p>Find current schedules and results directly from each competition.</p><p><a href="https://www.premierleague.com/en/fixtures">Premier League</a> &middot; <a href="https://www.uefa.com/uefachampionsleague/fixtures-results/">Champions League</a> &middot; <a href="https://www.laliga.com/en-GB">La Liga</a> &middot; <a href="https://en.legaseriea.it/serie-a/standings?lang=en">Serie A</a> &middot; <a href="https://www.bundesliga.com/en/bundesliga/table">Bundesliga</a> &middot; <a href="https://ligue1.com/">Ligue 1</a></p></div>
 <template data-live-football>
-        <div class="matches-section-heading">
-         <div><h2 id="matches-heading">Today&rsquo;s Matches</h2><p>Live scores and upcoming fixtures</p></div>
-         <div class="matches-heading-status"><span id="live-count" hidden>0 Live</span><span id="matches-updated" aria-live="polite">Updating scores...</span></div>
-        </div>
-       <div class="nav-tabs" role="group" aria-label="Match day"><button class="nav-item tab-btn" data-day="shalay" aria-pressed="false">Yesterday</button> <button class="nav-item tab-btn active" data-day="maanta" aria-pressed="true">Today</button> <button class="nav-item tab-btn" data-day="berri" aria-pressed="false">Tomorrow</button>
-       </div>
-       <div id="matches-container" aria-busy="true">
-        <div class="matches-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
-       </div>
-       <button type="button" class="btn-primary data-retry" id="retry-matches" hidden>Retry fixtures</button><p>Football data provided by the Football-Data.org API</p>
+<div class="dates" role="group" aria-label="Fixture day">
+<button data-day="shalay" aria-pressed="false">Yesterday</button>
+<button data-day="maanta" aria-pressed="true">Today</button>
+<button data-day="berri" aria-pressed="false">Tomorrow</button>
+</div>
+<div class="barx livebar">
+<span class="preview">East Africa Time · EAT</span>
+<button data-live class="livebtn" aria-pressed="false">Live only</button>
+</div>
+<span id="live-count" hidden></span>
+<div class="preview" id="matches-updated" role="status"></div>
+<button class="retryx" id="retry-matches" hidden>Retry fixtures</button>
+<div id="matches-container" aria-busy="true"></div>
+<div class="linkline"><button data-more aria-controls="matches-container" hidden>Show all fixtures</button></div>
 </template>
-      </div>
-     </section>
-    </div>
-    <aside class="sidebar">
-     <div class="sidebar-widget">
-      <h3>Popular Leagues</h3>
-      <ul class="league-list">
-       <li><a href="/standings?league=UEFA%20Champions%20League"><img src="/football-fallback.svg" alt="" loading="lazy"><span>Champions League</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
-       <li><a href="/standings?league=Premier%20League"><img src="/football-fallback.svg" alt="" loading="lazy"><span>Premier League</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
-       <li><a href="/standings?league=La%20Liga"><img src="/football-fallback.svg" alt="" loading="lazy"><span>La Liga</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
-       <li><a href="/standings?league=Serie%20A"><img src="/football-fallback.svg" alt="" loading="lazy"><span>Serie A</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
-       <li><a href="/standings?league=Ligue%201"><img src="/football-fallback.svg" alt="" loading="lazy"><span>Ligue 1</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
-       <li><a href="/standings?league=Bundesliga"><img src="/football-fallback.svg" alt="" loading="lazy"><span>Bundesliga</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
-      </ul>
-     </div>
-     <div class="sidebar-widget social-promo">
-      <h3>Join Us</h3>
-      <p>Follow TV96 Live on TikTok.</p><a href="https://www.tiktok.com/@user242901873?_r=1&amp;_t=ZS-97lGYrPehTp" target="_blank" rel="noopener noreferrer" class="btn-social-tiktok"><i class="fa-brands fa-tiktok"></i> Follow Us</a>
-     </div>
-    </aside>
-   </div>
-   <section class="section-block about-card" id="about">
-    <div class="about-content">
-     <h2>About Us - TV96 Live</h2>
-     <hr>
-     <p>TV96 Live publishes independent football guides and dated reporting. Explore worked examples and competition rules in our <a href="/news">News &amp; Guides library</a>.</p>
-     <p>Start with our <a href="/articles/12">Premier League guide</a>, learn <a href="/articles/15">how goal difference works</a>, or compare the different survival routes in our <a href="/news">league guides</a>.</p>
-    </div>
-   </section>
-  </main>
-
-
+</section>
+<section class="cover" id="news">
+<a href="/articles/36" class="leadx">
+<img fetchpriority="high" src="/images/articles/cup-allocation.webp" width="1200" height="800" alt=""><div class="covercopy">
+<span class="kicker">FA Cup &nbsp; / &nbsp; Original analysis</span>
+<h2>One cup final, three European places at stake</h2>
+<p>Two Manchester derbies, two 2–1 scorelines. Why the second final meant so much more to Chelsea and Newcastle.</p>
+<div class="barx"><span>Read the story <i data-lucide="arrow-right" aria-hidden="true"></i></span><span class="byline">18 Dec 2026 · 5 min read</span></div>
+</div></a></section>
+</div>
+<section class="editors"><div class="pair"><h2>More to explore</h2><a class="go" href="/news?category=Original%20Research">All research<i data-lucide="arrow-right" aria-hidden="true"></i></a></div>
+<div class="trio"><a href="/articles/33" class="story tile"><img loading="lazy" decoding="async" src="/images/articles/survival-gaps.webp" width="1200" height="800" alt=""><div><span class="kicker">Premier League</span><h3>How many points keep a club in the Premier League?</h3><span class="byline">18 Dec 2026 · 5 min read</span></div></a><a href="/articles/35" class="story tile"><img loading="lazy" decoding="async" src="/images/articles/midnight-kickoff.webp" width="1200" height="800" alt=""><div><span class="kicker">Football Guides</span><h3>When does tomorrow’s match start in East Africa?</h3><span class="byline">18 Dec 2026 · 4 min read</span></div></a><a href="/articles/34" class="story tile"><img loading="lazy" decoding="async" src="/images/articles/title-fork.webp" width="1200" height="800" alt=""><div><span class="kicker">European Football</span><h3>Same results, different champions</h3><span class="byline">18 Dec 2026 · 5 min read</span></div></a></div></section>
+<div class="bottomx"><section id="latest"><div class="pair"><h2>Latest analysis</h2><a class="go" href="/news">All stories<i data-lucide="arrow-right" aria-hidden="true"></i></a></div>
+<a href="/articles/19" class="story rowstory"><img loading="lazy" decoding="async" src="/images/articles/european-places.webp" width="1200" height="800" alt=""><div><span class="kicker">Premier League</span><h3>How Brighton reached Europe from eighth</h3><span class="byline">5 Sept 2026 · 3 min read</span></div></a><a href="/articles/12" class="story rowstory"><img loading="lazy" decoding="async" src="/images/articles/league-ladder.webp" width="1200" height="800" alt=""><div><span class="kicker">Premier League</span><h3>How to read the table when games played differ</h3><span class="byline">5 Sept 2026 · 3 min read</span></div></a><a href="/articles/13" class="story rowstory"><img loading="lazy" decoding="async" src="/images/articles/qualifying-routes.webp" width="1200" height="800" alt=""><div><span class="kicker">Champions League</span><h3>How Liverpool and Real Betis qualified from fifth</h3><span class="byline">5 Sept 2026 · 3 min read</span></div></a></section>
+<div><section class="old"><div class="pair"><h2>News archive</h2><a class="go" href="/news?category=Archived%20Reports">All reports<i data-lucide="arrow-right" aria-hidden="true"></i></a></div><div class="archive"><a href="/articles/32"><span class="byline">15 Sept 2026 · 2 min read</span><h3>JJ Gabriel’s exit request at Manchester United</h3></a><a href="/articles/10"><span class="byline">28 Aug 2026 · 2 min read</span><h3>What Atlético’s refusal meant for Arsenal</h3></a></div></section><div class="guide"><h2>League guides</h2><div><a href="/articles/21">La Liga<i data-lucide="arrow-up-right" aria-hidden="true"></i></a><a href="/articles/22">Serie A<i data-lucide="arrow-up-right" aria-hidden="true"></i></a><a href="/articles/23">Bundesliga<i data-lucide="arrow-up-right" aria-hidden="true"></i></a><a href="/articles/24">Ligue 1<i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div></div></div></div>
+<section class="end" id="about"><div class="pair"><h2>Explore TV96 Live</h2><a class="go" href="/about">About us<i data-lucide="arrow-right" aria-hidden="true"></i></a></div><p>Independent football guides, original analysis and dated reporting.</p>
+<details><summary>Browse all 20 articles <i data-lucide="chevron-down" aria-hidden="true"></i></summary><div><a href="/articles/36">What happens when an FA Cup winner already qualifies for Europe?</a><a href="/articles/35">When does tomorrow’s football match start in East Africa?</a><a href="/articles/34">Why the same league table can produce different champions across Europe</a><a href="/articles/33">How many points actually keep a club in the Premier League? A ten-season study</a><a href="/articles/32">JJ Gabriel’s Manchester United exit request: What BBC Sport reported on 15 September 2026</a><a href="/articles/24">Ligue 1 Guide</a><a href="/articles/23">Bundesliga Guide</a><a href="/articles/22">Serie A Guide</a><a href="/articles/21">La Liga Guide</a><a href="/articles/19">Why eighth place gave Brighton a route into Europe</a><a href="/articles/18">Premier League Relegation Explained</a><a href="/articles/17">How VAR Works in Football</a><a href="/articles/16">What Is Expected Goals (xG)?</a><a href="/articles/15">What Is Goal Difference in Football?</a><a href="/articles/14">Champions League Format Explained</a><a href="/articles/13">How Liverpool and Real Betis reached the Champions League from fifth</a><a href="/articles/12">How to read the Premier League table when games played differ</a><a href="/articles/10">Why Atlético’s refusal to talk to Barcelona left the Arsenal question open</a><a href="/articles/9">Reading a European Draw: Opponents, Travel and Fixture Context</a><a href="/articles/3">How to Read World Cup Knockout Assist Statistics</a></div></details></section></main>
+<!-- END STATIC HOME -->
   <footer class="main-footer">
    <div class="footer-container">
     <div class="footer-col about-col"><a href="/" aria-label="TV96 Live home"><img src="/logo/Logo.png" alt="TV96 Live Logo" class="footer-logo"></a>
@@ -228,7 +288,6 @@
    </div>
   </footer>
 <template data-live-football>
-    <script src="news-data.js"></script>
     <script src="matches-data.js?v=2"></script>
  <script>
     function escapeHtml(value) {
@@ -236,183 +295,98 @@
             '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
         })[character]);
     }
-    function renderMatches(day) {
-        const container = document.getElementById('matches-container');
-        const matches   = displayMatches(day);
-        const now       = new Date();
-        const heading = document.getElementById('matches-heading');
-        const headingLabels = { shalay: "Yesterday's Matches", maanta: "Today's Matches", berri: "Tomorrow's Matches" };
-        if (heading) heading.textContent = headingLabels[day] || "Today's Matches";
+    const board = document.querySelector('.hybrid .board');
+    const more = board.querySelector('[data-more]');
+    const liveOnly = board.querySelector('[data-live]');
+    const tables = new Set(['PL', 'PD', 'SA', 'BL1', 'FL1', 'CL']);
+    const shirt = '<svg class="kit" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2Q12 8 16 2L22 5L20 11L17 10V22H7V10L4 11L2 5Z" stroke="#8296a977" stroke-width="1.2" stroke-linejoin="round" fill="currentColor"/><path d="M8 3Q12 10 16 3M8 19H16" stroke="#09223b" stroke-opacity=".35" stroke-width="1.6" fill="none"/></svg>';
+    let day = 'maanta';
+    let expanded = false;
+    let live = false;
 
-        if (renderMatchLoadState(container, matches, day)) return;
-
-        const processedMatches = matches.slice();
-        const liveCount = processedMatches.filter(match => match.statusClass === 'status-live').length;
-        const liveCountElement = document.getElementById('live-count');
-        if (liveCountElement) {
-            liveCountElement.textContent = `${liveCount} Live`;
-            liveCountElement.hidden = liveCount === 0;
-        }
-
-        const sorted = processedMatches.sort((a, b) => {
-            const toMin = t => {
-                const [h, m] = (t || '00:00').split(':').map(Number);
-                return h * 60 + m;
-            };
-
-            const priority = match => {
-                if (match.statusClass === 'status-live' || match.status === 'HT') return 1;
-                if (match.statusClass === 'status-upcoming' && match.status === 'Upcoming') return 2;
-                return 3;
-            };
-            const pa = priority(a), pb = priority(b);
-            if (pa !== pb) return pa - pb;
-            const cupOrder = (a.cupPriority ?? 0) - (b.cupPriority ?? 0);
-            if (cupOrder) return cupOrder;
-
-            // Upcoming/live matches: nearest kickoff first.
-            // Finished matches: most recently completed first, at the bottom.
-            return pa === 3
-                ? toMin(b.displayTime) - toMin(a.displayTime)
-                : toMin(a.displayTime) - toMin(b.displayTime);
-        });
-
-        container.innerHTML = sorted.map(match => {
-            const homeLogo = '/football-fallback.svg';
-            const awayLogo = '/football-fallback.svg';
-            const leagueLogo = '/football-fallback.svg';
-            const kickoff = new Date(`${match.matchDate}T${escapeHtml(match.displayTime)}:00+03:00`);
-            const minutesUntilKickoff = Math.ceil((kickoff.getTime() - now.getTime()) / 60000);
-            let timingText = match.status === 'Finished' ? 'Full time' : '';
-            if (match.statusClass === 'status-live') {
-                timingText = matchLoad.stale ? 'Last reported live' : 'Scores may be delayed';
-            } else if (match.status === 'Upcoming' && minutesUntilKickoff > 0 && Number.isFinite(minutesUntilKickoff)) {
-                timingText = minutesUntilKickoff < 60
-                    ? `Starts in ${Math.max(1, minutesUntilKickoff)} min`
-                    : minutesUntilKickoff < 1440
-                        ? `Starts in ${Math.ceil(minutesUntilKickoff / 60)} hr`
-                        : match.matchDate;
-            }
-
-            return `
-            <div class="match-link-wrapper" data-match-id="${escapeHtml(match.id)}" data-is-live="${match.statusClass === 'status-live'}">
-                <div class="match-card">
-                    <div class="league-header">
-                        <img src="${leagueLogo}" alt="${escapeHtml(match.league)}" class="league-logo-img"
-                             style="width:18px;height:18px;margin-right:8px;border-radius:2px;background:white;padding:1px;">
-                        <span class="league-name">${escapeHtml(match.league)}</span>
-                    </div>
-                    <div class="match-row">
-                        <div class="teams">
-                            <div class="team">
-                                <img src="${homeLogo}" alt="${escapeHtml(match.home)}" class="team-logo" loading="lazy">
-                                <span class="team-name">${escapeHtml(match.home)}</span>
-                                <span class="score home-score">${escapeHtml(match.homeScore ?? '\u2014')}</span>
-                            </div>
-                            <div class="team">
-                                <img src="${awayLogo}" alt="${escapeHtml(match.away)}" class="team-logo" loading="lazy">
-                                <span class="team-name">${escapeHtml(match.away)}</span>
-                                <span class="score away-score">${escapeHtml(match.awayScore ?? '\u2014')}</span>
-                            </div>
-                        </div>
-                        <div class="status-box">
-                            <div class="time">${escapeHtml(match.displayTime)}</div>
-                            <div class="status ${escapeHtml(match.statusClass)}">${escapeHtml(match.status)}</div>
-                            <div class="match-timing">${escapeHtml(timingText)}</div>
-                        </div>
-
-                    </div>
-                </div>
-            </div>`;
-        }).join('');
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
-
+    function fixtureRow(match) {
+        const playing = match.statusClass === 'status-live';
+        const upcoming = match.status === 'Upcoming';
+        const score = match.homeScore == null || match.awayScore == null
+            ? escapeHtml(match.displayTime)
+            : escapeHtml(match.homeScore) + ' – ' + escapeHtml(match.awayScore);
+        const status = match.status === 'Finished' ? 'FT' : match.status;
+        const result = upcoming ? escapeHtml(match.displayTime) : score + '<small>' + escapeHtml(status) + '</small>';
+        return `<div class="game${playing ? ' playing' : ''}">
+            <span class="teamx">${escapeHtml(match.home)}${shirt}</span>
+            <span class="result">${result}</span>
+            <span class="teamx">${shirt}${escapeHtml(match.away)}</span>
+        </div>`;
     }
 
-    // ============================================================
-    // TAB SWITCHING
-    // ============================================================
-    document.querySelectorAll('.nav-item.tab-btn').forEach(button => {
+    function renderMatches() {
+        const container = document.getElementById('matches-container');
+        const matches = displayMatches(day);
+        const unavailable = renderMatchLoadState(container, matches, day);
+        const status = document.getElementById('matches-updated');
+        const warning = matchLoad.stale || matchLoad.incomplete || matchLoad.error;
+        status.classList.toggle('quiet', !warning);
+        board.querySelector('.livebar .preview').title = status.textContent;
+        if (unavailable || matchLoad.stale) live = false;
+        liveOnly.hidden = unavailable || matchLoad.stale || day !== 'maanta';
+        liveOnly.setAttribute('aria-pressed', String(live));
+        more.hidden = unavailable || live || matches.length <= 4;
+        more.setAttribute('aria-expanded', String(expanded));
+        more.textContent = expanded ? 'Show fewer matches' : 'Show all ' + matches.length + ' matches';
+        if (unavailable) return;
+
+        // The feed is already ordered by kickoff. Rank live competitions first.
+        const groups = new Map();
+        const rank = m => m.statusClass === 'status-live' ? 0 : m.status === 'Upcoming' ? 1 : 2;
+        for (const m of matches.slice().sort((a,b) => rank(a) - rank(b) || (a.cupPriority ?? 0) - (b.cupPriority ?? 0))) {
+            if (live && rank(m) !== 0) continue;
+            const code = m.competitionCode || m.league;
+            if (!groups.has(code)) groups.set(code, []);
+            groups.get(code).push(m);
+        }
+        if (!groups.size) {
+            showFixtureNotice(container, 'No live matches right now.', 'Turn off Live only to see all fixtures.');
+            return;
+        }
+        let remaining = expanded || live ? Infinity : 4;
+        let html = '';
+        for (const [code, rows] of groups) {
+            const league = escapeHtml(rows[0].league);
+            const table = tables.has(code)
+                ? `<a href="/standings?league=${code}" aria-label="${league} standings">Table ↗</a>` : '';
+            html += `<div class="groupx"><div class="competition"><strong>${league}</strong>${table}</div>
+                ${rows.slice(0, remaining).map(fixtureRow).join('')}</div>`;
+            remaining -= rows.length;
+            if (remaining <= 0) break;
+        }
+        // Avoid replacing a focused standings link on routine refreshes.
+        const focused = container.contains(document.activeElement) && document.activeElement.getAttribute('href');
+        container.innerHTML = html;
+        if (focused) {
+            const link = Array.from(container.querySelectorAll('a')).find(a => a.getAttribute('href') === focused);
+            (link || board.querySelector('[aria-pressed="true"]')).focus({ preventScroll: true });
+        }
+    }
+
+    board.querySelectorAll('[data-day]').forEach(button => {
         button.addEventListener('click', () => {
-            document.querySelectorAll('.nav-item.tab-btn').forEach(b => {
-                b.classList.toggle('active', b === button);
-                b.setAttribute('aria-pressed', String(b === button));
-            });
-            renderMatches(button.getAttribute('data-day'));
+            day = button.dataset.day;
+            board.querySelectorAll('[data-day]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+            expanded = live = false;
+            renderMatches();
         });
     });
-
-    function getCurrentDay() {
-        const active = document.querySelector('.nav-item.tab-btn.active');
-        return active ? active.getAttribute('data-day') : 'maanta';
-    }
-
-    // ============================================================
-    // GOAL FLASH
-    // ============================================================
-    const previousScores = {};
-
-    function flashGoal(matchId, newHome, newAway) {
-        const key  = String(matchId);
-        const curr = `${newHome}-${newAway}`;
-        const prev = previousScores[key];
-
-        if (prev && prev !== curr) {
-            const [oldHome, oldAway] = prev.split('-').map(Number);
-            const card = document.querySelector(`[data-match-id="${key}"]`);
-            if (card) {
-                if (newHome > oldHome) {
-                    const el = card.querySelector('.home-score');
-                    if (el) {
-                        el.style.cssText = "color:#22c55e;transform:scale(1.8);transition:all 0.3s;font-weight:900;";
-                        setTimeout(() => el.style.cssText = "", 3000);
-                    }
-                }
-                if (newAway > oldAway) {
-                    const el = card.querySelector('.away-score');
-                    if (el) {
-                        el.style.cssText = "color:#22c55e;transform:scale(1.8);transition:all 0.3s;font-weight:900;";
-                        setTimeout(() => el.style.cssText = "", 3000);
-                    }
-                }
-            }
-        }
-        previousScores[key] = curr;
-    }
-
-    // ============================================================
-    // EDITORIAL DISCOVERY - FOUR CURATED PUBLISHED GUIDES
-    // ============================================================
-
-    function updateNews() {
-        const container = document.getElementById('news-container');
-
-        if (!container) return;
-
-        container.innerHTML = renderHomeFeatured();
-
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
-    }
-
-    // ============================================================
-    // START
-    // ============================================================
+    liveOnly.addEventListener('click', () => { live = !live; renderMatches(); });
+    more.addEventListener('click', () => { expanded = !expanded; renderMatches(); });
     for (const event of ['matchesDataLoading', 'matchesDataUpdated', 'matchesDataFailed']) {
-        window.addEventListener(event, () => renderMatches(getCurrentDay()));
+        window.addEventListener(event, renderMatches);
     }
     document.getElementById('retry-matches').addEventListener('click', loadMatches);
-    renderMatches(getCurrentDay());
-    updateNews();
+    renderMatches();
 
-    // Refresh matches every minute to update live timers
-    setInterval(() => renderMatches(getCurrentDay()), 60000);
 </script>
 </template>
-<script>window.lucide?.createIcons();</script>
+<script>document.addEventListener('DOMContentLoaded', () => window.lucide?.createIcons());</script>
 
 <script>
     // Service Worker

@@ -158,7 +158,11 @@ output('standings.html', standings.replace(sidebarMarker, (_, start, end) => sta
 const home = read('index.html');
 const homeMarker = /(<!-- BEGIN STATIC HOME -->)[\s\S]*?(<!-- END STATIC HOME -->)/;
 assert(homeMarker.test(home), 'Missing homepage Featured marker');
-output('index.html', home.replace(homeMarker, (_, start, end) => start + model.renderHomeFeatured(model.getHomeArticles().map(a => ({ ...a, image: deliveryImage(a) }))).replace(/[\t ]+$/gm, '') + end));
+const homeStyle = /<style id="home-layout">[\s\S]*?<\/style>/;
+assert(homeStyle.test(home), 'Missing homepage style marker');
+output('index.html', home
+    .replace(homeStyle, () => '<style id="home-layout">\n' + read('.editorial/home.css').trim() + '\n</style>')
+    .replace(homeMarker, (_, start, end) => start + require('./home.cjs')() + end));
 const pages = ['', 'matches', 'standings', 'news', 'about', 'contact', 'privacy', 'terms'];
 const urls = pages.map(page => `  <url><loc>${origin}/${page}</loc></url>`);
 for (const a of published) urls.push(`  <url><loc>${origin}/articles/${a.id}</loc><lastmod>${(a.updatedAt || a.publishedAt).slice(0,10)}</lastmod></url>`);
