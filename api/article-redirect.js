@@ -19,7 +19,11 @@ const destinations = {
     "23": "/articles/23",
     "24": "/articles/24",
     "25": "/articles/14",
-    "32": "/articles/32"
+    "32": "/articles/32",
+    "33": "/articles/33",
+    "34": "/articles/34",
+    "35": "/articles/35",
+    "36": "/articles/36"
 };
 // END LEGACY ARTICLES
 

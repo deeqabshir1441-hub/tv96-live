@@ -60,7 +60,7 @@ function readingCards(article, standings = false) {
     const exclude = new Set(article ? [article.id, ...model.getRelatedArticles(article).map(a => a.id)] : []);
     const beyond = standings && published.find(a => a.id === 16);
     if (beyond) exclude.add(beyond.id);
-    const preferred = standings ? [15, 18, 19, 12, 14] : [9, 17, 16, 21, 23];
+    const preferred = standings ? [33, 34, 15, 18, 19] : [35, 9, 17, 16, 21];
     const candidates = article ? model.getRelatedArticles(article, published.length) : published;
     const contextual = article ? candidates.filter(a => a.category === article.category ||
         (article.section && a.section === article.section)).map(a => a.id) : [];

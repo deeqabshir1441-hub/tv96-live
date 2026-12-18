@@ -8,6 +8,7 @@ const model = context.model;
 for (const article of model.getPublishedArticles()) {
     const body = model.articleContent[article.id];
     if (!body?.trim()) throw new Error(`Missing body: ${article.id}`);
-    article.wordCount = body.replace(/<[^>]*>/g, ' ').replace(/&[^;]+;/g, ' ').trim().split(/\s+/).length;
+    // Exclude both responsive renderings of the same chart from reading time.
+    article.wordCount = body.replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&[^;]+;/g, ' ').trim().split(/\s+/).length;
 }
 module.exports = { ...model, helpers };

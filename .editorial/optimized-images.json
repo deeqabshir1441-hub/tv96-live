@@ -158,5 +158,37 @@
     "height": 800,
     "sourceBytes": 139875,
     "deliveryBytes": 77562
+  },
+  "/images/articles/survival-gaps.png": {
+    "sourceSha256": "0cc5f3732fca77c01e185012baf679409f2cffd41e5417451623cb20a97d276d",
+    "deliverySha256": "a4de8687765b85374fe0e568a35a90e0e824f513963c15047617ed6d6a40b4cf",
+    "width": 1200,
+    "height": 800,
+    "sourceBytes": 97248,
+    "deliveryBytes": 22026
+  },
+  "/images/articles/title-fork.png": {
+    "sourceSha256": "3f4df06e0fcba9faee099bf58c948614e3c65bec2042623fb4ebe69952a08098",
+    "deliverySha256": "8022879d7ea49bdf73f0fb9068b3d0e0d9ea36f9490439c453c4b6c9108f8062",
+    "width": 1200,
+    "height": 800,
+    "sourceBytes": 114697,
+    "deliveryBytes": 27522
+  },
+  "/images/articles/midnight-kickoff.png": {
+    "sourceSha256": "b406e7d776a97c3eeb64a100bf1018972dbdd014c772400fa88c8a6f81f79702",
+    "deliverySha256": "1a3edaf097acd19fb63657b37635fdbd24b03417f1f1c0b4de5c5c27f18a0818",
+    "width": 1200,
+    "height": 800,
+    "sourceBytes": 122241,
+    "deliveryBytes": 41768
+  },
+  "/images/articles/cup-allocation.png": {
+    "sourceSha256": "ac7baec214cfd59b211a3b836b5891b60b95d87dd8157679a14ada8cccbd40c0",
+    "deliverySha256": "716eb0e5a0e11955f4ded9fe0c7131122ed1e3d6d5510fa4f416dec345e333df",
+    "width": 1200,
+    "height": 800,
+    "sourceBytes": 97066,
+    "deliveryBytes": 26332
   }
 }

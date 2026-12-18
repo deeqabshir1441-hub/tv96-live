@@ -168,6 +168,26 @@
       "permanent": true
     },
     {
+      "source": "/articles/33.html",
+      "destination": "/articles/33",
+      "permanent": true
+    },
+    {
+      "source": "/articles/34.html",
+      "destination": "/articles/34",
+      "permanent": true
+    },
+    {
+      "source": "/articles/35.html",
+      "destination": "/articles/35",
+      "permanent": true
+    },
+    {
+      "source": "/articles/36.html",
+      "destination": "/articles/36",
+      "permanent": true
+    },
+    {
       "source": "/googleae8e7d185b7c98c3",
       "destination": "/googleae8e7d185b7c98c3.html",
       "permanent": true
@@ -281,6 +301,22 @@
     {
       "source": "/articles/32",
       "destination": "/articles/32.html"
+    },
+    {
+      "source": "/articles/33",
+      "destination": "/articles/33.html"
+    },
+    {
+      "source": "/articles/34",
+      "destination": "/articles/34.html"
+    },
+    {
+      "source": "/articles/35",
+      "destination": "/articles/35.html"
+    },
+    {
+      "source": "/articles/36",
+      "destination": "/articles/36.html"
     },
     {
       "source": "/articles/8",

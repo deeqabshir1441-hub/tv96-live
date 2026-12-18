@@ -369,3 +369,67 @@
 .guide-table th {
     background: rgba(148, 163, 184, 0.12);
 }
+
+.article-content .research-figure {
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    border-radius: 12px;
+    background: #f4f8f7;
+    color: #173249;
+    padding: 12px;
+}
+
+.research-figure svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font: 600 15px system-ui, sans-serif;
+}
+
+.research-figure figcaption {
+    margin-top: 10px;
+    font-size: .92rem;
+    line-height: 1.5;
+}
+
+.research-figure .compact-chart, #articleBody .table-hint {
+    display: none;
+}
+
+@media (max-width: 680px) {
+    .research-figure .wide-chart { display: none; }
+    .research-figure .compact-chart {
+        display: block;
+        font-size: 14px;
+        max-width: 425px;
+        margin: auto;
+    }
+    #articleBody .table-hint {
+        display: block;
+        font-size: .85rem;
+        font-weight: 600;
+    }
+    .article-content .research-table { margin-top: .35rem; }
+}
+
+.article-content .research-table table {
+    min-width: 550px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: normal;
+}
+
+.research-table caption {
+    padding-bottom: .65rem;
+    text-align: left;
+    font-weight: 700;
+}
+
+.research-table thead {
+    color: var(--text-primary);
+}
+
+#articleBody details summary {
+    cursor: pointer;
+    font-weight: 600;
+    margin-bottom: .75rem;
+}

@@ -609,6 +609,230 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 424
+    },
+    {
+        "id": 33,
+        "title": "How many points actually keep a club in the Premier League? A ten-season study",
+        "description": "Ten final tables show how often 35, 36 and 40 points cleared relegation, and why the last surviving club can give a misleading target.",
+        "category": "Premier League",
+        "section": "Original Research",
+        "relatedIds": [
+            18,
+            12,
+            15
+        ],
+        "articleType": "Ten-season study",
+        "author": "TV96 Live",
+        "publishedAt": "2026-12-18T08:00:00+03:00",
+        "image": "/images/articles/survival-gaps.webp",
+        "imageAlt": "Ten bars showing the points gaps between 17th and 18th, in season order",
+        "imageCredit": "Original TV96 Live illustration, created with code",
+        "sources": [
+            {
+                "url": "https://www.premierleague.com/en/tables/premier-league/2025-26",
+                "name": "Premier League · 2025/26 standings"
+            },
+            {
+                "url": "https://www.premierleague.com/en/news/3932287",
+                "name": "Premier League · Historical 18th-place totals and the 42-point exception"
+            },
+            {
+                "url": "https://www.premierleague.com/en/news/4316018",
+                "name": "Premier League · Everton and Bolton on the final day"
+            },
+            {
+                "url": "https://www.premierleague.com/en/news/3999776/premier-league-statement",
+                "name": "Premier League · Forest appeal decision"
+            },
+            {
+                "url": "https://www.premierleague.com/en/news/4001861",
+                "name": "Premier League · Everton’s two sanctions"
+            },
+            {
+                "url": "https://resources.premierleague.pulselive.com/premierleague/document/2026/10/22/24902579-d9e8-44b3-a9e4-777c7b3d7134/TM2040_PL-Handbook-and-Collateral-2026-27_Digital_21.10.pdf",
+                "name": "Premier League Handbook · C.1–C.6, C.14 and C.17"
+            }
+        ],
+        "isPublished": true,
+        "wordCount": 947
+    },
+    {
+        "id": 34,
+        "title": "Why the same league table can produce different champions across Europe",
+        "description": "Two fictional leaders finish level on points and goal difference. Apply five 2026/27 rulebooks, then change one goal to see which title moves.",
+        "category": "European Football",
+        "section": "Original Research",
+        "relatedIds": [
+            15,
+            21,
+            22
+        ],
+        "articleType": "Comparative rules analysis",
+        "author": "TV96 Live",
+        "publishedAt": "2026-12-18T08:00:00+03:00",
+        "image": "/images/articles/title-fork.webp",
+        "imageAlt": "Two paths diverging above a football",
+        "imageCredit": "Original TV96 Live illustration, created with code",
+        "sources": [
+            {
+                "url": "https://resources.premierleague.pulselive.com/premierleague/document/2026/10/22/24902579-d9e8-44b3-a9e4-777c7b3d7134/TM2040_PL-Handbook-and-Collateral-2026-27_Digital_21.10.pdf",
+                "name": "England · Premier League Handbook 2026/27, C.4–C.6 and C.17, PDF pages 63–64"
+            },
+            {
+                "url": "https://rfef.es/sites/default/files/pdf/circulares/1._Circular_84_-_CNL_Primera_y_Segunda_Division___Anexo.pdf?cb=6df81e55",
+                "name": "Spain · RFEF competition rules, Article 10, two-club tie, PDF page 7"
+            },
+            {
+                "url": "https://files.figc.it/version/c%3AZmUzYzk0MzUtMzU0Zi00%3AYTk3YzZiZGEtYmExYi00/244%20-%20Deroga%20art.%2051%20NOIF%20-%20Determinazione%20classifica%20Campionato%20Serie%20A%20ss%202026%20-%202027.pdf",
+                "name": "Italy · FIGC 244/A, 27 May 2026, clauses i, iii and iv"
+            },
+            {
+                "url": "https://media.dfl.de/sites/2/2026/06/Spielordnung-SpOL-2026-06-11-Stand.pdf",
+                "name": "Germany · DFL Spielordnung, §2(3)(c), 11 June 2026 consolidated text, page 3"
+            },
+            {
+                "url": "https://www.lfp.fr/assets/26_27_LFP_STATUTS_REGLEMENTS_08_09_2026_f2aaaaa325.pdf",
+                "name": "France · LFP 2026/27 regulations, Article 518 ter, PDF page 121"
+            }
+        ],
+        "isPublished": true,
+        "wordCount": 889
+    },
+    {
+        "id": 35,
+        "title": "When does tomorrow’s football match start in East Africa?",
+        "description": "Convert London, Madrid and Berlin kickoffs to Nairobi and Mogadishu time. Four real fixtures show when to move the match to the next calendar day.",
+        "category": "Football Guides",
+        "section": "Original Research",
+        "relatedIds": [
+            9,
+            14,
+            12
+        ],
+        "articleType": "Kickoff time study",
+        "author": "TV96 Live",
+        "publishedAt": "2026-12-18T08:00:00+03:00",
+        "image": "/images/articles/midnight-kickoff.webp",
+        "imageAlt": "Clocks showing ten in the evening and midnight",
+        "imageCredit": "Original TV96 Live illustration, created with code",
+        "sources": [
+            {
+                "url": "https://www.premierleague.com/en/news/2646809",
+                "name": "Premier League · Palace v Arsenal, 5 August 2022"
+            },
+            {
+                "url": "https://www.premierleague.com/en/news/4148310",
+                "name": "Premier League · January 2025 broadcast amendments"
+            },
+            {
+                "url": "https://www.tottenhamhotspur.com/news/983521/arsenal-vs-spurs-how-to-watch-team-news-kit-colours-key-information",
+                "name": "Tottenham · Matchday confirmation of 20:00 UK time"
+            },
+            {
+                "url": "https://www.fcbarcelona.com/en/matches/36024/fc-barcelona-elche-cdr-2014-2015",
+                "name": "FC Barcelona · 2014/15 Copa del Rey, first leg, 8 January"
+            },
+            {
+                "url": "https://www.uefa.com/newsfiles/EURO/2024/2036211_FR.pdf",
+                "name": "UEFA · Berlin final report and clock label"
+            },
+            {
+                "url": "https://www.northeurope.englandfootball.com/england/mens-senior-team/fixtures-results/2023-24/EURO-2024/spain-england-uefa-euro-2024-final-sunday-14-july",
+                "name": "England Football · Final match centre, 20:00 BST"
+            },
+            {
+                "url": "https://www.gov.uk/when-do-the-clocks-change",
+                "name": "UK government · Clock changes"
+            },
+            {
+                "url": "https://data.iana.org/time-zones/tzdb/africa",
+                "name": "IANA time zone database · africa"
+            },
+            {
+                "url": "https://data.iana.org/time-zones/tzdb/backward",
+                "name": "IANA time zone database · backward"
+            },
+            {
+                "url": "https://data.iana.org/time-zones/tzdb/europe",
+                "name": "IANA time zone database · europe"
+            }
+        ],
+        "isPublished": true,
+        "wordCount": 775
+    },
+    {
+        "id": 36,
+        "title": "What happens when an FA Cup winner already qualifies for Europe?",
+        "description": "Two Manchester derby finals ended 2–1. Reconstruct how the winners changed the European destinations of Brighton, Chelsea, Aston Villa and Newcastle.",
+        "category": "English Football",
+        "section": "Original Research",
+        "relatedIds": [
+            19,
+            13,
+            15
+        ],
+        "articleType": "Historical qualification analysis",
+        "author": "TV96 Live",
+        "publishedAt": "2026-12-18T08:00:00+03:00",
+        "image": "/images/articles/cup-allocation.webp",
+        "imageAlt": "A gold cup above a football pitch",
+        "imageCredit": "Original TV96 Live illustration, created with code",
+        "sources": [
+            {
+                "url": "https://www.mancity.com/news/mens/manchester-city-v-manchester-united-fa-cup-final-63821394",
+                "name": "Manchester City · 2023 FA Cup final report"
+            },
+            {
+                "url": "https://www.thefa.com/news/2024/may/25/manchester-united-manchester-city-fa-cup-final-20240525",
+                "name": "The FA · 2024 final report"
+            },
+            {
+                "url": "https://www.premierleague.com/en/news/3211801",
+                "name": "Premier League · 2022/23 allocations, United’s League Cup and West Ham’s independent route"
+            },
+            {
+                "url": "https://www.uefa.com/uefaeuropaleague/history/seasons/2024/clubs/",
+                "name": "UEFA · 2023/24 Europa League participants"
+            },
+            {
+                "url": "https://www.uefa.com/uefaconferenceleague/history/seasons/2024/clubs/",
+                "name": "UEFA · 2023/24 Conference participants, including Villa"
+            },
+            {
+                "url": "https://www.efl.com/news/2024/february/25/carabao-cup--all-the-post-match-stats/",
+                "name": "EFL · Liverpool’s 2024 League Cup win"
+            },
+            {
+                "url": "https://www.premierleague.com/en/news/3999885",
+                "name": "Premier League · Post-final allocation for 2024/25"
+            },
+            {
+                "url": "https://www.uefa.com/news-media/news/029b-1e361573fefc-94aa466245fc-1000--the-cfcb-first-chamber-renders-decision-on-crystal-palace-an/",
+                "name": "UEFA · Palace and Lyon admission decision"
+            },
+            {
+                "url": "https://www.premierleague.com/en/news/4373298/crystal-palaces-appeal-to-play-in-europa-league-rejected-by-cas",
+                "name": "Premier League · CAS outcome"
+            },
+            {
+                "url": "https://www.uefa.com/uefaeuropaleague/news/029c-1e9b4e18c28e-3bb76afa22ac-1000--europa-league-league-phase-fixtures-and-results-by-team/",
+                "name": "UEFA · Forest’s 2025/26 Europa League results"
+            },
+            {
+                "url": "https://www.rsssf.org/tablese/eng2023.html",
+                "name": "RSSSF · 2022/23 final table"
+            },
+            {
+                "url": "https://www.rsssf.org/tablese/eng2024.html",
+                "name": "RSSSF · 2023/24 final table"
+            },
+            {
+                "url": "https://www.rsssf.org/tablese/eng2025.html",
+                "name": "RSSSF · 2024/25 final table"
+            }
+        ],
+        "isPublished": true,
+        "wordCount": 939
     }
 ];
 
@@ -626,7 +850,7 @@ function getRelatedArticles(article, limit = 3) {
 
 function getFeaturedArticles(limit = 4) {
     const published = getPublishedArticles();
-    return [13, 14, 24].map(id => published.find(article => article.id === id)).filter(Boolean).slice(0, limit);
+    return [34, 36, 33].map(id => published.find(article => article.id === id)).filter(Boolean).slice(0, limit);
 }
 
 function escapeArticleText(value) {
@@ -670,7 +894,7 @@ function renderNewsCard(a) {
 
 function getHomeArticles(limit = 4) {
     const published = getPublishedArticles().filter(article => new Date(article.publishedAt).getTime() <= Date.now());
-    return [12, 19, 16, 23].map(id => published.find(article => article.id === id)).filter(Boolean).slice(0, limit);
+    return [33, 35, 34, 36].map(id => published.find(article => article.id === id)).filter(Boolean).slice(0, limit);
 }
 
 function renderHomeStory(article, featured = false) {
