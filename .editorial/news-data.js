@@ -1113,6 +1113,146 @@ const articles = [
             }
         ],
         "isPublished": true
+    },
+    {
+        "id": 37,
+        "title": "Manchester City's 115 Charges: The Full Timeline, Trophies Won, Possible Punishments and the Future of the Club",
+        "description": "City’s appeal explained, with a season-by-season trophy audit and 24 points-deduction scenarios tested against ten Premier League relegation tables.",
+        "category": "Original Research & Analysis",
+        "section": "Original Research",
+        "relatedIds": [
+            33,
+            34,
+            36
+        ],
+        "articleType": "Financial regulation and historical analysis",
+        "author": "TV96 Live Editorial Team",
+        "publishedAt": "2026-12-19T11:54:00+03:00",
+        "image": "/images/articles/city-finances.png",
+        "imageAlt": "Balance scales, financial records and a football in a sky-blue stadium",
+        "imageCredit": "Original AI-generated editorial illustration for TV96 Live",
+        "brandingReview": "clear",
+        "sources": [
+            {
+                "name": "[1] Premier League · 6 February 2023 referral and seasons",
+                "url": "https://www.premierleague.com/en/news/3045970/premierleague-statement"
+            },
+            {
+                "name": "[2] Commission · full decision, opening paragraphs 1–10 and hearing dates",
+                "url": "https://resources.premierleague.pulselive.com/premierleague/document/2026/12/06/0462c30f-3248-4040-a61c-2986751d6001/Full-decision-of-independent-Commission-regarding-MCFC-dated-2026.09.18.pdf"
+            },
+            {
+                "name": "[3] Premier League · findings announced 29 September",
+                "url": "https://www.premierleague.com/en/news/4727779/premier-league-statement-manchester-city-fc/?embed=true"
+            },
+            {
+                "name": "[4] City · response to the findings",
+                "url": "https://live.mancity.com/news/club/manchester-city-club-statement-premier-league-63926128"
+            },
+            {
+                "name": "[5] City · appeal filed 1 October",
+                "url": "https://live.mancity.com/news/club/manchester-city-lodge-appeal-63926534"
+            },
+            {
+                "name": "[6] Premier League · appeal confirmed",
+                "url": "https://www.premierleague.com/en/news/4729207/premier-league-statement-02-october-2026"
+            },
+            {
+                "name": "[7] Premier League · publication and separate sanction stage",
+                "url": "https://www.premierleague.com/en/news/4787008/independent-commissions-full-decision-on-manchester-city-6-december-2026"
+            },
+            {
+                "name": "[8] Sky Sports · appeal hearing, updated 17 December",
+                "url": "https://www.skysports.com/football/news/13593377/man-city-charges-appeal-process-punishment-hearing-and-what-happens-now-after-guilty-verdict"
+            },
+            {
+                "name": "[9] Sky Sports · procedural update, 18 December",
+                "url": "https://www.skysports.com/football/news/13625253/man-city-transfer-news-enzo-maresca-says-appeal-over-premier-league-charges-will-not-impact-players-wanting-to-join-in-january-window"
+            },
+            {
+                "name": "[10] City · takeover and recruitment, p.10",
+                "url": "https://www.mancity.com/-/media/files/media-guide/tour-media-guide---2017.ashx?la=en#page=10"
+            },
+            {
+                "name": "[11] The Guardian · November 2018 reporting",
+                "url": "https://www.theguardian.com/football/2018/nov/06/manchester-city-uefa-financial-fair-play"
+            },
+            {
+                "name": "[12] UEFA · February 2020 sanction",
+                "url": "https://www.uefa.com/news-media/news/025a-0ebb5e58a3a7-17e0373612bf-1000--club-financial-control-body-adjudicatory-chamber-decision-on/"
+            },
+            {
+                "name": "[13] CAS · reasons and outcome, July 2020",
+                "url": "https://www.tas-cas.org/generated/assets/lists/dceab111-07bc-435f-b5f9-de88eff9db72/CAS_Media_Release_6785_decision.pdf#page=1"
+            },
+            {
+                "name": "[14] CAS 2020/A/6785 · full award",
+                "url": "https://www.tas-cas.org/generated/assets/lists/feb900ba-1137-4b78-a9ff-d68af7869087/CAS_Award_6785___internet__.pdf#page=93"
+            },
+            {
+                "name": "[15] The Guardian · conventional 115 breakdown",
+                "url": "https://www.theguardian.com/football/2026/sep/25/manchester-city-abu-dhabi-era-trophies-transfers-and-charges"
+            },
+            {
+                "name": "[16] Football365 · alternative count attributed to Kieran Maguire",
+                "url": "https://www.football365.com/news/man-city-ffp-citizens-facing-charges-pl-error-fans-sent-unprecedented-warning"
+            },
+            {
+                "name": "[17] City · men’s honours",
+                "url": "https://www.mancity.com/club/honours/team"
+            },
+            {
+                "name": "[18] FA · 2026 Shield",
+                "url": "https://www.thefa.com/news/2026/aug/16/fa-community-shield-2026-report-16082026"
+            },
+            {
+                "name": "[19] My Football Facts · first and second places",
+                "url": "https://www.myfootballfacts.com/world-football/england/league/football-league/english-league-championships-top-5-finishes/"
+            },
+            {
+                "name": "[20] Premier League Handbook 2026/27 · W.31–32 and W.64",
+                "url": "https://resources.premierleague.pulselive.com/premierleague/document/2026/07/31/8a890ff9-176c-4364-a8ff-e08f995e2c86/TM2040_PL-Handbook-and-Collateral-2026-27_Digital_31.07.pdf"
+            },
+            {
+                "name": "[21] Premier League · Everton appeal",
+                "url": "https://www.premierleague.com/en/news/3912574/enticle"
+            },
+            {
+                "name": "[22] City · 2024/25 business performance",
+                "url": "https://www.mancity.com/annualreport2025/business-performance/"
+            },
+            {
+                "name": "[23] EFL · 2026/27 cost controls",
+                "url": "https://www.efl.com/news/2026/may/15/championship-and-league-one-clubs-approve-changes-to-financial-control-rules/"
+            },
+            {
+                "name": "[24] EFL · squad list, historical Regulation 44.9",
+                "url": "https://www.efl.com/documents/efl-handbook.pdf#page=124"
+            },
+            {
+                "name": "[25] Premier League · 2026/27 squad register",
+                "url": "https://www.premierleague.com/en/news/4706139"
+            },
+            {
+                "name": "[26] City · Chelsea match squad",
+                "url": "https://www.mancity.com/news/mens/city-v-chelsea-match-preview-pl-12-dec-63932350"
+            },
+            {
+                "name": "[27] City · Haaland contract",
+                "url": "https://beta.mancity.com/news/mens/erling-haaland-10-year-manchester-city-contract-63872694"
+            },
+            {
+                "name": "[28] City · Foden renewal",
+                "url": "https://www.mancity.com/news/mens/phil-foden-new-manchester-city-contract-63920315"
+            },
+            {
+                "name": "[29] Barcelona · Rodri transfer",
+                "url": "https://www.fcbarcelona.com/en/football/first-team/news/4561501/fc-barcelona-sign-rodrigo-hernndez"
+            }
+        ],
+        "isPublished": true,
+        "imageType": "original-editorial",
+        "rightsStatus": "reviewed"
     }
 ];
 

@@ -122,7 +122,8 @@ for (const article of published) {
     <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`;
     const date = value => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(value));
     const fields = {
-        HEAD: head, TITLE: escape(article.title), PUBLISHED: escape(article.publishedAt), DATE: date(article.publishedAt),
+        HEAD: head + (article.id === 37 ? '<style>body.light-mode #articleHero{background:#eff8f7}body.light-mode #articleHero #articleTitle{color:#046248;-webkit-text-fill-color:#046248}body.light-mode #articleHero .hero-meta,body.light-mode #articleHero .hero-meta a{color:#223b48}</style>' : ''),
+        TITLE: escape(article.title), PUBLISHED: escape(article.publishedAt), DATE: date(article.publishedAt),
         UPDATED: article.updatedAt ? ` · Updated <time datetime="${escape(article.updatedAt)}">${date(article.updatedAt)}</time>` : '',
         CATEGORY: escape(article.category), AUTHOR: escape(article.author), TYPE: escape(`${article.articleType} · ${model.getArticleReadingTime(article)}`),
         IMAGE: delivered ? `<img class="article-main-image" src="${escape(delivered)}" alt="${escape(article.imageAlt || article.title)}" decoding="async">\n        ` : '',
@@ -171,7 +172,9 @@ const config = JSON.parse(read('vercel.json'));
 const verificationFile = 'googleae8e7d185b7c98c3.html';
 assert.equal(read(verificationFile), `google-site-verification: ${verificationFile}`, 'Search Console verification file differs from its original bytes');
 assert(home.includes('<meta name="google-site-verification" content="googleae8e7d185b7c98c3">'), 'Search Console verification tag changed');
-const staticPaths = [...pages.filter(Boolean), 'offline', '404', ...published.map(a => `articles/${a.id}`)]
+// Only articles through 36 had legacy aliases. New articles use the clean static route.
+const legacyArticles = published.filter(article => article.id <= 36);
+const staticPaths = [...pages.filter(Boolean), 'offline', '404', ...legacyArticles.map(a => `articles/${a.id}`)]
     .map(page => `/${page}`);
 const generatedRoute = source => /^\/articles\/(?:\d+(?:\.html)?|:id)$/.test(source) ||
     staticPaths.includes(source.replace(/\.html$/, '')) ||
@@ -193,7 +196,7 @@ config.redirects.push(
     ...staticPaths.map(destination => ({ source: destination + '.html', destination, permanent: true })),
     { source: '/' + verificationFile.slice(0, -5), destination: '/' + verificationFile, permanent: true }
 );
-const destinations = Object.fromEntries(published.map(a => [a.id, `/articles/${a.id}`]));
+const destinations = Object.fromEntries(legacyArticles.map(a => [a.id, `/articles/${a.id}`]));
 const retiredRewrites = [];
 for (const [id, destination] of Object.entries(retirements.merged)) {
     assert(published.some(a => a.id === destination), `Unpublished merge destination: ${destination}`);

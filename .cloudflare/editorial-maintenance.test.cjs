@@ -26,9 +26,9 @@ for (const term of ['Cloudflare Workers', 'Umami', 'Google AdSense', 'local stor
     assert(asset('privacy.html').includes(term), term);
 }
 const pages = [...asset('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]));
-assert.equal(pages.length, 28);
-assert.equal(new Set(pages.map(u => u.href)).size, 28);
-assert.equal(pages.filter(u => u.pathname.startsWith('/articles/')).length, 20);
+assert.equal(pages.length, 29);
+assert.equal(new Set(pages.map(u => u.href)).size, 29);
+assert.equal(pages.filter(u => u.pathname.startsWith('/articles/')).length, 21);
 for (const url of pages) {
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1) + '.html';
     const html = asset(file);
@@ -56,5 +56,5 @@ for (const url of pages) {
         assert.doesNotMatch(html, /class="maintenance-note"/, file);
     }
 }
-console.log('PASS maintenance package, 28 canonicals, 20 bylines, privacy, ads, official links and no football loaders');
+console.log('PASS maintenance package, 29 canonicals, 21 bylines, privacy, ads, official links and no football loaders');
 console.log(assets);

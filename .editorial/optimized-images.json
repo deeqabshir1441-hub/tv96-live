@@ -190,5 +190,13 @@
     "height": 800,
     "sourceBytes": 97066,
     "deliveryBytes": 26332
+  },
+  "/images/articles/city-finances.png": {
+    "sourceSha256": "de56d3fe82826061d5e29ef2ea28311cc604d82660264fbde83bbbfd12ec8d53",
+    "deliverySha256": "7c1546bdc4ab1be13d825681f1d757eb7983236c26df075f8c8840e9287e2bea",
+    "width": 1200,
+    "height": 800,
+    "sourceBytes": 1531024,
+    "deliveryBytes": 158872
   }
 }

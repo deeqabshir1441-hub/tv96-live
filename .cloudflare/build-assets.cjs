@@ -14,11 +14,11 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const excluded = new Set(read('.vercelignore').split(/\r?\n/).map(line => line.trim()));
 const sitemap = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]));
 assert(sitemap.every(url => url.origin === origin && !url.search && !url.hash));
-assert.equal(sitemap.length, 28);
-assert.equal(new Set(sitemap.map(url => url.pathname)).size, 28);
+assert.equal(sitemap.length, 29);
+assert.equal(new Set(sitemap.map(url => url.pathname)).size, 29);
 const articles = sitemap.filter(url => /^\/articles\/\d+$/.test(url.pathname));
-assert.equal(articles.length, 20);
-for (const id of [33, 34, 35, 36]) assert(articles.some(url => url.pathname === '/articles/' + id));
+assert.equal(articles.length, 21);
+for (const id of [33, 34, 35, 36, 37]) assert(articles.some(url => url.pathname === '/articles/' + id));
 
 const pages = [...sitemap.map(url => url.pathname === '/' ? 'index.html' : url.pathname.slice(1) + '.html'), '404.html', 'offline.html'];
 const assets = new Set([...pages, 'ads.txt', 'robots.txt', 'sitemap.xml', 'manifest.json', 'sw.js',

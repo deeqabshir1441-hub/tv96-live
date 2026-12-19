@@ -33,8 +33,8 @@ for (const mode of ['maintenance', 'sportapi']) {
         assert.match(u.pathname, /^\/(?:articles\/\d+|news|about|matches|standings|contact|terms|privacy)?$/);
         return u.pathname === '/' ? 'index.html' : u.pathname.slice(1) + '.html';
     });
-    assert.equal(new Set(pages).size, 28);
-    assert.equal(pages.filter(f => f.startsWith('articles/')).length, 20);
+    assert.equal(new Set(pages).size, 29);
+    assert.equal(pages.filter(f => f.startsWith('articles/')).length, 21);
     const allowed = new Set([...pages, '404.html', 'offline.html', '_headers', '_redirects',
         'ads.txt', 'robots.txt', 'sitemap.xml', 'manifest.json', 'sw.js', 'site-chrome.css',
         'site-header.js', 'style.css', 'news-style.css', 'privacy-style.css', 'matches-data.js',

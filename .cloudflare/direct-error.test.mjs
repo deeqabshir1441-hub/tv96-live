@@ -42,8 +42,8 @@ async function checkRoutes() {
         assert.equal(proof.status, 200);
         assert.equal(await proof.text(), 'google-site-verification: ' + verification.slice(1));
         const urls = Array.from(asset('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g), m => new URL(m[1]));
-        assert.equal(urls.length, 28);
-        assert.equal(urls.filter(u => u.pathname.startsWith('/articles/')).length, 20);
+        assert.equal(urls.length, 29);
+        assert.equal(urls.filter(u => u.pathname.startsWith('/articles/')).length, 21);
         for (const url of urls) {
             const route = url.pathname;
             const response = await get(route);
@@ -61,7 +61,7 @@ async function checkRoutes() {
             assert.equal(r.status, 200);
             assert(Buffer.from(await r.arrayBuffer()).equals(fs.readFileSync(path.join(directory,file))));
         }
-        console.log('PASS error body, missing routes, 28 pages, 20 articles, navigation and support files');
+        console.log('PASS error body, missing routes, 29 pages, 21 articles, navigation and support files');
     } finally { await app.dispose(); }
 }
 await checkRoutes();
