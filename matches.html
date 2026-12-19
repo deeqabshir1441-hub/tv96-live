@@ -57,6 +57,105 @@
                 margin-bottom: 14px;
             }
         }
+        .matches-list-page main.fixtures-dashboard {
+         --ink:#f1f7fc;--dim:#abc0cf;--bg:#0c202e;--bar:#143141;--line:#244050;--accent:#65ebbb;--wash:#0f3d36;--warn:#ffce7a;
+         max-width:1056px;margin:22px auto 0;padding:0 20px;color:var(--ink);font:400 16px/1.4 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums
+        }
+        .light-mode.matches-list-page main.fixtures-dashboard{--ink:#102537;--dim:#4b6374;--bg:#fff;--bar:#eaf2f6;--line:#d4e1e7;--accent:#006947;--wash:#d9f6ea;--warn:#884800}
+        .matches-list-page .fixtures-dashboard .section-block,.matches-list-page .fixtures-dashboard .fixtures-container{display:block;margin:0;padding:0;border:none;box-shadow:none;background:none;overflow:visible}
+        .fixtures-dashboard .section-block::before,.fixtures-dashboard .fixtures-container::before,.fixtures-dashboard [hidden]{display:none!important}
+        .fixtures-dashboard .fixture-head,.fixtures-dashboard .fixture-title,.fixtures-dashboard .competition-heading,.fixtures-dashboard .fixture-team,.fixtures-dashboard .fixture-freshness{display:flex;align-items:center}
+        .fixtures-dashboard .fixture-head{justify-content:space-between;gap:12px;padding:0 0 14px}
+        .fixtures-dashboard .fixture-title{gap:14px;flex-wrap:wrap}
+        .fixtures-dashboard .fixture-head h1,.fixtures-dashboard .competition-heading h2{color:var(--ink);background:none;margin:0;padding:0;text-transform:none;letter-spacing:-.035em;line-height:1.2;font-weight:750;text-align:left}
+        .fixtures-dashboard .fixture-head h1{font-size:31px;border-left:4px solid var(--accent);padding-left:12px}
+        .fixtures-dashboard #matches-heading{display:block;color:var(--dim);font-size:14px;margin:5px 0 0 16px}
+        .fixtures-dashboard .fixture-banner{width:28%;height:60px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:linear-gradient(105deg,#0c2434,#12374a,#0c2434)}
+        .matches-list-page .fixtures-dashboard #live-count{display:inline-flex;align-items:center;gap:6px;color:var(--accent);background:var(--wash);border:none;border-radius:30px;font-size:13px;padding:5px 10px;font-weight:700;line-height:1.3;animation:none}
+        .matches-list-page .fixtures-dashboard #live-count::before,.fixtures-dashboard .is-live .fixture-status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;animation:none;box-shadow:none;margin:0}
+        .matches-list-page .fixtures-dashboard #matches-updated{display:flex;flex-wrap:wrap;gap:5px 30px;color:var(--dim);font:500 13px/1.5 "Segoe UI",Arial,sans-serif;text-align:left;max-width:none;margin:0 0 16px;padding:0}
+        .fixtures-dashboard .fixture-freshness time{color:var(--ink);font-weight:600;margin-left:4px}
+        .fixtures-dashboard .fixture-dates{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-radius:16px;border:1px solid var(--line);padding:5px;background:var(--bg);margin-bottom:17px}
+        .fixtures-dashboard .fixture-dates .fixture-day{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;color:var(--ink);font:650 16px/1.25 "Segoe UI",Arial,sans-serif;min-height:60px;min-width:0;background:none;box-shadow:none;border:none;border-radius:11px;padding:3px;cursor:pointer;transition:none}
+        .fixtures-dashboard .fixture-day time{font-weight:500;font-size:13px;color:var(--dim)}
+        .fixtures-dashboard .fixture-dates button:hover{background:var(--bar)}
+        .fixtures-dashboard .fixture-dates button[aria-pressed=true]{background:#047451;color:white}
+        .fixtures-dashboard .fixture-dates button[aria-pressed=true] time{color:white}
+        .fixtures-dashboard .fixture-dates button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+        .fixtures-dashboard #matches-container{display:grid;gap:15px;grid-template-columns:minmax(0,1fr);margin:0;padding:0}
+        .fixtures-dashboard .competition-group{background:var(--bg);border:1px solid var(--line);border-radius:15px;overflow:hidden;margin:0;padding:0;box-shadow:0 3px 12px #07172706}
+        .fixtures-dashboard .competition-heading{background:var(--bar);gap:10px;padding:10px 20px;min-height:46px}
+        .fixtures-dashboard .competition-heading h2{font-size:17px;letter-spacing:-.015em;overflow-wrap:anywhere}
+        .fixtures-dashboard .competition-heading span{font-size:13px;color:var(--dim);margin-left:auto;white-space:nowrap}
+        .fixtures-dashboard .fixture-game{display:grid;grid-template-columns:126px minmax(0,1fr) 126px;grid-template-rows:auto auto;column-gap:12px;align-items:center;min-height:70px;margin:0 20px;padding:12px 0}
+        .fixtures-dashboard .fixture-game+.fixture-game{border-top:1px solid var(--line)}
+        .fixtures-dashboard .fixture-kickoff{display:contents}
+        .fixtures-dashboard .fixture-kickoff strong{grid-column:1;grid-row:1/3;font-size:16px;color:var(--ink);font-weight:650}
+        .fixtures-dashboard .fixture-kickoff small{grid-column:3;grid-row:2;text-align:right;font-size:12px;line-height:1.35;color:var(--dim)}
+        .fixtures-dashboard .fixture-status{grid-column:3;grid-row:1/3;display:flex;gap:6px;align-items:center;justify-self:end;color:var(--dim);font-size:14px;font-weight:650;text-align:right}
+        .fixtures-dashboard .fixture-status:has(+small){grid-row:1}
+        .fixtures-dashboard .is-live .fixture-status,.fixtures-dashboard .is-upcoming .fixture-status{color:var(--accent)}
+        .fixtures-dashboard .is-other .fixture-status{color:var(--warn)}
+        .fixtures-dashboard .fixture-teams{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:minmax(0,1fr) 34px 34px minmax(0,1fr);align-items:center;gap:4px}
+        .fixtures-dashboard .fixture-team{font-size:16px;font-weight:600;gap:10px;color:var(--ink);line-height:1.3}
+        .fixtures-dashboard .fixture-team,.fixtures-dashboard .fixture-club{min-width:0;overflow-wrap:anywhere}
+        .fixtures-dashboard .fixture-home{text-align:right;justify-content:flex-end;margin-right:12px}
+        .fixtures-dashboard .fixture-away{margin-left:12px}
+        .fixtures-dashboard .fixture-team img,.fixtures-dashboard .competition-heading img{flex:none;width:20px;height:20px}
+        .fixtures-dashboard .fixture-score{font-size:18px;font-weight:720;text-align:center;background:var(--bar);padding:4px 0;border-radius:7px;color:var(--ink)}
+        .fixtures-dashboard .is-live .fixture-score{color:var(--accent);background:var(--wash)}
+        .fixtures-dashboard .is-upcoming .fixture-score{color:var(--dim);background:transparent}
+        .fixtures-dashboard .data-context{margin-top:22px}
+        @media(max-width:840px){.fixtures-dashboard .fixture-game{grid-template-columns:78px minmax(0,1fr) 106px}.fixtures-dashboard .fixture-teams{grid-template-columns:minmax(0,1fr) 30px 30px minmax(0,1fr)}.fixtures-dashboard .fixture-team{font-size:15px;gap:6px}.fixtures-dashboard .fixture-home{margin-right:4px}.fixtures-dashboard .fixture-away{margin-left:4px}}
+        @media(max-width:680px){
+        .matches-list-page main.fixtures-dashboard{padding:0 12px;margin-top:18px}
+        .fixtures-dashboard .fixture-head{display:grid;grid-template-columns:1fr;gap:12px;padding-bottom:12px}
+        .fixtures-dashboard .fixture-banner{grid-row:1;width:100%;height:45px}
+        .fixtures-dashboard .fixture-head h1{font-size:24px;border-width:3px;padding-left:9px}
+        .fixtures-dashboard .fixture-title{gap:6px;justify-content:space-between}
+        .fixtures-dashboard #matches-heading{font-size:12px;margin:4px 0 0 12px}
+        .matches-list-page .fixtures-dashboard #matches-updated{font-size:12px;display:block;margin-bottom:12px}
+        .fixtures-dashboard .fixture-freshness span{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 4px}
+        .fixtures-dashboard .fixture-freshness time{margin:0}
+        .fixtures-dashboard .fixture-dates{gap:2px;padding:4px;margin-bottom:12px;border-radius:13px}
+        .fixtures-dashboard .fixture-dates .fixture-day{font-size:14px;min-height:54px;gap:3px;border-radius:9px}
+        .fixtures-dashboard .fixture-day time{font-size:12px}
+        .fixtures-dashboard .competition-heading{padding:9px 12px;min-height:40px;gap:7px}
+        .fixtures-dashboard .competition-heading h2{font-size:15px}.fixtures-dashboard .competition-heading span{font-size:12px}
+        .fixtures-dashboard .fixture-game{display:grid;grid-template-columns:94px minmax(0,1fr);gap:10px;margin:0 12px;padding:11px 0;min-height:80px}
+        .fixtures-dashboard .fixture-kickoff{display:flex;flex-direction:column;align-items:start;gap:2px;grid-column:1;grid-row:1/3}
+        .fixtures-dashboard .fixture-kickoff strong{font-size:14px}
+        .fixtures-dashboard .fixture-status,.fixtures-dashboard .fixture-kickoff small{text-align:left;font-size:12px;line-height:1.3}
+        .fixtures-dashboard .fixture-teams{grid-template-columns:minmax(0,1fr) 27px;gap:5px}
+        .fixtures-dashboard .fixture-team{margin:0;font-size:14px;gap:6px;text-align:left;justify-content:start}
+        .fixtures-dashboard .fixture-home img{order:-1}
+        .fixtures-dashboard .fixture-team img{width:17px;height:17px}
+        .fixtures-dashboard .fixture-away{grid-column:1;grid-row:2}
+        .fixtures-dashboard .away-score{grid-column:2;grid-row:2}
+        .fixtures-dashboard .fixture-score{font-size:15px;padding:2px 0;border-radius:6px}
+        .fixtures-dashboard #matches-container{gap:12px}
+        }
+        @media(max-width:355px){.matches-list-page main.fixtures-dashboard{padding:0 9px}.fixtures-dashboard .fixture-game{margin:0 9px;grid-template-columns:81px minmax(0,1fr);gap:6px}.fixtures-dashboard .fixture-team{font-size:13px}.fixtures-dashboard .fixture-dates .fixture-day{font-size:13px}.fixtures-dashboard .fixture-head h1{font-size:22px}}
+        .fixtures-dashboard .fixture-head h1{-webkit-text-fill-color:currentColor}
+        .fixtures-dashboard .fixture-banner img{width:100%;height:60px;object-fit:cover;object-position:center}
+        .fixtures-dashboard .data-context a{color:var(--accent)}
+        .fixtures-dashboard .fixture-notice{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:22px;color:var(--dim)}
+        .fixtures-dashboard .fixture-notice strong{color:var(--ink);display:block}
+        @media(max-width:680px){.fixtures-dashboard .fixture-banner img{width:min(100%,210px);height:45px}}
+
+        body.light-mode.matches-list-page .fixtures-dashboard .fixtures-container,body.light-mode.matches-list-page .fixtures-dashboard .section-block{background:transparent;box-shadow:none}
+        .fixtures-dashboard .fixture-status{overflow-wrap:anywhere}
+        /* The maintenance build retains the official competition directory in this block. */
+        .fixtures-dashboard .fixture-title .maintenance-note:has(> h1:only-child){display:contents}
+        .fixtures-dashboard .fixture-head:has(.maintenance-note p){flex-direction:column;align-items:stretch}
+        .fixtures-dashboard .fixture-head:has(.maintenance-note p) .fixture-banner{align-self:center}
+        .fixtures-dashboard .fixture-freshness{min-height:20px}
+        /* Reserve the visible list area before the loader and while waiting for the first feed. */
+        .fixtures-dashboard #matches-container[aria-busy="true"]:has(.matches-empty, .fixture-notice) {
+            min-height: max(240px, calc(100vh - 300px));
+            align-content: start;
+        }
+        @media(max-width:680px){.fixtures-dashboard .fixture-freshness{min-height:36px}}
     </style>
 <style>.data-context { margin: 24px 0; padding: 20px; border: 1px solid var(--border-color, #777); border-radius: 12px; color: var(--text-primary); background: var(--bg-secondary); line-height: 1.7; overflow-wrap: anywhere; } .data-context h2 { font-size: 1.25rem; margin: 0 0 12px; } .data-context p { margin: 10px 0; } .data-context a { color: var(--accent-color, #16855e); text-decoration: underline; } .data-context dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; } .data-context dt { font-weight: 700; } .data-context dd { margin: 0; }</style>
 </head>
@@ -109,28 +208,20 @@
         </div>
     </section>
 
-    <main class="matches-page">
+    <main class="matches-page fixtures-dashboard">
         <section class="section-block" aria-label="Football matches">
             <div class="fixtures-container">
-                <div class="maintenance-note"><h1>Football fixtures</h1><p>Fixtures, live scores and league tables are paused for planned maintenance. Read our <a href="/news">News &amp; Guides</a> or check the official competition sites below.</p><p>Official competitions &middot; <a href="https://www.premierleague.com/en/fixtures">Premier League</a> &middot; <a href="https://www.uefa.com/uefachampionsleague/fixtures-results/">Champions League</a> &middot; <a href="https://www.laliga.com/en-GB">La Liga</a> &middot; <a href="https://en.legaseriea.it/serie-a/standings?lang=en">Serie A</a> &middot; <a href="https://www.bundesliga.com/en/bundesliga/table">Bundesliga</a> &middot; <a href="https://ligue1.com/">Ligue 1</a></p></div>
-                <div class="tv96-banner">
-                    <img src="tv96-banner.png" alt="TV96 Live">
-                </div>
-<template data-live-football>
-                <div class="matches-section-heading">
-                    <div>
-                        <h2 id="matches-heading">Today&rsquo;s Matches</h2>
-                        <p>Live scores and upcoming fixtures</p>
-                    </div>
-                    <div class="matches-heading-status">
-                        <span id="live-count" hidden>0 Live</span>
-                        <span id="matches-updated" aria-live="polite">Loading matches…</span>
-                    </div>
-                </div>
-                <div class="nav-tabs" role="group" aria-label="Match day">
-                    <button class="nav-item tab-btn" type="button" data-day="shalay" aria-pressed="false">Yesterday</button>
-                    <button class="nav-item tab-btn active" type="button" data-day="maanta" aria-pressed="true">Today</button>
-                    <button class="nav-item tab-btn" type="button" data-day="berri" aria-pressed="false">Tomorrow</button>
+                <div class="fixture-head">
+                <div><div class="fixture-title"><div class="maintenance-note"><h1>Football fixtures</h1><p>Fixtures, live scores and league tables are paused for planned maintenance. Read our <a href="/news">News &amp; Guides</a> or check the official competition sites below.</p><p>Official competitions &middot; <a href="https://www.premierleague.com/en/fixtures">Premier League</a> &middot; <a href="https://www.uefa.com/uefachampionsleague/fixtures-results/">Champions League</a> &middot; <a href="https://www.laliga.com/en-GB">La Liga</a> &middot; <a href="https://en.legaseriea.it/serie-a/standings?lang=en">Serie A</a> &middot; <a href="https://www.bundesliga.com/en/bundesliga/table">Bundesliga</a> &middot; <a href="https://ligue1.com/">Ligue 1</a></p></div>
+                <span id="live-count" hidden></span></div>
+                <span id="matches-heading">East Africa Time (EAT) · UTC+3</span></div>
+                <div class="fixture-banner"><img src="tv96-banner.png" alt="TV96 Live"></div></div>
+                <template data-live-football>
+                <div class="fixture-freshness" id="matches-updated" aria-live="polite">Loading matches…</div>
+                <div class="fixture-dates" role="group" aria-label="Match day in East Africa Time">
+                <button class="tab-btn fixture-day" type="button" data-day="shalay" aria-pressed="false">Yesterday<time></time></button>
+                <button class="tab-btn fixture-day active" type="button" data-day="maanta" aria-pressed="true">Today<time></time></button>
+                <button class="tab-btn fixture-day" type="button" data-day="berri" aria-pressed="false">Tomorrow<time></time></button>
                 </div>
                 <div id="matches-container" aria-busy="true">
                     <div class="matches-empty"><i class="fa-solid fa-spinner fa-spin"></i>Loading matches...</div>
@@ -195,9 +286,17 @@
         function renderMatches(day) {
             const container = document.getElementById("matches-container");
             const matches = displayMatches(day);
-            const heading = document.getElementById("matches-heading");
-            const headingLabels = { shalay: "Yesterday's Matches", maanta: "Today's Matches", berri: "Tomorrow's Matches" };
-            if (heading) heading.textContent = headingLabels[day] || "Today's Matches";
+            // Use the validated feed calendar, including its Nairobi day boundary.
+            for (const button of document.querySelectorAll('.fixture-dates button')) {
+                const date = matchLoad.dates?.[button.dataset.day];
+                const time = button.querySelector('time');
+                if (date && time.dateTime !== date) {
+                    time.dateTime = date;
+                    time.textContent = new Date(date + 'T00:00:00+03:00').toLocaleDateString('en-GB', {
+                        weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Nairobi'
+                    });
+                }
+            }
 
             const liveCount = matches.filter(match => match.status === "Live").length;
             const liveBadge = document.getElementById("live-count");
@@ -206,7 +305,16 @@
                 liveBadge.hidden = liveCount === 0;
             }
 
-            if (renderMatchLoadState(container, matches, day)) return;
+            const unavailable = renderMatchLoadState(container, matches, day);
+            // Format only the normal freshness message. Preserve warnings and fallback text verbatim.
+            const updated = document.getElementById('matches-updated');
+            const times = updated.textContent.match(/^Last checked (.+? EAT)(?: Latest provider update (.+? EAT)\.)?$/);
+            if (times && !matchLoad.incomplete && !matchLoad.stale && !matchLoad.error) {
+                updated.innerHTML = ['Last checked', 'Latest provider update'].map((label, i) =>
+                    times[i + 1] ? '<span>' + label + ' <time>' + escapeHtml(times[i + 1]) + '</time></span>' : ''
+                ).join(' ');
+            }
+            if (unavailable) return;
 
             const toMinutes = time => {
                 const [hours, minutes] = String(time || "00:00").split(":").map(Number);
@@ -228,13 +336,15 @@
                     : toMinutes(first.displayTime) - toMinutes(second.displayTime);
             });
 
-            container.innerHTML = sortedMatches.map(match => {
-                const homeLogo = '/football-fallback.svg';
-                const awayLogo = '/football-fallback.svg';
-                const leagueLogo = '/football-fallback.svg';
-                const homeCrest = homeLogo ? `<img src="${escapeHtml(homeLogo)}" alt="${escapeHtml(match.home)}" class="team-logo" loading="lazy">` : "";
-                const awayCrest = awayLogo ? `<img src="${escapeHtml(awayLogo)}" alt="${escapeHtml(match.away)}" class="team-logo" loading="lazy">` : "";
-                const competitionCrest = leagueLogo ? `<img src="${escapeHtml(leagueLogo)}" alt="" class="league-logo-img" style="width:18px;height:18px;margin-right:8px;border-radius:2px;background:white;padding:1px;">` : "";
+            // First appearance determines competition order. Preserve the sorted order inside each group.
+            const groups = new Map();
+            for (const match of sortedMatches) {
+                const key = match.competitionCode || match.league;
+                if (!groups.has(key)) groups.set(key, []);
+                groups.get(key).push(match);
+            }
+            const ball = '<img width="20" height="20" src="/football-fallback.svg" alt="">';
+            function renderRow(match) {
                 const kickoff = new Date(`${match.matchDate}T${match.displayTime}:00+03:00`);
                 const minutesUntilKickoff = Math.ceil((kickoff.getTime() - Date.now()) / 60000);
                 let timingText = match.status === 'Finished' ? 'Full time' : '';
@@ -248,25 +358,35 @@
                             : match.matchDate;
                 }
 
-                return `
-                    <div class="match-link-wrapper" data-is-live="${match.statusClass === "status-live"}">
-                        <div class="match-card">
-                            <div class="league-header">${competitionCrest}<span class="league-name">${escapeHtml(match.league)}</span></div>
-                            <div class="match-row">
-                                <div class="teams">
-                                    <div class="team">${homeCrest}<span class="team-name">${escapeHtml(match.home)}</span><span class="score home-score">${escapeHtml(match.homeScore ?? '\u2014')}</span></div>
-                                    <div class="team">${awayCrest}<span class="team-name">${escapeHtml(match.away)}</span><span class="score away-score">${escapeHtml(match.awayScore ?? '\u2014')}</span></div>
-                                </div>
-                                <div class="status-box">
-                                    <div class="time">${escapeHtml(match.displayTime)}</div>
-                                    <div class="status ${escapeHtml(match.statusClass)}">${escapeHtml(match.status)}</div>
-                                    <div class="match-timing">${escapeHtml(timingText)}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>`;
-            }).join("");
+                const tone = match.status === 'Live' ? 'is-live'
+                    : match.status === 'Upcoming' ? 'is-upcoming'
+                    : match.status === 'Finished' ? 'is-finished' : 'is-other';
+                return `<div class="fixture-game ${tone}" data-id="${escapeHtml(match.id)}">
+                    <div class="fixture-kickoff">
+                        <strong>${escapeHtml(match.displayTime)}</strong>
+                        <span class="fixture-status">${escapeHtml(match.status)}</span>
+                        ${timingText ? '<small>' + escapeHtml(timingText) + '</small>' : ''}
+                    </div>
+                    <div class="fixture-teams">
+                        <span class="fixture-team fixture-home"><span class="fixture-club">${escapeHtml(match.home)}</span>${ball}</span>
+                        <span class="fixture-score home-score">${escapeHtml(match.homeScore ?? '—')}</span>
+                        <span class="fixture-score away-score">${escapeHtml(match.awayScore ?? '—')}</span>
+                        <span class="fixture-team fixture-away">${ball}<span class="fixture-club">${escapeHtml(match.away)}</span></span>
+                    </div>
+                </div>`;
+            }
 
+            container.innerHTML = Array.from(groups.values(), rows => {
+                const league = escapeHtml(rows[0].league);
+                const games = rows.map(renderRow).join('');
+                return `<section class="competition-group">
+                    <div class="competition-heading">
+                        ${ball}<h2>${league}</h2>
+                        <span>${rows.length} ${rows.length === 1 ? 'match' : 'matches'}</span>
+                    </div>
+                    ${games}
+                </section>`;
+            }).join('');
             window.lucide?.createIcons();
         }
 
