@@ -165,6 +165,13 @@ export function createWorker(platform) {
         async fetch(request, env, ctx) {
             const url = new URL(request.url);
             const path = url.pathname.replace(/\/$/, '') || '/';
+            // Direct requests for the error document must use the same body as missing pages.
+            // Activation requires these paths to reach the Worker before static asset routing.
+            if ((path === '/404' || path === '/404.html') && ['GET', 'HEAD'].includes(request.method)) {
+                const page = await env.ASSETS.fetch(new Request(new URL('/404', url)));
+                const headers = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+                return new Response(request.method === 'HEAD' ? null : page.body, { status: 404, headers });
+            }
             if (path === '/api/matches' || path === '/api/standings') {
                 if (isMaintenance(env)) return maintenance(request.method);
                 url.pathname = path;

@@ -13,6 +13,10 @@
     "not_found_handling": "404-page",
     "run_worker_first": [
       "/api/*",
+      "/404",
+      "/404/",
+      "/404.html",
+      "/404.html/",
       "/article-template",
       "/article-template.html",
       "/articles/8",

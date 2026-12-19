@@ -26,8 +26,9 @@ for (const term of ['Cloudflare Workers', 'Umami', 'Google AdSense', 'local stor
     assert(asset('privacy.html').includes(term), term);
 }
 const pages = [...asset('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]));
-assert.equal(pages.length, 24);
-assert.equal(pages.filter(u => u.pathname.startsWith('/articles/')).length, 16);
+assert.equal(pages.length, 28);
+assert.equal(new Set(pages.map(u => u.href)).size, 28);
+assert.equal(pages.filter(u => u.pathname.startsWith('/articles/')).length, 20);
 for (const url of pages) {
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1) + '.html';
     const html = asset(file);
@@ -38,19 +39,22 @@ for (const url of pages) {
     assert.equal((html.match(/adsbygoogle\.js/g) || []).length, Number(eligible), file);
     if (eligible) assert(html.includes('client=ca-pub-9924964891667864'), file);
     if (article) {
-        assert.match(html, /<a id="articleAuthor" href="\/about#editorial">TV96 Live Editorial Team<\/a>/);
+        const author = /^articles\/3[3-6]\.html$/.test(file) ? 'TV96 Live' : 'TV96 Live Editorial Team';
+        assert(html.includes(`<a id="articleAuthor" href="/about#editorial">${author}</a>`), file);
         const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+        assert.equal(schema.author.name, author);
         assert.equal(schema.author.url, 'https://www.tv96live.org/about#editorial');
-    } else if (file !== 'contact.html') {
-        assert.match(html, /planned maintenance/, file);
     }
     if (['index.html', 'standings.html', 'matches.html'].includes(file)) {
+        assert.match(html, /planned maintenance/, file);
         assert(html.includes('href="/news"') && html.includes('href="/articles/'), file);
         for (const host of ['www.uefa.com', 'www.premierleague.com', 'www.laliga.com',
             'www.bundesliga.com', 'en.legaseriea.it', 'ligue1.com']) {
             assert(html.includes('href="https://' + host + '/'), file + ' ' + host);
         }
+    } else {
+        assert.doesNotMatch(html, /class="maintenance-note"/, file);
     }
 }
-console.log('PASS maintenance package, 24 canonicals, 16 bylines, privacy, ads, official links and no football loaders');
+console.log('PASS maintenance package, 28 canonicals, 20 bylines, privacy, ads, official links and no football loaders');
 console.log(assets);
