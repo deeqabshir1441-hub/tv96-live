@@ -122,7 +122,7 @@ for (const article of published) {
     <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`;
     const date = value => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(value));
     const fields = {
-        HEAD: head + (article.id === 37 ? '<style>body.light-mode #articleHero{background:#eff8f7}body.light-mode #articleHero #articleTitle{color:#046248;-webkit-text-fill-color:#046248}body.light-mode #articleHero .hero-meta,body.light-mode #articleHero .hero-meta a{color:#223b48}</style>' : ''),
+        HEAD: head + ([37, 38].includes(article.id) ? '<style>body.light-mode #articleHero{background:#eff8f7}body.light-mode #articleHero #articleTitle{color:#046248;-webkit-text-fill-color:#046248}body.light-mode #articleHero .hero-meta,body.light-mode #articleHero .hero-meta a{color:#223b48}</style>' : ''),
         TITLE: escape(article.title), PUBLISHED: escape(article.publishedAt), DATE: date(article.publishedAt),
         UPDATED: article.updatedAt ? ` · Updated <time datetime="${escape(article.updatedAt)}">${date(article.updatedAt)}</time>` : '',
         CATEGORY: escape(article.category), AUTHOR: escape(article.author), TYPE: escape(`${article.articleType} · ${model.getArticleReadingTime(article)}`),

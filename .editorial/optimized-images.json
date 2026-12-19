@@ -198,5 +198,13 @@
     "height": 800,
     "sourceBytes": 1531024,
     "deliveryBytes": 158872
+  },
+  "/images/articles/united-decline.png": {
+    "sourceSha256": "13ef4f97a779933fb4ac3f466c5ab473e88ff75ec00420021bf7ac5cc719e92d",
+    "deliverySha256": "d2011a95c1ac9632d06a858b49de6a877ec7773ce872449c8666aea4b0f63e90",
+    "width": 1200,
+    "height": 800,
+    "sourceBytes": 2036663,
+    "deliveryBytes": 317970
   }
 }

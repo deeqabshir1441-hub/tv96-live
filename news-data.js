@@ -971,6 +971,356 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 3609
+    },
+    {
+        "id": 38,
+        "title": "Manchester United's Decline Since Sir Alex Ferguson: A Statistical, Financial and Strategic Analysis (2013–2026)",
+        "description": "Why United fell behind after Ferguson. Compare 13 seasons, every coaching spell, audited accounts and recruitment costs against five final title races.",
+        "category": "Original Research & Analysis",
+        "section": "Original Research",
+        "relatedIds": [
+            37,
+            33,
+            36
+        ],
+        "articleType": "Performance and financial analysis",
+        "author": "TV96 Live Editorial Team",
+        "publishedAt": "2026-12-19T23:51:00+03:00",
+        "image": "/images/articles/united-decline.webp",
+        "imageAlt": "Red performance line above a stadium, financial ledger and tactics board",
+        "imageCredit": "Original AI-generated editorial illustration for TV96 Live",
+        "sources": [
+            {
+                "name": "[L] Football-Data · English league results archive",
+                "url": "https://www.football-data.co.uk/englandm.php"
+            },
+            {
+                "name": "[L] Premier League · tables",
+                "url": "https://www.premierleague.com/en/tables/premier-league/2025-26/all-matchweeks"
+            },
+            {
+                "name": "[L] 2026/27 standings cross-check · secondary",
+                "url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League"
+            },
+            {
+                "name": "[L] 2026/27 fixtures and appearances · secondary",
+                "url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Manchester_United_F.C._season"
+            },
+            {
+                "name": "[H] Premier League · Ferguson",
+                "url": "https://www.premierleague.com/en/events/hall-of-fame/inductees/alex-ferguson"
+            },
+            {
+                "name": "[H] United · Ferguson’s 40th anniversary",
+                "url": "https://www.manutd.com/en/news/sir-alex-ferguson-40th-anniversary-dinner-old-trafford"
+            },
+            {
+                "name": "[H] United · academy graduates",
+                "url": "https://www.manutd.com/en/academy/life-after-the-academy"
+            },
+            {
+                "name": "[H] Investor relations · club history",
+                "url": "https://ir.manutd.com/company-information/history.aspx"
+            },
+            {
+                "name": "[H] United · honours",
+                "url": "https://www.manutd.com/en/club/history/trophy-room"
+            },
+            {
+                "name": "[H] EFL · League Cup winners",
+                "url": "https://www.efl.com/competitions/carabao-cup/roll-of-honour/"
+            },
+            {
+                "name": "[H] FA Cup finals · secondary",
+                "url": "https://en.wikipedia.org/wiki/List_of_FA_Cup_finals"
+            },
+            {
+                "name": "[H] League Cup finals · secondary",
+                "url": "https://en.wikipedia.org/wiki/List_of_EFL_Cup_finals"
+            },
+            {
+                "name": "[H] FA · 2014 final",
+                "url": "https://www.thefa.com/news/2014/may/17/arsenal-v-hull-city-fa-cup-final-2014-match-report"
+            },
+            {
+                "name": "[M] Ten Hag · effective start",
+                "url": "https://www.manutd.com/en/news/erik-ten-hag-appointed-as-man-utd-manager-official-statement"
+            },
+            {
+                "name": "[M] MUFCInfo · manager chronology and departures",
+                "url": "https://www.mufcinfo.com/manupag/managers/managers.html"
+            },
+            {
+                "name": "[M] Manager records · secondary",
+                "url": "https://en.wikipedia.org/wiki/List_of_Manchester_United_F.C._managers"
+            },
+            {
+                "name": "[M] United · permanent managers",
+                "url": "https://www.manutd.com/en/news/uniteds-permanent-post-war-bosses-in-full"
+            },
+            {
+                "name": "[M] Solskjær appointment",
+                "url": "https://www.manutd.com/en/news/manchester-united-announces-ole-gunnar-solskjaer-as-full-time-manager"
+            },
+            {
+                "name": "[M] Ten Hag departure",
+                "url": "https://www.manutd.com/en/news/man-utd-official-club-statement-on-erik-ten-hag-28-oct"
+            },
+            {
+                "name": "[M] Amorim departure",
+                "url": "https://www.manutd.com/en/news/ruben-amorim-departs-role-as-head-coach-of-man-utd"
+            },
+            {
+                "name": "[M] Interim report · note 33, January changes",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/Governance%20Document/2q-2026-interim-report.pdf"
+            },
+            {
+                "name": "[M] Carrick extension",
+                "url": "https://www.manutd.com/en/news/michael-carrick-continues-as-man-united-head-coach-2026"
+            },
+            {
+                "name": "[M] Carrick departure",
+                "url": "https://www.manutd.com/en/news/club-statement-on-michael-carrick-departure"
+            },
+            {
+                "name": "[M] Pochettino appointment",
+                "url": "https://www.manutd.com/en/news/mauricio-pochettino-agrees-to-become-united-head-coach"
+            },
+            {
+                "name": "[R] City managers · secondary",
+                "url": "https://en.wikipedia.org/wiki/List_of_Manchester_City_F.C._managers"
+            },
+            {
+                "name": "[R] Liverpool managers · secondary",
+                "url": "https://en.wikipedia.org/wiki/List_of_Liverpool_F.C._managers"
+            },
+            {
+                "name": "[R] Arsenal managers · secondary",
+                "url": "https://en.wikipedia.org/wiki/List_of_Arsenal_F.C._managers"
+            },
+            {
+                "name": "[R] Chelsea managers · secondary",
+                "url": "https://en.wikipedia.org/wiki/List_of_Chelsea_F.C._managers"
+            },
+            {
+                "name": "[R] Transfermarkt · estimated league transfer balances",
+                "url": "https://www.transfermarkt.com/premier-league/fuenfjahresvergleich/wettbewerb/GB1/plus/0?clubs=alle&option=0&min=2013&max=2025"
+            },
+            {
+                "name": "[G] 2023 interim filing · Arnold departure",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/Governance%20Document/30-sept-2023-mu-plc-interim-accts-as-filed.pdf#page=49"
+            },
+            {
+                "name": "[G] Guardian · 2005 acquisition finance",
+                "url": "https://www.theguardian.com/football/2005/may/24/newsstory.manchesterunited"
+            },
+            {
+                "name": "[G] United · Woodward and Arnold",
+                "url": "https://www.manutd.com/en/news/man-utd-announces-richard-arnold-as-new-chief-executive-officer"
+            },
+            {
+                "name": "[G] United · Ratcliffe transaction",
+                "url": "https://www.manutd.com/en/news/man-utd-reaches-agreement-for-sir-jim-ratcliffe-to-acquire-25-per-cent-shareholding"
+            },
+            {
+                "name": "[G] United · executives",
+                "url": "https://ir.manutd.com/corporate-governance/management.aspx"
+            },
+            {
+                "name": "[G] Ashworth departure",
+                "url": "https://www.manutd.com/en/news/dan-ashworth-leaves-role-as-man-utd-sporting-director-by-mutual-consent"
+            },
+            {
+                "name": "[G] Wilcox departure",
+                "url": "https://www.manutd.com/en/news/club-statement-jason-wilcox-departs-role-at-man-united"
+            },
+            {
+                "name": "[G] United · stadium land",
+                "url": "https://www.manutd.com/en/news/united-secures-land-for-new-old-trafford-stadium"
+            },
+            {
+                "name": "[T] Premier League · Amorim system",
+                "url": "https://www.premierleague.com/en/news/4230932"
+            },
+            {
+                "name": "[T] Premier League · Solskjær transitions",
+                "url": "https://www.premierleague.com/en/news/1519359"
+            },
+            {
+                "name": "[T] United · defensive injuries",
+                "url": "https://www.manutd.com/en/news/erik-ten-hag-provides-injury-update-on-victor-lindelof-22-december-2023"
+            },
+            {
+                "name": "[P] Appearance register 25–99 · secondary",
+                "url": "https://en.wikipedia.org/wiki/List_of_Manchester_United_F.C._players_(25%E2%80%9399_appearances)"
+            },
+            {
+                "name": "[P] Appearance register 100+ · secondary",
+                "url": "https://en.wikipedia.org/wiki/List_of_Manchester_United_F.C._players"
+            },
+            {
+                "name": "[P] Ajax · Antony terms",
+                "url": "https://english.ajax.nl/articles/transfer-antony-matheus-dos-santos-completed/"
+            },
+            {
+                "name": "[P] Juventus · Pogba terms",
+                "url": "https://www.juventus.com/en/news/articles/paul-pogba-joins-manchester-united"
+            },
+            {
+                "name": "[P] United · Lukaku to Inter",
+                "url": "https://www.manutd.com/en/news/romelu-lukaku-completes-transfer-from-man-utd-to-inter-milan"
+            },
+            {
+                "name": "[P] United · Pogba farewell",
+                "url": "https://www.manutd.com/en/mutv/videos/detail/paul-pogba-farewell-video-from-manchester-united-1-june-2022"
+            },
+            {
+                "name": "[P] United · Antony to Betis",
+                "url": "https://www.manutd.com/en/news/man-utd-agree-antony-deal-with-real-betis"
+            },
+            {
+                "name": "[P] United · Højlund to Napoli",
+                "url": "https://www.manutd.com/en/news/transfer-news-hojlund-signs-for-napoli-on-permanent-deal"
+            },
+            {
+                "name": "[P] United · Casemiro contract",
+                "url": "https://www.manutd.com/en/news/casemiro-to-leave-man-utd-at-the-end-of-the-2025-26-season"
+            },
+            {
+                "name": "[P] United · Varane departure",
+                "url": "https://www.manutd.com/en/news/man-utd-announce-official-list-of-retained-and-released-players-2024"
+            },
+            {
+                "name": "[P] United · Maguire renewal",
+                "url": "https://www.manutd.com/en/news/harry-maguire-signs-new-contract-with-man-utd-until-at-least-2027"
+            },
+            {
+                "name": "[P] United · captaincy",
+                "url": "https://www.manutd.com/en/news/mauricio-pochettino-addresses-bruno-fernandes-captaincy-question"
+            },
+            {
+                "name": "[P] Fernandes arrival",
+                "url": "https://www.manutd.com/en/news/man-utd-complete-the-signing-of-bruno-fernandes-from-sporting"
+            },
+            {
+                "name": "[P] Maguire arrival",
+                "url": "https://www.manutd.com/en/news/harry-maguire-confirmed-as-man-utd-third-summer-signing"
+            },
+            {
+                "name": "[P] Mbeumo profile",
+                "url": "https://www.manutd.com/en/teams/mens-team/bryan-mbeumo"
+            },
+            {
+                "name": "[P] Sancho arrival",
+                "url": "https://www.manutd.com/en/news/statement-man-utd-complete-transfer-of-jadon-sancho-from-borussia-dortmund"
+            },
+            {
+                "name": "[P] United · 2026 window",
+                "url": "https://www.manutd.com/en/news/uniteds-summer-transfers-ins-and-outs"
+            },
+            {
+                "name": "[E] Transfermarkt · estimated incoming fees",
+                "url": "https://www.transfermarkt.com/manchester-united/transferrekorde/verein/985"
+            },
+            {
+                "name": "[E] Transfermarkt · incoming fees, page 2",
+                "url": "https://www.transfermarkt.com/manchester-united/transferrekorde/verein/985/page/2"
+            },
+            {
+                "name": "[E] Transfermarkt · estimated outgoing fees",
+                "url": "https://www.transfermarkt.com/manchester-united/rekordabgaenge/verein/985"
+            },
+            {
+                "name": "[N] United · squad numbers",
+                "url": "https://www.manutd.com/en/news/confirmed-our-2026-27-squad-numbers"
+            },
+            {
+                "name": "[N] United · Palace selection",
+                "url": "https://www.manutd.com/en/news/confirmed-united-team-to-face-palace-13-dec-2026"
+            },
+            {
+                "name": "[N] United · European position",
+                "url": "https://www.manutd.com/en/news/where-do-we-stand-in-the-uefa-champions-league-december-2026"
+            },
+            {
+                "name": "[N] UEFA · Champions League matches",
+                "url": "https://www.uefa.com/uefachampionsleague/clubs/52682--man-united/matches/"
+            },
+            {
+                "name": "[Q] United · Q1 FY2027 release, 19 November",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/Governance%20Document/manchester-united-plc-1q27-earnings-release.pdf"
+            },
+            {
+                "name": "[F] 2013 Form 20-F · United plc",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/Annual%20Reports/manchester-united-plc-20f-20131024.pdf"
+            },
+            {
+                "name": "[F] 2014 Form 20-F · United plc",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/Annual%20Reports/manchester-united-plc-20f-20141027.pdf"
+            },
+            {
+                "name": "[F] 2015 Form 20-F · United plc",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/Annual%20Reports/2015-20f.pdf"
+            },
+            {
+                "name": "[F] 2017 Form 20-F · archive copy, includes 2016",
+                "url": "https://www.annualreports.com/HostedData/AnnualReportArchive/m/NYSE_MANU_2017.pdf"
+            },
+            {
+                "name": "[F] 2018 Form 20-F · United plc",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/documents/2018-mu-plc-form-20-f.pdf"
+            },
+            {
+                "name": "[F] 2019 Form 20-F · United plc",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/documents/2019-mu-plc-form-20-f.pdf"
+            },
+            {
+                "name": "[F] 2020 Form 20-F · United plc",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/documents/2020-mu-plc-form-20-f.pdf"
+            },
+            {
+                "name": "[F] 2021 Form 20-F · United plc",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/documents/2021-mu-plc-form-20-f.pdf"
+            },
+            {
+                "name": "[F] 2022 Form 20-F · United plc",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/documents/manu-20f-2022-09-24.pdf"
+            },
+            {
+                "name": "[F] 2023 Form 20-F · United plc",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/documents/manu-20230630-20f-taxonomyifrs-2022-tmbsf-v1.pdf"
+            },
+            {
+                "name": "[F] 2024 Form 20-F · United plc",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/documents/manchester-united-form-20f.pdf"
+            },
+            {
+                "name": "[F] 2025 Form 20-F · United plc",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/documents/2025-mu-plc-form-20-f.pdf"
+            },
+            {
+                "name": "[F] 2026 Form 20-F · United plc",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/documents/2026-mu-plc-form-20-f.pdf"
+            },
+            {
+                "name": "[N] United · league position ahead of Arsenal",
+                "url": "https://www.manutd.com/en/news/how-to-watch-and-follow-arsenal-v-manchester-united-20-dec-2026"
+            },
+            {
+                "name": "[N] United · 18 December squad update",
+                "url": "https://www.manutd.com/en/news/team-news-for-arsenal-v-man-united-encounter"
+            },
+            {
+                "name": "[G] United · stadium design consultation",
+                "url": "https://www.manutd.com/en/news/new-stadium-design-fans-invited-to-join-groups"
+            },
+            {
+                "name": "[N] United · Adjei agreement",
+                "url": "https://www.manutd.com/en/news/tyler-adjei-signs-for-manchester-united"
+            }
+        ],
+        "isPublished": true,
+        "wordCount": 5690
     }
 ];
 
