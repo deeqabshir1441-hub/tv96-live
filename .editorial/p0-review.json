@@ -117,6 +117,34 @@
         "before": "5bded1d323053f657e3089fdfe2a7d510ec3ea1ecd6d777010e869b9ea5d0b36",
         "after": "817744452e74505c8acfddfd5319f0d173e16654f3ee8fdce3799479776b3199"
       },
+      "10": {
+        "revisionDate": "2026-12-15",
+        "authorization": "PHASE_9_1B_IMPLEMENTATION.html identifies PHASE_9_1B.md as approved copy. Exact approval time not recorded.",
+        "reason": "Phase 9.1B article 10 revision and citations verified against saved copy and commit 2b8448c.",
+        "before": "afc81f59907d19a824d12f627a9a4d528bb9f4215f1519edbde62c1645dd8611",
+        "after": "99aa9ea0b608359fabec08f6382915bbda367fc3acd9f2d192a1427e32512684"
+      },
+      "12": {
+        "revisionDate": "2026-12-15",
+        "authorization": "PHASE_9_1B_IMPLEMENTATION.html identifies PHASE_9_1B.md as approved copy. Exact approval time not recorded.",
+        "reason": "Phase 9.1B article 12 revision and citations verified against saved copy and commit 2b8448c.",
+        "before": "a424391ab3934f7f818b64ba3a4d4a706ba93179756085bf95c0f950ffcd38c6",
+        "after": "ae8f2b9e22dd1a92b4b4717f3585ec3c2a4f28ad330f7674a5ff4d9174492527"
+      },
+      "13": {
+        "revisionDate": "2026-12-15",
+        "authorization": "PHASE_9_1B_IMPLEMENTATION.html identifies PHASE_9_1B.md as approved copy. Exact approval time not recorded.",
+        "reason": "Phase 9.1B article 13 revision and citations verified against saved copy and commit 2b8448c.",
+        "before": "7687bc47b893934b3ca838bc738ae02ef54be67ded0184a46b7b48428ea8491e",
+        "after": "745e82fbe5e3c4a0961e1b6023471a4e0911983354a398ab95ce75dc2dcfb84b"
+      },
+      "19": {
+        "revisionDate": "2026-12-15",
+        "authorization": "PHASE_9_1B_IMPLEMENTATION.html identifies PHASE_9_1B.md as approved copy. Exact approval time not recorded.",
+        "reason": "Phase 9.1B article 19 revision and citations verified against saved copy and commit 2b8448c.",
+        "before": "33f0fb161e273ab2f89be3eb74515526e0e76a959bcfcb5edf1e929c2c097236",
+        "after": "9782bba474d67d740b3dcc54531991a202c8dd5dba4557ed864b73b9a56a3279"
+      },
       "21": {
         "authorizedAt": "2026-10-13",
         "authorization": "Owner approved Article 21 insertion subject to official RFEF PDF verification; gate passed before editing.",

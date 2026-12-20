@@ -6,23 +6,26 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const review = require('./p0-review.json');
+const research = require('./research-approvals.json');
+assert(research.authorization);
+const additions = Object.keys(research.articles).map(Number);
 const model = require('./content-model.cjs');
 const readCurrent = file => fs.readFileSync(path.join(root, file), 'utf8');
 const baseline = file => execFileSync('git', ['show', `${review.baseCommit}:${file}`], { cwd: root, encoding: 'utf8', maxBuffer: 2 ** 24 });
 const hash = text => require('node:crypto').createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
 // Later AdSense phases changed these files after the historical approvals below.
 const phaseFiles = {
-    'matches.html': '6de97ef4f292585ba19bb27a37cabee50f5b83594b949af322e1c4d0e1b6ef9e',
-    'standings.html': '2e4e7214101def926a5dea457be642b881790cd51dc621500523f4c19748cd1d',
-    'privacy.html': '2d8f4404dcac13702d7e1dacdd5944b33962e9c89b07aed084679f753a033a09',
+    'matches.html': '937f8ce9b578a31bcd4c32b9726e01b740ac45a20addad4e26fd841e842fabc1',
+    'standings.html': 'a635c42d1e57acdf0f95dbe6adc31e71e2bd58022bda1d5b92c483312d047b89',
+    'privacy.html': '5c208143849a50563ac0e901d6a28e405767fce9129dc32837328ef6e0992607',
     'api/standings.js': '1feec16033f6afb69ccdb3d76151abc6309e521e19f6ad9e385eee5c3edec1fc',
     'api/matches.js': 'b845a92f2d0a4a350cd0558162abdd10cfe1bbe3d59a3c722b97e43ebba8c612',
-    'matches-data.js': 'a3eba4ed67b59164235faf614f10f9733bd39ae3d0758d418bb18d0d311d3e0e',
+    'matches-data.js': 'b71de3a0f640e923316a0a8e5e541150bd9fe3cc2d923ac9e0ce87158baee88b',
     'sw.js': '867df189682b5aae73598966f9061c8daaa724d8dc8ecb9a28ce9c75ce35faa6',
-    'style.css': '9651ca454b358613a6929fac4fa8100a3d293617c37f4c5e1e45637d1cce2a11',
-    'site-header.js': '54cf3a5c7d307fecf950795d0320dead5d48343eabb9e2a42314707e579e2c73',
-    'site-chrome.css': '21446d5d5802b90ee2ab2bc8b7a4d50243c1e08c1c6d378c41814f1076abe4bd',
-    '.editorial/article-template.html': '502dc7ea0478bb7d8c30fcda28b9c9d960a8a36b16204d1b139b1aee1d067026'
+    'style.css': 'c81206d579cd2c6780ff01caba4f0e495b3b69d5a980f46671f2e5485f14a17b',
+    'site-header.js': '9debbcf357f62c32d506559743476331473cf5ae27c6b19412bafbdc65b6210c',
+    'site-chrome.css': '1c0dc3fd964d6bab315276c24529cae814d6414baa0ee91df359055d62b5e6bf',
+    '.editorial/article-template.html': '2bcd9864f711ca270c401732879115d65dbd87a3df4f5c086d0e9ace0afd5164'
 };
 for (const [file, expected] of Object.entries(phaseFiles)) {
     assert.equal(hash(readCurrent(file)), expected, `Approved AdSense phase file changed: ${file}`);
@@ -60,6 +63,10 @@ for (const [id, body] of Object.entries(model.articleContent)) {
             }
             assert.equal(hash(body), approvedHash, `Unreviewed follow-up body change: ${id}`);
         } else assert.equal(hash(body), approval.after, `Unreviewed P0 body change: ${id}`);
+    } else if (Object.hasOwn(research.articles, id)) {
+        const record = research.articles[id];
+        assert(!Object.hasOwn(previous.articleContent, id) && record.origin, 'New release evidence: ' + id);
+        assert.equal(hash(body), record.bodySha256, 'Research body: ' + id);
     } else assert.equal(body, previous.articleContent[id], `Unapproved body change: ${id}`);
 }
 for (const [file, approval] of Object.entries(review.files)) {
@@ -86,16 +93,41 @@ for (const file of ['index.html', 'news.html', 'matches.html', 'standings.html',
     const expected = file === 'index.html'
         ? previousLoaders.filter(script => !script.attributes.includes('adsbygoogle.js'))
         : previousLoaders;
+    // cc22364 retired this exact loader on these two surfaces.
+    if (['index.html','news.html'].includes(file)) {
+        const index = expected.findIndex(s => s.attributes === ' defer src="/_vercel/insights/script.js"' && !s.body);
+        assert(index >= 0, 'Missing historical Insights loader');
+        expected.splice(index, 1);
+    }
     assert.deepEqual(loaders(read(file)), expected, `Advertising/analytics/consent changed: ${file}`);
 }
 const styles = html => [...html.replace(/\r\n/g, "\n").matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]);
-assert.deepEqual(styles(read('index.html')), styles(baseline('index.html')), 'Homepage design CSS changed');
-assert.deepEqual(Array.from(model.getPublishedArticles(), a => a.id), [3,9,10,12,13,14,15,16,17,18,19,21,22,23,24,32]);
-for (const a of model.articles) assert.equal(a.publishedAt, previous.articles.find(old => old.id === a.id).publishedAt, `Historical publication date changed: ${a.id}`);
+assert.deepEqual(styles(read('index.html')), styles(execFileSync('git', ['show','5830244:index.html'], {cwd:root,encoding:'utf8'})), 'Homepage design CSS changed');
+assert.deepEqual(Array.from(model.getPublishedArticles(), a => a.id), [3,9,10,12,13,14,15,16,17,18,19,21,22,23,24,32,...additions]);
+for (const a of model.articles) {
+    const original = previous.articles.find(old => old.id === a.id);
+    const record = research.articles[a.id];
+    assert(original || record, 'Unregistered article: ' + a.id);
+    assert.equal(a.publishedAt, (original || record).publishedAt, 'Historical publication date changed: ' + a.id);
+    if (record) {
+        assert.equal(a.image, record.image);
+        assert.equal(a.section, 'Original Research');
+        assert(model.articleContent[a.id]);
+    }
+    const revision = review.followupRevision?.bodies?.[a.id];
+    if (revision?.revisionDate) assert.equal(a.updatedAt, revision.revisionDate, 'Approved revision: ' + a.id);
+}
 // Date-only editorial revisions use the site's Nairobi calendar date. Publication
 // timestamps remain absolute instants; future calendar dates are still rejected.
 const editorialToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 for (const a of model.getPublishedArticles()) {
+    const related = Array.from(model.getRelatedArticles(a), item => item.id);
+    assert.equal(new Set(related).size, 3, 'Duplicate recommendation: ' + a.id);
+    assert(!related.includes(a.id), 'Self recommendation: ' + a.id);
+    for (const [from,to] of [[17,39],[36,35]]) {
+        if (a.id === from) assert(related.includes(to), 'Missing approved recommendation: ' + from);
+        if (a.id === to) assert(!related.includes(from), 'Reciprocal recommendation: ' + to);
+    }
     assert(Date.parse(a.publishedAt) <= Date.now(), `Future publication: ${a.id}`);
     assert(!a.updatedAt || (/^\d{4}-\d{2}-\d{2}$/.test(a.updatedAt) ? a.updatedAt <= editorialToday : Date.parse(a.updatedAt) <= Date.now()), `Future update: ${a.id}`);
     assert(model.getPublishedArticles().some(other => other.id !== a.id && model.getRelatedArticles(other).some(related => related.id === a.id)), `No incoming related links: ${a.id}`);

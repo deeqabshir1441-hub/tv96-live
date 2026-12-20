@@ -312,7 +312,7 @@ const articles = [
         "section": "Football Guides",
         "relatedIds": [
             16,
-            12,
+            39,
             14
         ],
         "articleType": "Evergreen guide",
@@ -769,7 +769,7 @@ const articles = [
         "relatedIds": [
             19,
             13,
-            15
+            35
         ],
         "articleType": "Historical qualification analysis",
         "author": "TV96 Live",
@@ -1321,6 +1321,212 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 5690
+    },
+    {
+        "id": 39,
+        "title": "Premier League Refereeing and VAR Controversies: A Statistical Analysis of Accuracy, Consistency and Competitive Impact (2019–2026)",
+        "description": "How often does VAR correct a Premier League decision? We trace 25 errors across 20 clubs and test what happens when disputed goals change.",
+        "category": "Original Research & Analysis",
+        "section": "Original Research",
+        "relatedIds": [
+            33,
+            37,
+            38
+        ],
+        "articleType": "Officiating and statistical analysis",
+        "author": "TV96 Live Editorial Team",
+        "publishedAt": "2026-12-20T20:56:24+03:00",
+        "image": "/images/articles/var-review.webp",
+        "imageAlt": "Referee studying offside lines on a pitchside monitor above a notebook of decision charts",
+        "imageCredit": "Original AI-generated editorial illustration for TV96 Live",
+        "sources": [
+            {
+                "name": "[A] BBC Sport via Adom | Four-season data and 25 panel cases",
+                "url": "https://www.adomonline.com/every-var-error-how-arsenal-escaped-red-cards-and-penalties/"
+            },
+            {
+                "name": "[B] Premier League | Format and points",
+                "url": "https://www.premierleague.com/en/news/58905"
+            },
+            {
+                "name": "[C] Premier League | KMI accuracy, delays and announcements",
+                "url": "https://www.premierleague.com/en/news/4373884"
+            },
+            {
+                "name": "[D] Premier League | First season and baseline",
+                "url": "https://www.premierleague.com/en/news/1747764"
+            },
+            {
+                "name": "[E] Premier League | Panel membership and voting",
+                "url": "https://www.premierleague.com/es/news/4243568/what-is-the-premier-leagues-key-match-incidents-kmi-panel"
+            },
+            {
+                "name": "[F] Premier League | Round 14 findings and cumulative figures",
+                "url": "https://www.premierleague.com/en/news/4796724/premier-league-match-round-14-key-match-incidents-panel-outcomes"
+            },
+            {
+                "name": "[G] Premier League | Intervention audit through MW23",
+                "url": "https://www.premierleague.com/en/news/4243549"
+            },
+            {
+                "name": "[H] Premier League | Testing and adoption",
+                "url": "https://www.premierleague.com/en/news/1293198"
+            },
+            {
+                "name": "[I] IFAB | Trials and approval",
+                "url": "https://www.theifab.com/news/historic-step-for-greater-fairness-in-football/"
+            },
+            {
+                "name": "[J] FIFA | Russia 2018",
+                "url": "https://inside.fifa.com/tournaments/mens/worldcup/2018russia/news/refereeing-and-var-at-the-2018-fifa-world-cup-a-new-era-for-football"
+            },
+            {
+                "name": "[K] Premier League | Review area in 2020/21",
+                "url": "https://www.premierleague.com/en/news/1816257"
+            },
+            {
+                "name": "[L] Premier League | Offside tolerance in 2021/22",
+                "url": "https://www.premierleague.com/en/news/2204756"
+            },
+            {
+                "name": "[M] IFAB | VAR protocol 2025/26",
+                "url": "https://theifab.com/laws/2025-26/video-assistant-referee-var-protocol/"
+            },
+            {
+                "name": "[N] IFAB | Law 12 in 2025/26",
+                "url": "https://www.theifab.com/laws/2025-26/fouls-and-misconduct/"
+            },
+            {
+                "name": "[O] IFAB | Laws 2026/27",
+                "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-double-pages?l=en#page=89"
+            },
+            {
+                "name": "[P] Premier League | Competition choices in 2026/27",
+                "url": "https://www.premierleague.com/en/news/4674118/premier-league-sets-football-principles-for-202627-season"
+            },
+            {
+                "name": "[Q] Premier League | Camera tracking and validation",
+                "url": "https://www.premierleague.com/en/news/4256036?pubDate=20250417"
+            },
+            {
+                "name": "[R] FIFA | Connected ball at Qatar 2022",
+                "url": "https://inside.fifa.com/innovation/media-releases/semi-automated-offside-technology-to-be-used-at-fifa-world-cup-2022-tm"
+            },
+            {
+                "name": "[S] Spitz et al. | International study, PubMed abstract",
+                "url": "https://pubmed.ncbi.nlm.nih.gov/32794432/"
+            },
+            {
+                "name": "[T] PGMOL via Premier League | Mic’d Up, Onana and Aké",
+                "url": "https://www.premierleague.com/en/news/3673547"
+            },
+            {
+                "name": "[U] PGMOL via Premier League | Díaz audio and safeguards",
+                "url": "https://www.premierleague.com/en/news/3718057"
+            },
+            {
+                "name": "[V] Premier League | Spurs result and acknowledgement",
+                "url": "https://www.premierleague.com/en/news/3709629"
+            },
+            {
+                "name": "[W] Liverpool FC | Response to PGMOL",
+                "url": "https://www.liverpoolfc.com/news/liverpool-fc-statement-5?s=08"
+            },
+            {
+                "name": "[X] Premier League | Matchweek 9 appointments",
+                "url": "https://www.premierleague.com/en/news/3731749"
+            },
+            {
+                "name": "[Y] Reuters via Flashscore | Mason and Brentford equaliser",
+                "url": "https://www.flashscore.com/news/lee-mason-leaves-referees-body-after-var-error-in-arsenal-game/887t3gum/"
+            },
+            {
+                "name": "[Z] Premier League | Arsenal result",
+                "url": "https://www.premierleague.com/en/news/3057257"
+            },
+            {
+                "name": "[AA] Wolves | O’Neil reports apology",
+                "url": "https://www.wolves.co.uk/news/features/20230815-the-analysis-man-united-1-0-wolves/"
+            },
+            {
+                "name": "[AB] Premier League | United result",
+                "url": "https://www.premierleague.com/en/news/3634250"
+            },
+            {
+                "name": "[AC] Premier League | City result",
+                "url": "https://www.premierleague.com/en/news/3665972"
+            },
+            {
+                "name": "[AD] Premier League Match Centre | Round 14 explanations",
+                "url": "https://www.premierleague.com/en/news/4783904/mw14-var-decisions-explained"
+            },
+            {
+                "name": "[AE] Chelsea FC | Liverpool match report",
+                "url": "https://www.chelseafc.com/en/news/article/match-report-chelsea-3-0-liverpool"
+            },
+            {
+                "name": "[AF] Premier League | Pro Ref and development",
+                "url": "https://www.premierleague.com/en/news/4676987/new-chapter-for-professional-referees-body"
+            },
+            {
+                "name": "[AG] Premier League | Training and mentoring",
+                "url": "https://www.premierleague.com/en/news/59035"
+            },
+            {
+                "name": "[AH] Premier League | Communication changes",
+                "url": "https://www.premierleague.com/en/news/4688220/premier-league-to-offer-enhanced-referee-and-var-communications-this-season"
+            },
+            {
+                "name": "[AI] RFEF | LaLiga audio policy",
+                "url": "https://rfef.es/es/noticias/la-rfef-y-laliga-acuerdan-publicar-las-conversaciones-entre-los-arbitros-y-el-var-en-la"
+            },
+            {
+                "name": "[AJ] Bundesliga | Stadium pilot",
+                "url": "https://www.bundesliga.com/en/bundesliga/news/dfl-launches-pilot-project-for-the-announcement-of-referee-decisions-30610"
+            },
+            {
+                "name": "[AK] FIGC | Open VAR",
+                "url": "https://www.figc.it/it/federazione/news/open-var-torna-su-dazn-dal-17-settembre-parte-la-nuova-stagione-ty0qv2lm"
+            },
+            {
+                "name": "[AL] UEFA | Champions League offside technology",
+                "url": "https://www.uefa.com/news-media/news/0278-15c77997baa9-c07d7b92228f-1000--michael-oliver-to-referee-2022-uefa-super-cup-with-semi-/"
+            },
+            {
+                "name": "[AM] Premier League | 2025/26 fixture list",
+                "url": "https://www.premierleague.com/news/4324539"
+            },
+            {
+                "name": "[AN] Football-Data | 380 results, CSV",
+                "url": "https://www.football-data.co.uk/mmz4281/2526/E0.csv"
+            },
+            {
+                "name": "[AO] Bundesliga | Offside tracking",
+                "url": "https://www.bundesliga.com/en/bundesliga/news/how-does-semi-automated-offside-technology-work-in-the-bundesliga-35469"
+            },
+            {
+                "name": "[AP] LaLiga | Technology plans for 2024/25",
+                "url": "https://assets.laliga.com/assets/2024/09/19/originals/e81020da3d3e866998b0922a40950896.pdf#page=31"
+            },
+            {
+                "name": "[AQ] FIGC | Serie A authorisation",
+                "url": "https://www.figc.it/it/federazione/news/integrati-gli-organi-di-giustizia-sulla-riforma-gravina-convoca-le-componenti-a-gennaio-ng3pep0v"
+            },
+            {
+                "name": "[AR] UEFA | Review threshold and stadium messages",
+                "url": "https://www.uefa.com/news-media/news/024e-0e99671e9cb6-ccf76cd8827f-1000--video-assistant-referees-ready-for-uefa-champions-league-knocko/"
+            },
+            {
+                "name": "[AS] Premier League | Arsenal v United",
+                "url": "https://www.premierleague.com/en/news/3668313"
+            },
+            {
+                "name": "[AT] bdnews24 | Kroupi conversion",
+                "url": "https://bdnews24.com/sport/16083b177fa4"
+            }
+        ],
+        "isPublished": true,
+        "wordCount": 5119
     }
 ];
 

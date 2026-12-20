@@ -206,5 +206,13 @@
     "height": 800,
     "sourceBytes": 2036663,
     "deliveryBytes": 317970
+  },
+  "/images/articles/var-review.png": {
+    "sourceSha256": "9ad2c64a7b97cbca25d141ef97a9e5ca07be8eb65b2cd006e092650bd829a5b4",
+    "deliverySha256": "4f4cfe89f57490a12715c82304585437d37ba2cc6a9fe50da4a2718afc1e84b4",
+    "width": 1200,
+    "height": 800,
+    "sourceBytes": 2409843,
+    "deliveryBytes": 383410
   }
 }

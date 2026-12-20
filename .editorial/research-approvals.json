@@ -1,0 +1,47 @@
+{
+  "authorization": "Phase 14.2.2 consolidated owner authorization, 2026-12-20. Publication timestamps are release metadata, not historical approval dates.",
+  "articles": {
+    "33": {
+      "origin": "c1e25498c39408c24c27a063fb22272f63e36fef",
+      "publishedAt": "2026-12-18T08:00:00+03:00",
+      "bodySha256": "4bfc27b6571d0040fadb9cbfb7049fd7a6c922923a990d14541ea6768dce3e2f",
+      "image": "/images/articles/survival-gaps.png"
+    },
+    "34": {
+      "origin": "c1e25498c39408c24c27a063fb22272f63e36fef",
+      "publishedAt": "2026-12-18T08:00:00+03:00",
+      "bodySha256": "3f1bca6390310479efa902d0d8182217a8c2e893597e19337a849ad15538e7eb",
+      "image": "/images/articles/title-fork.png"
+    },
+    "35": {
+      "origin": "c1e25498c39408c24c27a063fb22272f63e36fef",
+      "publishedAt": "2026-12-18T08:00:00+03:00",
+      "bodySha256": "c78087c4aac3cdb400093190295bbdfe118c3c192e950a329d8a95f58f24d8d0",
+      "image": "/images/articles/midnight-kickoff.png"
+    },
+    "36": {
+      "origin": "c1e25498c39408c24c27a063fb22272f63e36fef",
+      "publishedAt": "2026-12-18T08:00:00+03:00",
+      "bodySha256": "1ffee635d96e286ed3d1e9ac99ebaf4316ee0c75648fbde2c7f6a8cca02b9749",
+      "image": "/images/articles/cup-allocation.png"
+    },
+    "37": {
+      "origin": "075ac53d04d903667cb775aad16fafa170672e3d",
+      "publishedAt": "2026-12-19T11:54:00+03:00",
+      "bodySha256": "93702d15840480489c33793a0f7b6217ae00dc21e050dcdff8442a4a1b29e476",
+      "image": "/images/articles/city-finances.png"
+    },
+    "38": {
+      "origin": "ce9458c32b6b46c67c8dd1fba48b73d233b1119e",
+      "publishedAt": "2026-12-19T23:51:00+03:00",
+      "bodySha256": "9e56449107c106dd15ca77f9faa3b6619893bd3332e44fd78173f146511d2d82",
+      "image": "/images/articles/united-decline.png"
+    },
+    "39": {
+      "origin": "Phase 14.1 candidate, authorized in 14.2 and 14.2.2",
+      "publishedAt": "2026-12-20T20:56:24+03:00",
+      "bodySha256": "5315e51891c40251f81a35e8f70da52d5a37b162b3923543794abaa087d3d52c",
+      "image": "/images/articles/var-review.png"
+    }
+  }
+}

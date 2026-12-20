@@ -49,7 +49,16 @@ for (const file of ['index.html', 'news.html', 'news-data.js', ...published.map(
         continue;
     }
     if (file === 'index.html') {
-        assert(html.includes('container.innerHTML = renderHomeFeatured()'), 'Homepage must use shared central renderer');
+        const home = html.replace(/\r\n/g,'\n');
+        const blocks = [...home.matchAll(/<!-- BEGIN STATIC HOME -->([\s\S]*?)<!-- END STATIC HOME -->/g)];
+        assert.equal(blocks.length, 1, 'Single static homepage');
+        assert.equal(blocks[0][1], require('./home.cjs')().replace(/\r\n/g,'\n'), 'Central hybrid renderer');
+        const pictures = [...blocks[0][1].matchAll(/<img [^>]*src="(\/images\/articles\/[^"]+)"[^>]*>/g)];
+        assert.deepEqual(pictures.map(p => registered.get(p[1])?.id), [36,33,35,34,19,12,13], 'Approved homepage pictures');
+        for (const [i,p] of pictures.entries()) {
+            assert(p[0].includes('width="1200" height="800"'));
+            assert(p[0].includes(i ? 'loading="lazy"' : 'fetchpriority="high"'));
+        }
         for (const match of html.matchAll(/src="(\/images\/articles\/[^\"]+)"/g)) assert(registered.has(match[1]), 'Retired homepage image');
         continue;
     }

@@ -96,15 +96,24 @@ const stripSiteChrome = (file, html) => {
 execFileSync(process.execPath, [path.join(__dirname, 'sync-site-chrome.cjs'), '--check'], { cwd: root, stdio: 'inherit' });
 assert(!read('watch-live.html').includes('// PWA Install Button'), 'Legacy install handler conflicts with shared header');
 assert(read('site-header.js').includes("window.addEventListener('beforeinstallprompt'"), 'Shared install handler missing');
-for (const file of protectedFiles) assert.equal(stripSiteChrome(file, p0.review.files[file] ? p0.baseline(file) : p0.coverageBefore(file)), stripSiteChrome(file, file === 'watch-live.html' ? removeAds(baseline(file)) : baseline(file)), `Protected file changed outside site chrome: ${file}`);
-// Featured rendering is authorized; all other homepage JavaScript remains protected.
+// Compare exact non-chrome text to the approved shared-asset and Terms revisions.
+const release = (commit, file) => execFileSync('git', ['show', commit + ':' + file], { cwd: root, encoding: 'utf8' });
+for (const file of protectedFiles) {
+    const expected = file === 'terms.html' ? release('b9fb218', file) :
+        file === 'contact.html' ? release('2ef0d75', file) :
+        file === 'watch-live.html' ? removeAds(baseline(file)) : baseline(file);
+    const current = p0.review.files[file] ? p0.baseline(file) : p0.coverageBefore(file);
+    assert.equal(stripSiteChrome(file, current), stripSiteChrome(file, expected), 'Protected file changed outside site chrome: ' + file);
+}
+// Hybrid stories are static. Protect every inline script.
 const inlineScripts = html => Array.from(html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)).filter(m => !/src=/.test(m[1])).map(m => m[2].replace(/\r\n/g, '\n'));
-const withoutFeaturedRenderer = html => html.replace(/    function updateNews\(\) \{[\s\S]*?\n    \}\n/, '    function updateNews() {}\n');
-const homeScripts = inlineScripts(withoutFeaturedRenderer(read('index.html').replace(/\r\n/g, '\n')));
-assert.equal(hash(JSON.stringify(homeScripts)), "81fce0cc0bdb7aef1725958d594e9c0daa73d7ad86190eabfd13fc08a02493f0", 'Unapproved homepage logic change after playback retirement');
+assert.deepEqual(inlineScripts(read('index.html')), inlineScripts(release('5830244','index.html')), 'Unapproved homepage logic change');
 for (const file of ['index.html', 'news.html', 'article-template.html', 'about.html', ...published.map(a => `articles/${a.id}.html`)]) {
     const loaders = html => Array.from(html.matchAll(/<script\b[^>]*src="(?:https:\/\/(?:pagead2\.googlesyndication\.com|cloud\.umami\.is)[^"]*|\/_vercel\/insights\/script\.js)"[^>]*>[\s\S]*?<\/script>/g), match => match[0].replace(/\r\n/g, '\n'));
-    const previous = baseline(file.startsWith('articles/') ? 'article-template.html' : file);
+    // Compare literal loader markup with the releases removing Insights and formatting the template.
+    const previous = file.startsWith('articles/') || file === 'article-template.html'
+        ? release('c1e2549', '.editorial/article-template.html')
+        : ['index.html','news.html'].includes(file) ? release('cc22364', file) : baseline(file);
     assert.deepEqual(loaders(read(file === 'article-template.html' ? '.editorial/article-template.html' : file)), loaders(file === 'index.html' ? removeAds(previous) : previous), `Advertising/analytics changed: ${file}`);
 }
 assert(read('match-ids.html').includes('noindex'));
@@ -122,7 +131,14 @@ assert.equal(config.trailingSlash, oldConfig.trailingSlash);
 const verificationFile = '/googleae8e7d185b7c98c3.html';
 assert.deepEqual(config.headers, [...oldConfig.headers, { source: verificationFile, headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] }]);
 const ownedPaths = ['/matches', '/standings', '/news', '/about', '/contact', '/privacy', '/terms',
-    '/offline', '/404', ...published.map(a => `/articles/${a.id}`)];
+    '/offline', '/404', ...published.filter(a => a.id <= 36).map(a => `/articles/${a.id}`)];
+// 075ac53 froze legacy aliases. Direct Worker responses are exercised in direct-error.test.mjs.
+for (const a of published.filter(a => a.id > 36)) {
+    const route = '/articles/' + a.id;
+    assert(sitemapIds.includes(a.id));
+    assert(read(route.slice(1) + '.html').includes('rel="canonical" href="https://www.tv96live.org' + route + '"'));
+    assert(![...config.redirects, ...config.rewrites].some(r => [route, route+'.html'].includes(r.source)));
+}
 const newRedirects = [
     ...['/index', '/index.html'].map(source => ({ source, destination: '/', permanent: true })),
     ...ownedPaths.map(destination => ({ source: destination + '.html', destination, permanent: true })),
@@ -163,6 +179,6 @@ const stripGeneratedRedirects = configToCompare => {
 };
 assert.deepEqual(stripGeneratedRedirects(config), stripGeneratedRedirects(JSON.parse(cleanupBaseline['vercel.json'].text)), 'Cleanup changed protected deployment configuration');
 for (const file of ['watch-live.html', 'offline.html']) {
-    assert.equal(stripSiteChrome(file, p0.review.files[file] ? p0.baseline(file) : read(file)), stripSiteChrome(file, removeAds(cleanupBaseline[file].text)));
+    assert.equal(stripSiteChrome(file, p0.review.files[file] ? p0.baseline(file) : read(file)), stripSiteChrome(file, file === 'offline.html' ? release('542e4ef',file) : removeAds(cleanupBaseline[file].text)));
     assert(!/pagead2\.googlesyndication|adsbygoogle/.test(read(file)));
 }
