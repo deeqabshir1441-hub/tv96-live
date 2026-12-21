@@ -899,7 +899,7 @@ const articles = [
         "relatedIds": [
             18,
             12,
-            15
+            40
         ],
         "articleType": "Ten-season study",
         "author": "TV96 Live",
@@ -1808,6 +1808,222 @@ const articles = [
             {
                 "name": "[AT] bdnews24 | Kroupi conversion",
                 "url": "https://bdnews24.com/sport/16083b177fa4"
+            }
+        ],
+        "isPublished": true,
+        "imageType": "original-editorial",
+        "rightsStatus": "reviewed"
+    },
+    {
+        "id": 40,
+        "title": "Premier League Financial Regulations: A Comparative Analysis of PSR, Squad Cost Rules and Competitive Balance",
+        "description": "What does a £60 million signing cost under Premier League and UEFA rules? Audited accounts and four scenarios show how revenue shapes competition.",
+        "category": "Original Research & Analysis",
+        "section": "Original Research",
+        "relatedIds": [
+            37,
+            38,
+            34
+        ],
+        "articleType": "Financial and regulatory analysis",
+        "author": "TV96 Live Editorial Team",
+        "publishedAt": "2026-12-21T05:16:30+03:00",
+        "image": "/images/articles/financial-rules.png",
+        "imageAlt": "A football and contracts on a balance above a stadium, calculator and financial charts",
+        "imageCredit": "Original AI-generated editorial illustration for TV96 Live",
+        "brandingReview": "clear",
+        "sources": [
+            {
+                "name": "[1] UEFA FFP approval · 27 May 2010",
+                "url": "https://www.uefa.com/news-media/news/01e5-0f85f337137a-700555353716-1000--club-licensing-and-financial-fair-play-regulations-approved/"
+            },
+            {
+                "name": "[2] UEFA sustainability transition · June 2022",
+                "url": "https://www.uefa.com/news-media/news/0246-0e796c23daa9-41f78afb0c7a-1000--financial-sustainability/"
+            },
+            {
+                "name": "[3] Everton appeal board · 26 Feb 2024 §26",
+                "url": "https://resources.premierleague.com/premierleague/document/2024/02/26/b1c920ab-c053-4414-913a-c529efd27d18/Everton-FC-and-Premier-League-appeal-decision-260224.pdf#page=12"
+            },
+            {
+                "name": "[4] PL five-year cap · 12 Dec 2023",
+                "url": "https://www.premierleague.com/en/news/3821010"
+            },
+            {
+                "name": "[5] PL vote · 21 Nov 2025",
+                "url": "https://www.premierleague.com/en/news/4468470/premier-league-statement-new-financial-system"
+            },
+            {
+                "name": "[6] PL system guide · 21 Jul 2026",
+                "url": "https://www.premierleague.com/en/news/4467022/new-premier-league-financial-system-explained"
+            },
+            {
+                "name": "[7] PL associated parties · 14 Feb 2025",
+                "url": "https://www.premierleague.com/ar/news/4244928"
+            },
+            {
+                "name": "[8] UEFA amortisation amendment · June 2023",
+                "url": "https://www.uefa.com/news-media/news/0282-185d513bd18e-32f59d9c7dea-1000%E2%80%93lisbon-to-host-uefa-women-s-champions-league-final-in-2025/"
+            },
+            {
+                "name": "[9] UEFA effective 1 June 2026 · 80 scope",
+                "url": "https://documents.uefa.com/r/UEFA-Club-Licensing-and-Financial-Sustainability-Regulations-2026/Article-80-Scope-of-application-and-exemption-Online"
+            },
+            {
+                "name": "[10] UEFA effective 1 June 2026 · 85 relevant items",
+                "url": "https://documents.uefa.com/r/UEFA-Club-Licensing-and-Financial-Sustainability-Regulations-2026/Article-85-Relevant-income-and-expense-Online?contentId=IP3En8COobNXyKc3FC8PTA"
+            },
+            {
+                "name": "[11] UEFA effective 1 June 2026 · 87 earnings",
+                "url": "https://documents.uefa.com/r/UEFA-Club-Licensing-and-Financial-Sustainability-Regulations-2026/Article-87-Calculation-of-football-earnings-and-aggregate-football-earnings-Online?contentId=sm5WhV7SXk8OyKBJxUeQ1Q"
+            },
+            {
+                "name": "[12] UEFA effective 1 June 2026 · 88 deviation",
+                "url": "https://documents.uefa.com/r/UEFA-Club-Licensing-and-Financial-Sustainability-Regulations-2026/Article-88-Acceptable-deviation-Online?section=35627"
+            },
+            {
+                "name": "[13] UEFA effective 1 June 2026 · 93 ratio",
+                "url": "https://documents.uefa.com/r/UEFA-Club-Licensing-and-Financial-Sustainability-Regulations-2026/Article-93-Calculation-of-squad-cost-ratio-Online"
+            },
+            {
+                "name": "[14] UEFA effective 1 June 2026 · 94 ceiling",
+                "url": "https://documents.uefa.com/r/UEFA-Club-Licensing-and-Financial-Sustainability-Regulations-2026/Article-94-Squad-cost-rule-Online?contentId=ECUHs41EOPHcoQeGRa3OSA"
+            },
+            {
+                "name": "[15] UEFA effective 1 June 2026 · Annex K.1 numerator",
+                "url": "https://documents.uefa.com/r/UEFA-Club-Licensing-and-Financial-Sustainability-Regulations-2026/K.1-Squad-cost-ratio-numerator-Online?section=35924"
+            },
+            {
+                "name": "[16] UEFA effective 1 June 2026 · Annex L.3 sanction",
+                "url": "https://documents.uefa.com/r/UEFA-Club-Licensing-and-Financial-Sustainability-Regulations-2026/L.3-Calculation-of-the-financial-disciplinary-measure-Online?contentId=SvvmosUh0alHj3nDy4SKAw"
+            },
+            {
+                "name": "[17] UEFA finance report · Feb 2026",
+                "url": "https://www.uefa.com/news-media/news/02a2-200452a66064-0cfd3f86b94f-1000/"
+            },
+            {
+                "name": "[18] Ramchandani et al · competitive balance · 2023",
+                "url": "https://shura.shu.ac.uk/31534/15/Ramchandani-AReviewOfCompetitiveBalance%28VoR%29.pdf#page=4"
+            },
+            {
+                "name": "[19] Deloitte Annual Review · 8 Jul 2026",
+                "url": "https://www.deloitte.com/uk/en/services/consulting/research/annual-review-of-football-finance-premier-league-clubs.html"
+            },
+            {
+                "name": "[20] Deloitte Money League · 22 Jan 2026",
+                "url": "https://www.deloitte.com/uk/en/services/financial-advisory/analysis/deloitte-football-money-league.html"
+            },
+            {
+                "name": "[21] Football Business News · 4 Dec 2026 · 2024/25 table",
+                "url": "https://www.footballbusinessnews.com/premier-league-wage-bills-2024-25-all-20-clubs-ranked/"
+            },
+            {
+                "name": "[23] PL · Everton · 26 Feb 2024",
+                "url": "https://www.premierleague.com/en/news/3912574/enticle"
+            },
+            {
+                "name": "[24] PL · Everton · 8 Apr 2024",
+                "url": "https://www.premierleague.com/en/news/3960088"
+            },
+            {
+                "name": "[25] PL · Everton · 10 May 2024",
+                "url": "https://www.premierleague.com/ar/news/4001861"
+            },
+            {
+                "name": "[26] PL · Forest · 18 Mar 2024",
+                "url": "https://www.premierleague.com/en/news/3936397/nottingham-forest-deducted-four-points-by-independent-commission"
+            },
+            {
+                "name": "[27] PL · Forest · 7 May 2024",
+                "url": "https://www.premierleague.com/en/news/3999776/premier-league-statement"
+            },
+            {
+                "name": "[28] PL · Leicester · 3 Sep 2024",
+                "url": "https://www.premierleague.com/en/news/4106719/premier-league-statement"
+            },
+            {
+                "name": "[29] PL · Leicester · 5 Feb 2026",
+                "url": "https://www.premierleague.com/en/news/4581043/premier-league-statement-leicester-city-05-february-2026"
+            },
+            {
+                "name": "[30] PL · Leicester · 8 Apr 2026",
+                "url": "https://www.premierleague.com/en/news/4624942"
+            },
+            {
+                "name": "[31] PL · City · 29 Sep 2026",
+                "url": "https://www.premierleague.com/en/news/4727779/premier-league-statement-manchester-city-fc"
+            },
+            {
+                "name": "[32] PL · City · 2 Oct 2026",
+                "url": "https://www.premierleague.com/en/news/4729207/premier-league-statement-02-october-2026"
+            },
+            {
+                "name": "[33] PL · City · 6 Dec 2026",
+                "url": "https://www.premierleague.com/en/news/4787008/independent-commissions-full-decision-on-manchester-city-6-december-2026"
+            },
+            {
+                "name": "[34] Liverpool FY May 2025 results",
+                "url": "https://www.liverpoolfc.com/news/lfc-announces-financial-results-premier-league-title-winning-season"
+            },
+            {
+                "name": "[35] Tottenham FY June 2025 results · 31 Mar 2026",
+                "url": "https://www.tottenhamhotspur.com/news/1018039/financial-results-year-ended-30-june-2025"
+            },
+            {
+                "name": "[36] Chelsea Holdings FY June 2025 results",
+                "url": "https://www.chelseafc.com/en/news/article/financial-results-for-2024-25"
+            },
+            {
+                "name": "[37] Newcastle FY June 2025 results",
+                "url": "https://www.newcastleunited.com/en/news/newcastle-united-announces-record-income"
+            },
+            {
+                "name": "[38] Everton · Companies House FY June 2025 index",
+                "url": "https://find-and-update.company-information.service.gov.uk/company/00036624/filing-history"
+            },
+            {
+                "name": "[39] Arsenal Holdings FY May 2024 accounts",
+                "url": "https://www.arsenal.com/media/472382/download#page=38"
+            },
+            {
+                "name": "[P] PL Handbook 2025/26 · 24 July 2025 · A, E",
+                "url": "https://preml.ge/PLHandbook202526"
+            },
+            {
+                "name": "[S] PL Handbook 2026/27 · 21 Oct 2026 · Appendices 2–3",
+                "url": "https://resources.premierleague.pulselive.com/premierleague/document/2026/10/22/24902579-d9e8-44b3-a9e4-777c7b3d7134/TM2040_PL-Handbook-and-Collateral-2026-27_Digital_21.10.pdf"
+            },
+            {
+                "name": "[city25] Manchester City FC Ltd · June 2025 accounts",
+                "url": "https://www.mancity.com/meta/media/d4cd0k1u/mcfc_financial_report_2025.pdf"
+            },
+            {
+                "name": "[city23] Manchester City FC Ltd · June 2023 accounts",
+                "url": "https://www.mancity.com/meta/media/uirfn4d4/2023-mancity-financial-report.pdf"
+            },
+            {
+                "name": "[city22] Manchester City FC Ltd · June 2022 accounts",
+                "url": "https://www.mancity.com/meta/media/r2fhzvdr/2022-mancity-financial-report.pdf"
+            },
+            {
+                "name": "[city21] Manchester City FC Ltd · June 2021 accounts",
+                "url": "https://www.mancity.com/meta/media/4mgbqcvt/2021-mancity-financial-report.pdf"
+            },
+            {
+                "name": "[lfc24] Liverpool group · May 2024 accounts",
+                "url": "https://backend.liverpoolfc.com/sites/default/files/2025-03/LFC%202024%20Accounts_cfe7ab9eff08842d2ad2649fc078efce.pdf?lfm_campaign=other-marketing-blocks&lfm_content=basic-page-formatted-text&lfm_medium=marketing-block-other&lfm_page=%2Fcorporate%2Ffinancial-information&lfm_page_position=0&lfm_source=cms"
+            },
+            {
+                "name": "[lfc23] Liverpool group · May 2023 accounts",
+                "url": "https://backend.liverpoolfc.com/sites/default/files/2024-03/2023%20Accounts.pdf"
+            },
+            {
+                "name": "[MU] 2024 Form 20-F · United plc",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/documents/manchester-united-form-20f.pdf"
+            },
+            {
+                "name": "[MU] 2026 Form 20-F · United plc",
+                "url": "https://ir.manutd.com/~/media/Files/M/Manutd-IR/documents/2026-mu-plc-form-20-f.pdf"
             }
         ],
         "isPublished": true,

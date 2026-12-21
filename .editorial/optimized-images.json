@@ -214,5 +214,13 @@
     "height": 800,
     "sourceBytes": 2409843,
     "deliveryBytes": 383410
+  },
+  "/images/articles/financial-rules.png": {
+    "sourceSha256": "631b646ec8ef587978e251b5d7fd49b70c9da2623ca4e55a0cbbf14d57b6e8b4",
+    "deliverySha256": "f2f858f41ad6226f1f2cafd6e849f0bbf7d2309f1e1bfee03d1a2907dac012c1",
+    "width": 1200,
+    "height": 800,
+    "sourceBytes": 2541554,
+    "deliveryBytes": 380238
   }
 }

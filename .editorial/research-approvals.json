@@ -42,6 +42,13 @@
       "publishedAt": "2026-12-20T20:56:24+03:00",
       "bodySha256": "5315e51891c40251f81a35e8f70da52d5a37b162b3923543794abaa087d3d52c",
       "image": "/images/articles/var-review.png"
+    },
+    "40": {
+      "origin": "Phase 15.2 owner-confirmed approval of Phase 15.1 candidate",
+      "approvedAt": "2026-12-21",
+      "publishedAt": "2026-12-21T05:16:30+03:00",
+      "bodySha256": "6e7b293aacf5dd80303baeb8e8756eb4cbbc346e01a9dea5d78b68e8dc94de0c",
+      "image": "/images/articles/financial-rules.png"
     }
   }
 }
