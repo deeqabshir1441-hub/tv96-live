@@ -37,6 +37,7 @@ for (const mode of ['maintenance', 'sportapi']) {
     assert.equal(pages.filter(f => f.startsWith('articles/')).length, 25);
     const allowed = new Set([...pages, '404.html', 'offline.html', '_headers', '_redirects',
         'ads.txt', 'robots.txt', 'sitemap.xml', 'manifest.json', 'sw.js', 'site-chrome.css',
+        'match-recaps.js', 'match-recaps.css',
         'site-header.js', 'style.css', 'news-style.css', 'privacy-style.css', 'matches-data.js',
         'news-data.js', 'tv96-banner.png', 'editorial-fallback.png', 'favicon.png', 'favicon.ico',
         'football-fallback.svg', 'icon-192.png', 'icon-512.png', 'logo/Logo.png']);

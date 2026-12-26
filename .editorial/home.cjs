@@ -37,6 +37,16 @@ module.exports = () => `
 <div class="linkline"><button data-more aria-controls="matches-container" hidden>Show all fixtures</button></div>
 </template>
 </section>
+<section id="recaps" hidden aria-labelledby="recap-title" aria-roledescription="carousel">
+  <div class="recap-head">
+    <h2 id="recap-title">Latest Match Highlights</h2>
+    <button type="button" aria-label="Previous highlights" aria-controls="recap-cards">‹</button>
+    <button type="button" aria-label="Next highlights" aria-controls="recap-cards">›</button>
+  </div>
+  <div class="recap-tabs" role="group" aria-label="Filter highlights by competition"></div>
+  <ul id="recap-cards" tabindex="0" aria-label="Official match highlights"></ul>
+  <div class="recap-note"><span>Official publisher links · Availability varies by region</span><span class="recap-count" role="status"></span></div>
+</section>
 <section class="cover" id="news">
 <a href="/articles/36" class="leadx">
 ${pic(36)}<div class="covercopy">

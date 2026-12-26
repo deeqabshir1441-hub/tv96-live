@@ -6,6 +6,11 @@ const os = require('node:os');
 const path = require('node:path');
 
 const sportApi = process.argv.includes('--sportapi');
+// Opt-in only. Never infer a namespace or reuse a provider binding.
+const recapArgs = process.argv.filter(arg => arg.startsWith('--highlights-kv-id'));
+assert(recapArgs.length <= 1 && recapArgs.every(arg => sportApi && /^--highlights-kv-id=[0-9a-f]{32}$/.test(arg)),
+    'Provide one dedicated highlights KV namespace ID with --sportapi');
+const recapId = recapArgs[0]?.split('=')[1];
 const liveChecks = process.argv.filter(arg => arg.startsWith('--live-checks='));
 assert(liveChecks.length <= 1 && liveChecks.every(arg => sportApi && /^--live-checks=[0-6]$/.test(arg)),
     'Only 0 through 6 additional attempts on 14 December 2026 UTC are supported');
@@ -23,6 +28,10 @@ fs.mkdirSync(worker);
 fs.mkdirSync(path.join(output, 'api'));
 const entry = sportApi ? 'sportapi-production.mjs' : 'production-maintenance.mjs';
 const extra = sportApi ? ['sportapi-coordinator.mjs', 'sportapi-transport.mjs'] : [];
+if (recapId) {
+    extra.push('manual-recaps.mjs', 'recaps-entry.mjs');
+    fs.copyFileSync(path.join(__dirname, '../match-recaps.js'), path.join(output, 'match-recaps.js'));
+}
 for (const file of [entry, ...extra, 'worker.mjs', 'provider-coordinator.mjs']) {
     fs.copyFileSync(path.join(__dirname, file), path.join(worker, file));
 }
@@ -40,7 +49,11 @@ delete config.secrets;
 config.name = 'tv96-live-production';
 // Preserve the existing www Worker route in future maintenance packages.
 config.routes = [{ pattern: 'www.tv96live.org/*', zone_name: 'tv96live.org' }];
-config.main = './worker/' + entry;
+config.main = './worker/' + (recapId ? 'recaps-entry.mjs' : entry);
+if (recapId) {
+    config.kv_namespaces = [{ binding: 'TV96_HIGHLIGHTS', id: recapId }];
+    config.assets.run_worker_first.push('/match-recaps.json');
+}
 config.assets.directory = './assets';
 config.vars = { FOOTBALL_PROVIDER_MODE: 'maintenance' };
 if (sportApi) {

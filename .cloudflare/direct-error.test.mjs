@@ -24,7 +24,9 @@ async function checkRoutes() {
     const get = (route, method = 'GET') => app.dispatchFetch(origin + route, { method, redirect: 'manual' });
     try {
         for (const route of ['/missing-922', '/articles/99999', '/streams.js', '/watch-live?match=1',
-            '/watch-live.html?id=1', '/.editorial/home.cjs', ...paths, ...paths.map(p => p + '?source=nav')]) {
+            '/watch-live.html?id=1', '/.editorial/home.cjs', '/.editorial/highlights-manager.html',
+            '/.editorial/highlights-manager.js', '/.editorial/phase1610/preview.html',
+            ...paths, ...paths.map(p => p + '?source=nav')]) {
             for (const method of ['GET', 'HEAD']) {
                 const response = await get(route, method);
                 assert.equal(response.status, 404, method + ' ' + route);
@@ -56,7 +58,11 @@ async function checkRoutes() {
                 assert(urls.some(u => u.pathname === new URL(href, origin).pathname), route + ' -> ' + href);
             }
         }
-        for (const file of ['favicon.png', 'favicon.ico', 'robots.txt', 'ads.txt', 'sitemap.xml']) {
+        // A static/maintenance build must never expose the editor's working file.
+        assert.equal((await get('/match-recaps.json')).status,404);
+        assert([404,405].includes((await get('/match-recaps.json', 'POST')).status));
+        for (const file of ['favicon.png', 'favicon.ico', 'robots.txt', 'ads.txt', 'sitemap.xml',
+            'match-recaps.js', 'match-recaps.css']) {
             const r = await get('/' + file);
             assert.equal(r.status, 200);
             assert(Buffer.from(await r.arrayBuffer()).equals(fs.readFileSync(path.join(directory,file))));

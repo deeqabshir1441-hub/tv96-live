@@ -1,0 +1,43 @@
+#recaps {
+    --rc-ink:#f1f8ff; --rc-muted:#adbfce; --rc-accent:#64e8ba;
+    --rc-panel:#102c3d; --rc-border:#274555;
+    grid-column:1/-1; width:100%; min-width:0; color:var(--rc-ink);
+}
+body.light-mode #recaps {
+    --rc-ink:#0d2939; --rc-muted:#475f6d; --rc-accent:#006d50;
+    --rc-panel:#e5f3f0; --rc-border:#bfd4d3;
+}
+#recaps[hidden],#recaps [hidden]{display:none!important}
+@media(min-width:736px){
+    .hybrid .front:has(#recaps:not([hidden])){grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+    #recaps{order:2}
+}
+#recaps :is(.recap-head,.recap-tabs,.recap-note,.recap-meta){display:flex;align-items:center;gap:8px}
+#recaps h2{flex:1;margin:0;color:inherit;letter-spacing:-.035em;font-size:clamp(21px,2.2vw,29px);line-height:1.16}
+#recaps button{cursor:pointer;background:var(--rc-panel);border:1px solid var(--rc-border);color:inherit;font:inherit;border-radius:30px}
+#recaps .recap-head button{width:40px;height:40px;font:26px/1 Arial}
+#recaps button:disabled{opacity:.45;cursor:default}
+#recaps .recap-tabs{overflow:auto;white-space:nowrap;padding:12px 0 6px}
+#recaps .recap-tabs button{font-size:13px;font-weight:600;padding:10px 15px;background:none}
+#recaps button[aria-pressed=true]{background:#61e4b7;color:#072b2b;border-color:#61e4b7}
+#recaps :focus-visible{outline:3px solid var(--rc-accent);outline-offset:-3px}
+#recaps #recap-cards{--gap:16px;display:flex;list-style:none;padding:9px 0 13px;margin:0;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--rc-border) transparent}
+#recaps li{flex:0 0 calc((100% - 3 * var(--gap))/4);min-width:0;scroll-snap-align:start;margin:0;padding:0}
+#recaps .recap-link{display:flex;flex-direction:column;height:100%;text-decoration:none;color:inherit;overflow-wrap:anywhere;border-radius:12px}
+#recaps .recap-art{aspect-ratio:16/9;position:relative;isolation:isolate;overflow:hidden;border-radius:12px;background:linear-gradient(168deg,transparent 45%,#06182777 45%),linear-gradient(114deg,var(--home) -35%,#102e46 43%,#071e33 57%,var(--away) 138%)}
+#recaps .recap-art:before,#recaps .recap-art:after{content:"";position:absolute;inset:9% -5%;border:2px solid #ffffff30;transform:rotate(-12deg);background:linear-gradient(90deg,transparent 49.7%,#ffffff30 49.7% 50.3%,transparent 50.3%)}
+#recaps .recap-art:after{inset:19% 32%;border-radius:50%;background:none}
+#recaps .recap-shirt{position:absolute;width:39%;height:73%;left:4%;top:16%;transform:rotate(-10deg);z-index:1;background:linear-gradient(115deg,#ffffff50,transparent 42%,#0c243033),repeating-linear-gradient(90deg,#0001 0 10%,transparent 10% 20%),var(--home);clip-path:polygon(32% 0,41% 8%,59% 8%,68% 0,87% 9%,100% 29%,82% 43%,77% 37%,79% 98%,21% 98%,23% 37%,18% 43%,0 29%,13% 9%);display:grid;place-items:center;color:#0b2336;container-type:inline-size}
+#recaps .recap-shirt:nth-child(2){left:57%;transform:rotate(10deg);--home:var(--away)}
+#recaps .recap-shirt b{font:900 21cqw/1 Arial;letter-spacing:-.04em}
+#recaps .recap-play{position:absolute;display:grid;place-items:center;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;border:1px solid white;color:white;background:#061b2cea;z-index:2;padding-left:2px}
+#recaps a:hover .recap-play{background:#08664f}
+#recaps .recap-league,#recaps .recap-watch{color:var(--rc-accent);font-size:13px;font-weight:700;margin-top:9px}
+#recaps h3{font-size:16px;line-height:1.32;color:inherit;margin:4px 0 6px}
+#recaps .recap-meta,#recaps .recap-note{font-size:12px;color:var(--rc-muted);justify-content:space-between;flex-wrap:wrap}
+#recaps .recap-meta{margin-bottom:auto}
+#recaps .recap-note{margin-top:6px}
+#recaps a:hover .recap-watch{text-decoration:underline}
+@media(max-width:1050px){#recaps li{flex-basis:calc((100% - 2 * var(--gap))/3)}}
+@media(max-width:850px){#recaps li{flex-basis:calc((100% - var(--gap))/2)}}
+@media(max-width:560px){#recaps li{flex-basis:87%}#recaps li:only-child{flex-basis:100%}#recaps #recap-cards{--gap:12px}}

@@ -26,6 +26,8 @@ const assets = new Set([...pages, 'ads.txt', 'robots.txt', 'sitemap.xml', 'manif
     'matches-data.js', 'news-data.js', 'tv96-banner.png', 'editorial-fallback.png', 'favicon.png', 'favicon.ico',
     'football-fallback.svg', 'icon-192.png', 'icon-512.png', 'logo/Logo.png']);
 
+// The editor's JSON stays private. Only the read-only Worker serves the published list.
+for (const file of ['match-recaps.js', 'match-recaps.css']) assets.add(file);
 for (const page of [...pages, 'news-data.js']) {
     for (const image of read(page).matchAll(/\/(images\/articles\/[a-z0-9-]+\.(?:webp|png))\b/g)) assets.add(image[1]);
 }
