@@ -342,7 +342,8 @@ const articles = [
         "section": "Football Guides",
         "relatedIds": [
             12,
-            15
+            15,
+            41
         ],
         "articleType": "Evergreen guide",
         "author": "TV96 Live Editorial Team",
@@ -1741,6 +1742,112 @@ const articles = [
         ],
         "isPublished": true,
         "wordCount": 5319
+    },
+    {
+        "id": 41,
+        "title": "The Financial Cost of Premier League Relegation: Revenue Losses, Parachute Payments and the Economics of Survival",
+        "description": "Nine of 27 relegated sides returned immediately. Ten seasons of results, club accounts and four-year budgets reveal what a longer stay costs.",
+        "category": "Original Research & Analysis",
+        "section": "Original Research",
+        "relatedIds": [
+            33,
+            40,
+            34
+        ],
+        "articleType": "Relegation and football finance research",
+        "author": "TV96 Live Editorial Team",
+        "publishedAt": "2026-12-26T06:27:37+03:00",
+        "image": "/images/articles/relegation.webp",
+        "imageAlt": "A floodlit football stadium on descending stacks of coins beside a parachute carrying a coin",
+        "imageCredit": "Original AI-generated editorial illustration for TV96 Live",
+        "sources": [
+            {
+                "name": "[1] Results archive · E0 and E1, England 2016/17–2025/26",
+                "url": "https://www.football-data.co.uk/englandm.php"
+            },
+            {
+                "name": "[2] Premier League · 2026/27 membership changes",
+                "url": "https://www.premierleague.com/en/news/4673099/the-202627-premier-league-season-officially-starts/"
+            },
+            {
+                "name": "[3] Leicester City · second relegation confirmed",
+                "url": "https://www.lcfc.com/media-article/leicester-city-lcfc-hull-city-hcafc-sky-bet-championship-match-report"
+            },
+            {
+                "name": "[4] Premier League Handbook 2024/25 · Section D, especially D.25–26",
+                "url": "https://resources.premierleague.com/premierleague/document/2024/07/26/e6332e5a-4ca6-4411-bf01-9f8ab76c6fb4/TM1534-PL_Handbook-and-Collateral-2024-25_25.07_V2.pdf"
+            },
+            {
+                "name": "[5] EFL evidence to Parliament · FGB03, paragraphs 20–30",
+                "url": "https://publications.parliament.uk/pa/cm5901/cmpublic/FootballGovernance/memo/FGB03.htm"
+            },
+            {
+                "name": "[6] EFL · domestic broadcast agreement, 2024/25–2028/29",
+                "url": "https://www.efl.com/news/2023/may/efl-announces-landmark-broadcasting-deal-with-sky-sports/"
+            },
+            {
+                "name": "[7] Premier League · central payments 2025/26",
+                "url": "https://www.premierleague.com/en/news/4683702"
+            },
+            {
+                "name": "[8] Leicester City · June 2024 accounts review",
+                "url": "https://www.lcfc.com/media-article/lcfc-accounts-2023-24"
+            },
+            {
+                "name": "[9] Leicester City · June 2025 accounts review",
+                "url": "https://www.lcfc.com/media-article/leicester-city-financial-statements-for-the-year-ended-30-june-2025"
+            },
+            {
+                "name": "[10] Leeds United Football Club Ltd · consolidated statements, June 2024",
+                "url": "https://assets.ctfassets.net/phva2knh4vy5/j3qNAmdm7sNa2vxtMZVIF/8090c225c1318807bc8165e19538bd51/LUFC_consol_30.06.24_final.pdf"
+            },
+            {
+                "name": "[11] Southampton Football Club Ltd · June 2024 accounts, p. 17",
+                "url": "https://find-and-update.company-information.service.gov.uk/company/00053301/filing-history"
+            },
+            {
+                "name": "[12] Burnley FC Holdings Ltd · July 2022 results",
+                "url": "https://www.burnleyfootballclub.com/media-article/club-accounts-2022"
+            },
+            {
+                "name": "[13] Norwich City · 2024/25 annual report, finance review pp. 13–14",
+                "url": "https://files.canaries.co.uk/canaries/AR25.pdf"
+            },
+            {
+                "name": "[14] Watford Association Football Club Ltd · June 2025 accounts",
+                "url": "https://find-and-update.company-information.service.gov.uk/company/00104194/filing-history"
+            },
+            {
+                "name": "[15] Sheffield United Football Club Ltd · June 2022 accounts, note 4",
+                "url": "https://find-and-update.company-information.service.gov.uk/company/00061564/filing-history"
+            },
+            {
+                "name": "[16] West Bromwich Albion Group Ltd · June 2025 accounts, loan note",
+                "url": "https://cdn.wba.co.uk/sites/default/files/2026-03/WBA%20Group%20YE%20Accounts%20June%202025.pdf"
+            },
+            {
+                "name": "[17] Sunderland Ltd · 2023/24 accounts announcement",
+                "url": "https://www.safc.com/news/2025/march/10/sunderland-limited--2023-24-accounts/"
+            },
+            {
+                "name": "[18] The Guardian · Aston Villa promotion costs, March 2020",
+                "url": "https://www.theguardian.com/football/2020/mar/04/aston-villa-announce-69m-loss-despite-sale-of-villa-park"
+            },
+            {
+                "name": "[19] UK Fan-Led Review of Football Governance · chapter 9, salary adjustments",
+                "url": "https://www.gov.uk/government/publications/fan-led-review-of-football-governance-securing-the-games-future/fan-led-review-of-football-governance-securing-the-games-future"
+            },
+            {
+                "name": "[20] EFL · Ipswich promotion and final day",
+                "url": "https://www.efl.com/news/2026/may/02/ipswich-clinch-premier-league-promotion---championship-final-day/"
+            },
+            {
+                "name": "[21] EFL · Hull play-off final",
+                "url": "https://www.efl.com/news/2026/may/23/live--sky-bet-championship-play-off-final/"
+            }
+        ],
+        "isPublished": true,
+        "wordCount": 4883
     }
 ];
 

@@ -49,6 +49,13 @@
       "publishedAt": "2026-12-21T05:16:30+03:00",
       "bodySha256": "6e7b293aacf5dd80303baeb8e8756eb4cbbc346e01a9dea5d78b68e8dc94de0c",
       "image": "/images/articles/financial-rules.png"
+    },
+    "41": {
+      "origin": "Phase 17.2 owner approval of Phase 17.1 candidate",
+      "approvedAt": "2026-12-26",
+      "publishedAt": "2026-12-26T06:27:37+03:00",
+      "bodySha256": "5220b873acb1c358bf0c1c257193b4f32a049999391390799aff9f1f8db047f6",
+      "image": "/images/articles/relegation.png"
     }
   }
 }

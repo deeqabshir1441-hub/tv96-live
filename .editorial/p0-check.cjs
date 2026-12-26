@@ -9,6 +9,7 @@ const review = require('./p0-review.json');
 const research = require('./research-approvals.json');
 assert(research.authorization);
 assert.equal(research.articles[40].approvedAt, '2026-12-21');
+assert.equal(research.articles[41].approvedAt, '2026-12-26');
 const additions = Object.keys(research.articles).map(Number);
 const model = require('./content-model.cjs');
 const readCurrent = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -125,7 +126,7 @@ for (const a of model.getPublishedArticles()) {
     const related = Array.from(model.getRelatedArticles(a), item => item.id);
     assert.equal(new Set(related).size, 3, 'Duplicate recommendation: ' + a.id);
     assert(!related.includes(a.id), 'Self recommendation: ' + a.id);
-    for (const [from,to] of [[17,39],[36,35],[33,40]]) {
+    for (const [from,to] of [[17,39],[36,35],[33,40],[18,41]]) {
         if (a.id === from) assert(related.includes(to), 'Missing approved recommendation: ' + from);
         if (a.id === to) assert(!related.includes(from), 'Reciprocal recommendation: ' + to);
     }
